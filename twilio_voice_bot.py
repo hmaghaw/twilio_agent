@@ -5,6 +5,8 @@ from twilio.rest import Client
 import os
 import httpx
 import json
+import datetime
+import requests
 from dotenv import load_dotenv
 from openai import OpenAI
 from typing import Dict, List, Any, Optional
@@ -39,21 +41,115 @@ def get_conversation_history(call_sid: str) -> List[Dict[str, str]]:
         conversation_histories[call_sid] = [
             {
                 "role": "system", 
-                "content": "You are a helpful voice assistant. Keep responses concise and suitable for voice."
+                "content": """You are a helpful voice assistant. Keep responses concise and suitable for voice.
+                When the user asks about time or weather, use the appropriate function.
+                For time, use find_current_time.
+                For weather, use find_current_weather with the location parameter."""
             }
         ]
     return conversation_histories[call_sid]
 
-def get_ai_response(conversation_history: List[Dict[str, str]]) -> str:
-    """Get response from OpenAI with conversation context"""
+def find_current_time() -> str:
+    """Get the current date and time"""
+    now = datetime.datetime.now()
+    return now.strftime("It's %I:%M %p on %A, %B %d, %Y")
+
+def find_current_weather(location: str = None) -> str:
+    """Get the current weather for a location"""
+    if not location:
+        return "Please specify a location for the weather."
+    
     try:
+        # This is a placeholder - you'll need to implement actual weather API call
+        # For example, using OpenWeatherMap API
+        return f"The weather in {location} is currently sunny and 72°F"
+    except Exception as e:
+        return f"Sorry, I couldn't get the weather for {location}"
+
+async def handle_function_call(function_name: str, function_args: dict) -> str:
+    """Handle function calls from OpenAI"""
+    try:
+        if function_name == "find_current_time":
+            return find_current_time()
+        elif function_name == "find_current_weather":
+            return find_current_weather(**function_args)
+        else:
+            return f"Function {function_name} is not supported."
+    except Exception as e:
+        return f"Error executing function {function_name}: {str(e)}"
+
+async def get_ai_response(conversation_history: List[Dict[str, Any]]) -> str:
+    """Get response from OpenAI with function calling"""
+    try:
+        functions = [
+            {
+                "name": "find_current_time",
+                "description": "Get the current date and time",
+                "parameters": {"type": "object", "properties": {}}
+            },
+            {
+                "name": "find_current_weather",
+                "description": "Get the current weather in a given location",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "location": {
+                            "type": "string",
+                            "description": "The city and state, e.g. San Francisco, CA"
+                        }
+                    },
+                    "required": ["location"]
+                }
+            }
+        ]
+
         response = openai_client.chat.completions.create(
             model="gpt-3.5-turbo",
             messages=conversation_history,
+            functions=functions,
+            function_call="auto",
             temperature=0.7,
             max_tokens=150
         )
-        return response.choices[0].message.content
+
+        response_message = response.choices[0].message
+
+        # Check if the model wants to call a function
+        if hasattr(response_message, 'function_call') and response_message.function_call:
+            function_name = response_message.function_call.name
+            function_args = json.loads(response_message.function_call.arguments)
+            
+            # Call the function
+            function_response = await handle_function_call(function_name, function_args)
+            
+            # Add the function response to the conversation
+            conversation_history.append({
+                "role": "assistant",
+                "content": None,
+                "function_call": {
+                    "name": function_name,
+                    "arguments": json.dumps(function_args)
+                }
+            })
+            
+            conversation_history.append({
+                "role": "function",
+                "name": function_name,
+                "content": function_response
+            })
+            
+            # Get a new response with the function's output
+            second_response = openai_client.chat.completions.create(
+                model="gpt-3.5-turbo",
+                messages=conversation_history,
+                temperature=0.7,
+                max_tokens=150
+            )
+            
+            return second_response.choices[0].message.content
+        
+        return response_message.content
+        
     except Exception as e:
         return f"I'm sorry, I encountered an error: {str(e)}"
 
@@ -67,7 +163,8 @@ async def voice(request: Request):
     try:
         form_data = await request.form()
         call_sid = form_data.get('CallSid', 'default')
-        
+        caller = form_data.get('Caller', 'default')
+
         # Get or initialize conversation history
         conversation_history = get_conversation_history(call_sid)
         response = VoiceResponse()
@@ -84,8 +181,8 @@ async def voice(request: Request):
             if user_message.strip():
                 conversation_history.append({"role": "user", "content": user_message})
                 
-                # Get AI response with conversation context
-                ai_response = get_ai_response(conversation_history)
+                # Get AI response with conversation context and function calling
+                ai_response = await get_ai_response(conversation_history)
                 conversation_history.append({"role": "assistant", "content": ai_response})
                 response.say(ai_response)
         
@@ -126,8 +223,8 @@ async def process_speech(request: Request):
         conversation_history = get_conversation_history(call_sid)
         conversation_history.append({"role": "user", "content": speech_result})
         
-        # Get AI response with conversation context
-        ai_response = get_ai_response(conversation_history)
+        # Get AI response with conversation context and function calling
+        ai_response = await get_ai_response(conversation_history)
         conversation_history.append({"role": "assistant", "content": ai_response})
         
         # Convert the AI response to speech
