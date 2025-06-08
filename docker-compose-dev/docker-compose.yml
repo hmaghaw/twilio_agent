@@ -1,0 +1,46 @@
+services:
+  # MySQL 8.0 Database
+  db:
+    image: mysql:8.0
+    container_name: appointment_db
+    command: 
+      - --default-authentication-plugin=mysql_native_password
+      - --sql-mode=STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_HOST: '%'
+    ports:
+      - "3308:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./db/data.sql:/docker-entrypoint-initdb.d/02-data.sql
+    healthcheck:
+      test: ["CMD", "ping", "-h", "localhost", "-u${DB_USER}", "-p${DB_PASSWORD}"]
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+      interval: 10s
+    restart: unless-stopped
+
+  # Ngrok for exposing localhost
+  ngrok:
+    image: ngrok/ngrok
+    #command: http app:8000 --log=stdout  # Connect directly to app service
+    command: http 192.168.1.16:8000 --log=stdout  # Connect directly to app service
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTH_TOKEN}
+    #entrypoint: ["/bin/sh", "-c"]
+    #command: ["http", "--log=stdout", "localhost:8000"]
+    ports:
+      - "4040:4040"  # ngrok web interface
+      - "8080:8080"  # ngrok tunnel
+    restart: unless-stopped
+
+volumes:
+  db_data:
