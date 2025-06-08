@@ -1,12 +1,13 @@
-from fastapi import FastAPI, Form, Request, Response
+from fastapi import FastAPI, Form, Request, Response, HTTPException
 from fastapi.responses import PlainTextResponse
 from twilio.twiml.voice_response import VoiceResponse, Gather
 from twilio.rest import Client
 import os
+import httpx
+import json
 from dotenv import load_dotenv
 from openai import OpenAI
-import datetime
-from typing import Dict, Any
+from typing import Dict, List, Any, Optional
 
 # Load environment variables
 load_dotenv()
@@ -14,21 +15,43 @@ load_dotenv()
 # Initialize FastAPI app
 app = FastAPI()
 
-# Initialize OpenAI client
-openai_client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
+# Initialize OpenAI client with custom HTTP client
+openai_client = OpenAI(
+    api_key=os.getenv('OPENAI_API_KEY'),
+    http_client=httpx.Client(
+        timeout=60.0,
+        follow_redirects=True
+    )
+)
 
 # Initialize Twilio client
-twilio_client = Client(os.getenv('TWILIO_ACCOUNT_SID'), os.getenv('TWILIO_AUTH_TOKEN'))
+twilio_client = Client(
+    os.getenv('TWILIO_ACCOUNT_SID'), 
+    os.getenv('TWILIO_AUTH_TOKEN')
+)
 
-def get_ai_response(prompt: str) -> str:
-    """Get response from OpenAI"""
+# In-memory storage for conversation history
+conversation_histories = {}
+
+def get_conversation_history(call_sid: str) -> List[Dict[str, str]]:
+    """Get or initialize conversation history for a call"""
+    if call_sid not in conversation_histories:
+        conversation_histories[call_sid] = [
+            {
+                "role": "system", 
+                "content": "You are a helpful voice assistant. Keep responses concise and suitable for voice."
+            }
+        ]
+    return conversation_histories[call_sid]
+
+def get_ai_response(conversation_history: List[Dict[str, str]]) -> str:
+    """Get response from OpenAI with conversation context"""
     try:
         response = openai_client.chat.completions.create(
             model="gpt-3.5-turbo",
-            messages=[
-                {"role": "system", "content": "You are a helpful assistant. Keep responses concise and suitable for voice."},
-                {"role": "user", "content": prompt}
-            ]
+            messages=conversation_history,
+            temperature=0.7,
+            max_tokens=150
         )
         return response.choices[0].message.content
     except Exception as e:
@@ -41,61 +64,97 @@ async def home():
 @app.post("/voice", response_class=PlainTextResponse)
 async def voice(request: Request):
     """Handle incoming voice calls"""
-    response = VoiceResponse()
-    
-    # Start with a greeting
-    response.say("Hello! I'm your AI assistant. How can I help you today?")
-    
-    # Use <Gather> to collect user input
-    gather = Gather(
-        input='speech',
-        action='/process_speech',
-        method='POST',
-        speech_timeout='auto',
-        speech_model='experimental_conversations',
-        enhanced=True
-    )
-    response.append(gather)
-    
-    # If the user doesn't say anything, redirect to the same URL
-    response.redirect('/voice')
-    
-    return Response(content=str(response), media_type='text/xml')
+    try:
+        form_data = await request.form()
+        call_sid = form_data.get('CallSid', 'default')
+        
+        # Get or initialize conversation history
+        conversation_history = get_conversation_history(call_sid)
+        response = VoiceResponse()
+        
+        # Check if this is the first interaction
+        if len(conversation_history) <= 1:  # Only system message exists
+            greeting = "Hello! I'm your AI assistant. How can I help you today?"
+            response.say(greeting)
+            conversation_history.append({"role": "assistant", "content": greeting})
+        
+        # Check for speech input from the user
+        if 'SpeechResult' in form_data:
+            user_message = form_data['SpeechResult']
+            if user_message.strip():
+                conversation_history.append({"role": "user", "content": user_message})
+                
+                # Get AI response with conversation context
+                ai_response = get_ai_response(conversation_history)
+                conversation_history.append({"role": "assistant", "content": ai_response})
+                response.say(ai_response)
+        
+        # Set up next input
+        gather = Gather(
+            input='speech',
+            action='/process_speech',
+            method='POST',
+            speech_timeout='auto',
+            speech_model='experimental_conversations',
+            enhanced=True
+        )
+        response.append(gather)
+        response.redirect('/voice')
+        
+        return Response(content=str(response), media_type='text/xml')
+    except Exception as e:
+        error_response = VoiceResponse()
+        error_response.say("I'm sorry, something went wrong. Please try again later.")
+        return Response(content=str(error_response), media_type='text/xml')
 
 @app.post("/process_speech", response_class=PlainTextResponse)
-async def process_speech(SpeechResult: str = Form(...)):
+async def process_speech(request: Request):
     """Process the user's speech and respond"""
-    response = VoiceResponse()
-    
-    if not SpeechResult.strip():
-        response.say("I didn't catch that. Could you please repeat?")
-        response.redirect('/voice')
+    try:
+        form_data = await request.form()
+        call_sid = form_data.get('CallSid', 'default')
+        speech_result = form_data.get('SpeechResult', '').strip()
+        
+        response = VoiceResponse()
+        
+        if not speech_result:
+            response.say("I didn't catch that. Could you please repeat?")
+            response.redirect('/voice')
+            return Response(content=str(response), media_type='text/xml')
+        
+        # Get conversation history
+        conversation_history = get_conversation_history(call_sid)
+        conversation_history.append({"role": "user", "content": speech_result})
+        
+        # Get AI response with conversation context
+        ai_response = get_ai_response(conversation_history)
+        conversation_history.append({"role": "assistant", "content": ai_response})
+        
+        # Convert the AI response to speech
+        response.say(ai_response)
+        
+        # Ask if the user needs anything else
+        gather = Gather(
+            input='speech',
+            action='/process_speech',
+            method='POST',
+            speech_timeout='auto',
+            speech_model='experimental_conversations',
+            enhanced=True
+        )
+        gather.say("Is there anything else I can help you with?")
+        response.append(gather)
+        
+        # If no response, end the call
+        response.say("Thank you for calling. Goodbye!")
+        response.hangup()
+        
         return Response(content=str(response), media_type='text/xml')
-    
-    # Get AI response
-    ai_response = get_ai_response(SpeechResult)
-    
-    # Convert the AI response to speech
-    response.say(ai_response)
-    
-    # Ask if the user needs anything else
-    gather = Gather(
-        input='speech',
-        action='/process_speech',
-        method='POST',
-        speech_timeout='auto',
-        speech_model='experimental_conversations',
-        enhanced=True
-    )
-    gather.say("Is there anything else I can help you with?")
-    response.append(gather)
-    
-    # If no response, end the call
-    response.say("Thank you for calling. Goodbye!")
-    response.hangup()
-    
-    return Response(content=str(response), media_type='text/xml')
+    except Exception as e:
+        error_response = VoiceResponse()
+        error_response.say("I'm sorry, something went wrong. Please try again later.")
+        return Response(content=str(error_response), media_type='text/xml')
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run("twilio_voice_bot:app", host="0.0.0.0", port=8000, reload=True)
