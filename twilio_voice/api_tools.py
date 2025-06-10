@@ -1,0 +1,270 @@
+import requests
+from typing import Dict, List, Optional, Any, Union
+
+from datetime import datetime, date
+import json
+
+# Base configuration
+BASE_URL = "http://127.0.0.1:5000/api"
+HEADERS = {
+    "Content-Type": "application/json"
+    #,"Authorization": ""  # Will be set by set_auth_token
+}
+
+def set_auth_token(token: str):
+    """Set the JWT token for authentication."""
+    HEADERS["Authorization"] = f"Bearer {token}"
+
+
+# Appointment Endpoints
+def create_appointment(
+    business_id: int,
+    customer_id: int,
+    service_id: int,
+    start_time: Union[str, datetime],
+    **kwargs
+):
+    """
+    Create a new appointment.
+    
+    Args:
+        business_id: ID of the business
+        customer_id: ID of the customer
+        service_id: ID of the service
+        start_time: Start time in ISO 8601 format
+        **kwargs: Additional appointment fields
+        
+    Returns:
+        Dict containing the created appointment or error details
+    """
+    url = f"{BASE_URL}/appointments"
+    payload = {
+        "business_id": business_id,
+        "customer_id": customer_id,
+        "service_id": service_id,
+        "start_time": start_time.isoformat() if isinstance(start_time, datetime) else start_time,
+        **kwargs
+    }
+    
+    response = requests.post(url, json=payload, headers=HEADERS)
+    return response.json()
+
+def search_appointments(
+    business_id: Optional[int] = None,
+    customer_id: Optional[int] = None,
+    start_date: Optional[Union[str, date]] = None,
+    end_date: Optional[Union[str, date]] = None,
+    status: Optional[str] = None,
+    **kwargs
+):
+    """
+    Search for appointments based on criteria.
+    
+    Args:
+        business_id: Filter by business ID
+        customer_id: Filter by customer ID
+        start_date: Start date for filtering
+        end_date: End date for filtering
+        status: Filter by appointment status
+        **kwargs: Additional filter parameters
+        
+    Returns:
+        List of matching appointments
+    """
+    url = f"{BASE_URL}/appointments/search"
+    payload = {k: v for k, v in {
+        "business_id": business_id,
+        "customer_id": customer_id,
+        "start_date": start_date.isoformat() if isinstance(start_date, date) else start_date,
+        "end_date": end_date.isoformat() if isinstance(end_date, date) else end_date,
+        "status": status,
+        **kwargs
+    }.items() if v is not None}
+    
+    response = requests.post(url, json=payload, headers=HEADERS)
+    return response.json()
+
+def update_appointment(
+    appointment_id: int,
+    **kwargs
+):
+    """
+    Update an existing appointment.
+    
+    Args:
+        appointment_id: ID of the appointment to update
+        **kwargs: Fields to update (service_id, start_time, status, etc.)
+        
+    Returns:
+        Dict with the updated appointment or error details
+    """
+    url = f"{BASE_URL}/appointments"
+    payload = {"id": appointment_id, **kwargs}
+    
+    response = requests.put(url, json=payload, headers=HEADERS)
+    return response.json()
+
+def cancel_appointment(appointment_id: int):
+    """
+    Cancel an appointment.
+    
+    Args:
+        appointment_id: ID of the appointment to cancel
+        
+    Returns:
+        Dict with status message
+    """
+    url = f"{BASE_URL}/appointments"
+    payload = {"id": appointment_id}
+    
+    response = requests.delete(url, json=payload, headers=HEADERS)
+    return response.json()
+
+# Availability Endpoints
+def check_availability(
+    business_phone: str,
+    service_id: int,
+    date_str: Union[str, date],
+    view: str = "day",
+    **kwargs
+):
+    """
+    Check available time slots.
+    
+    Args:
+        business_phone: Business phone number
+        service_id: ID of the service
+        date_str: Date to check availability for
+        view: 'day' or 'week' view
+        **kwargs: Additional parameters
+        
+    Returns:
+        Dict with available time slots
+    """
+    url = f"{BASE_URL}/availability"
+    date_value = date_str.isoformat() if isinstance(date_str, date) else date_str
+    payload = {
+        "business_phone": business_phone,
+        "service_id": service_id,
+        "date": date_value,
+        "view": view,
+        **kwargs
+    }
+    
+    response = requests.post(url, json=payload, headers=HEADERS)
+    return response.json()
+
+# Business Endpoints
+def get_business_greeting(business_id: int):
+    """
+    Get greeting information for a business.
+    
+    Args:
+        business_id: ID of the business
+        
+    Returns:
+        Dict with greeting information
+    """
+    url = f"{BASE_URL}/business/greeting"
+    payload = {"business_id": business_id}
+    
+    response = requests.post(url, json=payload, headers=HEADERS)
+    return response.json()
+
+# Customer Endpoints
+def create_customer(
+    business_id: int,
+    customer_phone: str,
+    first_name: Optional[str] = None,
+    last_name: Optional[str] = None,
+    email: Optional[str] = None,
+    **kwargs
+):
+    """
+    Create a new customer.
+    
+    Args:
+        business_id: ID of the business
+        customer_phone: Customer's phone number
+        first_name: Customer's first name
+        last_name: Customer's last name
+        email: Customer's email
+        **kwargs: Additional customer fields
+        
+    Returns:
+        Dict with created customer or error details
+    """
+    url = f"{BASE_URL}/customers"
+    payload = {
+        "business_id": business_id,
+        "customer_phone": customer_phone,
+        "first_name": first_name,
+        "last_name": last_name,
+        "email": email,
+        **kwargs
+    }
+    
+    response = requests.post(url, json=payload, headers=HEADERS)
+    return response.json()
+
+def find_or_create_customer(
+    customer_phone: str,
+    business_phone: str,
+    first_name: Optional[str] = None,
+    last_name: Optional[str] = None,
+    email: Optional[str] = None,
+    **kwargs
+):
+    """
+    Find or create a customer by phone number.
+    
+    Args:
+        customer_phone: Customer's phone number
+        business_phone: Business phone number
+        first_name: Customer's first name
+        last_name: Customer's last name
+        email: Customer's email
+        **kwargs: Additional customer fields
+        
+    Returns:
+        Dict with customer information
+    """
+    url = f"{BASE_URL}/customers/upsert"
+    payload = {
+        "customer_phone": customer_phone,
+        "business_phone": business_phone,
+        "first_name": first_name,
+        "last_name": last_name,
+        "email": email,
+        **kwargs
+    }
+    
+    response = requests.post(url, json=payload, headers=HEADERS)
+    return response.json()
+
+def update_customer(
+    customer_id: int,
+    **kwargs
+):
+    """
+    Update an existing customer.
+    
+    Args:
+        customer_id: ID of the customer to update
+        **kwargs: Fields to update (first_name, last_name, email, etc.)
+        
+    Returns:
+        Dict with updated customer or error details
+    """
+    url = f"{BASE_URL}/customers"
+    payload = {"id": customer_id, **kwargs}
+    
+    response = requests.put(url, json=payload, headers=HEADERS)
+    return response.json()
+
+# Helper function to handle date/time serialization
+class DateTimeEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, (datetime, date)):
+            return obj.isoformat()
+        return super().default(obj)

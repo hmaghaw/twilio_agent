@@ -51,13 +51,39 @@ def get_conversation_history(call_sid: str) -> List[Dict[str, str]]:
 
 
 
+from api_tools import (
+    create_appointment,
+    search_appointments,
+    update_appointment,
+    cancel_appointment,
+    check_availability,
+    get_business_greeting,
+    create_customer,
+    find_or_create_customer,
+    update_customer
+)
+
 async def handle_function_call(function_name: str, function_args: dict) -> str:
-    """Handle function calls from OpenAI"""
+    """Handle function calls for appointment and customer management"""
     try:
-        if function_name == "find_current_time":
-            return find_current_time()
-        elif function_name == "find_current_weather":
-            return find_current_weather(**function_args)
+        if function_name == "create_appointment":
+            return create_appointment(**function_args)
+        elif function_name == "search_appointments":
+            return search_appointments(**function_args)
+        elif function_name == "update_appointment":
+            return update_appointment(**function_args)
+        elif function_name == "cancel_appointment":
+            return cancel_appointment(**function_args)
+        elif function_name == "check_availability":
+            return check_availability(**function_args)
+        elif function_name == "get_business_greeting":
+            return get_business_greeting(**function_args)
+        elif function_name == "create_customer":
+            return create_customer(**function_args)
+        elif function_name == "find_or_create_customer":
+            return find_or_create_customer(**function_args)
+        elif function_name == "update_customer":
+            return update_customer(**function_args)
         else:
             return f"Function {function_name} is not supported."
     except Exception as e:
