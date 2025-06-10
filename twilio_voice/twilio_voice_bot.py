@@ -38,13 +38,15 @@ conversation_histories = {}
 def get_conversation_history(call_sid: str) -> List[Dict[str, str]]:
     """Get or initialize conversation history for a call"""
     if call_sid not in conversation_histories:
+        # Read system prompt from file
+
+        with open('prompts/system_prompt.txt', 'r') as f:
+            system_prompt = f.read().strip()
+
         conversation_histories[call_sid] = [
             {
                 "role": "system", 
-                "content": """You are a helpful voice assistant. Keep responses concise and suitable for voice.
-                When the user asks about time or weather, use the appropriate function.
-                For time, use find_current_time.
-                For weather, use find_current_weather with the location parameter."""
+                "content": system_prompt
             }
         ]
     return conversation_histories[call_sid]
