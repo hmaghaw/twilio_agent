@@ -4,10 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Separate the tools">
-      <change afterPath="$PROJECT_DIR$/API_DOCS.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/twilio_voice/api_tools.py" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="take the prompt out of the code">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/api_tools.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/api_tools.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/requirements.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/twilio_voice_bot.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/twilio_voice_bot.py" afterDir="false" />
     </list>
@@ -46,7 +45,7 @@
     "Python.demo_api_workflow.executor": "Debug",
     "Python.dummy.executor": "Debug",
     "Python.test_businesses.executor": "Run",
-    "Python.twilio_voice_bot (1).executor": "Run",
+    "Python.twilio_voice_bot (1).executor": "Debug",
     "Python.twilio_voice_bot.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -78,7 +77,7 @@
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.dummy">
+  <component name="RunManager" selected="Python.twilio_voice_bot (1)">
     <configuration name="api_demo" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
@@ -202,10 +201,10 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.twilio_voice_bot (1)" />
         <item itemvalue="Python.dummy" />
         <item itemvalue="Python.api_demo" />
         <item itemvalue="Python.demo_api_workflow" />
-        <item itemvalue="Python.twilio_voice_bot (1)" />
         <item itemvalue="Python.app" />
       </list>
     </recent_temporary>
@@ -228,7 +227,7 @@
       <workItem from="1749334209967" duration="3600000" />
       <workItem from="1749347672276" duration="383000" />
       <workItem from="1749349663761" duration="29698000" />
-      <workItem from="1749563600117" duration="10991000" />
+      <workItem from="1749563600117" duration="16012000" />
     </task>
     <task id="LOCAL-00001" summary="First Commit">
       <option name="closed" value="true" />
@@ -310,7 +309,23 @@
       <option name="project" value="LOCAL" />
       <updated>1749566164377</updated>
     </task>
-    <option name="localTasksCounter" value="11" />
+    <task id="LOCAL-00011" summary="create the set of tools that deals with the Appointment Sysyem and  used by the AI Prompt">
+      <option name="closed" value="true" />
+      <created>1749596848110</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1749596848110</updated>
+    </task>
+    <task id="LOCAL-00012" summary="take the prompt out of the code">
+      <option name="closed" value="true" />
+      <created>1749597363543</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1749597363543</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -327,14 +342,16 @@
     <MESSAGE value="Move twilio voice to a subdirectory" />
     <MESSAGE value="First Commit after cleanup" />
     <MESSAGE value="Separate the tools" />
-    <option name="LAST_COMMIT_MESSAGE" value="Separate the tools" />
+    <MESSAGE value="create the set of tools that deals with the Appointment Sysyem and  used by the AI Prompt" />
+    <MESSAGE value="take the prompt out of the code" />
+    <option name="LAST_COMMIT_MESSAGE" value="take the prompt out of the code" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/twilio_voice_bot.py</url>
-          <line>51</line>
+          <line>53</line>
           <option name="timeStamp" value="3" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -344,8 +361,23 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/twilio_voice_bot.py</url>
-          <line>65</line>
-          <option name="timeStamp" value="14" />
+          <line>43</line>
+          <option name="timeStamp" value="15" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/twilio_voice/twilio_voice_bot.py</url>
+          <line>178</line>
+          <option name="timeStamp" value="17" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/twilio_voice/twilio_voice_bot.py</url>
+          <line>202</line>
+          <option name="timeStamp" value="19" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/twilio_voice/twilio_voice_bot.py</url>
+          <line>189</line>
+          <option name="timeStamp" value="20" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -358,8 +390,8 @@
     </breakpoint-manager>
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot__1_.coverage" NAME="twilio_voice_bot (1) Coverage Results" MODIFIED="1749564666850" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$dummy.coverage" NAME="dummy Coverage Results" MODIFIED="1749579502766" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$dummy.coverage" NAME="dummy Coverage Results" MODIFIED="1749597478469" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot__1_.coverage" NAME="twilio_voice_bot (1) Coverage Results" MODIFIED="1749601973346" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$ai_time_tool.coverage" NAME="ai_time_tool Coverage Results" MODIFIED="1749356522523" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$demo_api_workflow.coverage" NAME="demo_api_workflow Coverage Results" MODIFIED="1749567500451" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$test_businesses.coverage" NAME="test_businesses Coverage Results" MODIFIED="1749411328028" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests" />

@@ -155,6 +155,38 @@ def check_availability(
     return response.json()
 
 # Business Endpoints
+def get_business_by_phone(business_phone: str):
+    """
+    Get business details by phone number.
+    
+    Args:
+        business_phone: The phone number of the business in E.164 format
+        
+    Returns:
+        Dict containing business details or error message
+    """
+    url = f"{BASE_URL}/business/by-phone"
+    payload = {"business_phone": business_phone}
+    
+    response = requests.post(url, json=payload, headers=HEADERS)
+    return response.json()
+
+def get_business_services(business_id: int):
+    """
+    Get all services offered by a business.
+    
+    Args:
+        business_id: ID of the business
+        
+    Returns:
+        List of services offered by the business
+    """
+    url = f"{BASE_URL}/business/services"
+    payload = {"business_id": business_id}
+    
+    response = requests.post(url, json=payload, headers=HEADERS)
+    return response.json()
+
 def get_business_greeting(business_id: int):
     """
     Get greeting information for a business.
