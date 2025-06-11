@@ -43,6 +43,7 @@ def get_conversation_history(call_sid: str) -> List[Dict[str, str]]:
         with open('prompts/system_prompt.txt', 'r') as f:
             system_prompt = f.read().strip()
 
+        add_call_conversation(call_sid=call_sid, role="system", content=system_prompt)
         conversation_histories[call_sid] = [
             {
                 "role": "system", 
@@ -66,7 +67,9 @@ from api_tools import (
     get_business_by_phone,
     get_business_services,
     create_call_history,
-    get_call_meta
+    get_call_meta,
+    add_call_conversation,
+    list_call_conversation
 )
 
 async def handle_function_call(function_name: str, function_args: dict) -> str:
@@ -192,16 +195,19 @@ async def voice(request: Request):
         if len(conversation_history) <= 1:  # Only system message exists
             greeting = "Hello! I'm your AI assistant. How can I help you today?"
             response.say(greeting)
+            add_call_conversation(call_sid=call_sid, role="assistant", content=greeting)
             conversation_history.append({"role": "assistant", "content": greeting})
         
         # Check for speech input from the user
         if 'SpeechResult' in form_data:
             user_message = form_data['SpeechResult']
             if user_message.strip():
+                add_call_conversation(call_sid=call_sid, role="user", content=user_message)
                 conversation_history.append({"role": "user", "content": user_message})
                 
                 # Get AI response with conversation context and function calling
                 ai_response = await get_ai_response(conversation_history)
+                add_call_conversation(call_sid=call_sid, role="assistant", content=ai_response)
                 conversation_history.append({"role": "assistant", "content": ai_response})
                 response.say(ai_response)
         
@@ -240,10 +246,12 @@ async def process_speech(request: Request):
         
         # Get conversation history
         conversation_history = get_conversation_history(call_sid)
+        add_call_conversation(call_sid=call_sid, role="user", content=speech_result)
         conversation_history.append({"role": "user", "content": speech_result})
         
         # Get AI response with conversation context and function calling
         ai_response = await get_ai_response(conversation_history)
+        add_call_conversation(call_sid=call_sid, role="assistant", content=ai_response)
         conversation_history.append({"role": "assistant", "content": ai_response})
         
         # Convert the AI response to speech

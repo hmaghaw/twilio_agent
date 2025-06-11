@@ -356,7 +356,7 @@ def get_call_meta(call_sid, business_phone, customer_phone):
 
         return request_body['meta']
 
-def get_call_history(call_sid: str):
+def get_call_history(call_sid: str) -> dict:
     """
     Retrieve call history by call SID.
     
@@ -368,6 +368,46 @@ def get_call_history(call_sid: str):
     """
     url = f"{BASE_URL}/call-history/read"
     payload = {"call_sid": call_sid}
+    
+    response = requests.post(url, json=payload, headers=HEADERS)
+    return response.json()
+
+
+def list_call_conversation(call_sid: str):
+    """
+    List conversation history for a specific call SID.
+    
+    Args:
+        call_sid: The unique identifier for the call
+        
+    Returns:
+        Dict containing the conversation history or error message
+    """
+    url = f"{BASE_URL}/call-history/conversation/list"
+    payload = {"call_sid": call_sid}
+    
+    response = requests.post(url, json=payload, headers=HEADERS)
+    return response.json()
+
+
+def add_call_conversation(call_sid: str, role: str, content: str):
+    """
+    Add a message to the conversation history for a specific call SID.
+    
+    Args:
+        call_sid: The unique identifier for the call
+        role: The role of the message sender (e.g., 'system', 'user', 'assistant')
+        content: The content of the message
+        
+    Returns:
+        Dict containing the status of the operation or error message
+    """
+    url = f"{BASE_URL}/call-history/conversation/add"
+    payload = {
+        "call_sid": call_sid,
+        "role": role,
+        "content": content
+    }
     
     response = requests.post(url, json=payload, headers=HEADERS)
     return response.json()
