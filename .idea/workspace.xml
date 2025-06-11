@@ -4,10 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Move get_call_meta to the tools">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Save the call conversation. &#10;In other words, having presistent memory for the AI Conversation">
       <change beforePath="$PROJECT_DIR$/twilio_voice/api_tools.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/api_tools.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/twilio_voice_bot.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/twilio_voice_bot.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -238,7 +236,7 @@
       <workItem from="1749347672276" duration="383000" />
       <workItem from="1749349663761" duration="29698000" />
       <workItem from="1749563600117" duration="25748000" />
-      <workItem from="1749653599033" duration="10404000" />
+      <workItem from="1749653599033" duration="11451000" />
     </task>
     <task id="LOCAL-00001" summary="First Commit">
       <option name="closed" value="true" />
@@ -360,7 +358,15 @@
       <option name="project" value="LOCAL" />
       <updated>1749668970588</updated>
     </task>
-    <option name="localTasksCounter" value="16" />
+    <task id="LOCAL-00016" summary="Save the call conversation. &#10;In other words, having presistent memory for the AI Conversation">
+      <option name="closed" value="true" />
+      <created>1749672451431</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1749672451431</updated>
+    </task>
+    <option name="localTasksCounter" value="17" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -382,7 +388,8 @@
     <MESSAGE value="Collect All Information about the business and the customer before pickup the phone" />
     <MESSAGE value="Preparing the meta data of the call" />
     <MESSAGE value="Move get_call_meta to the tools" />
-    <option name="LAST_COMMIT_MESSAGE" value="Move get_call_meta to the tools" />
+    <MESSAGE value="Save the call conversation. &#10;In other words, having presistent memory for the AI Conversation" />
+    <option name="LAST_COMMIT_MESSAGE" value="Save the call conversation. &#10;In other words, having presistent memory for the AI Conversation" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

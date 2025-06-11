@@ -96,7 +96,7 @@ async def handle_function_call(function_name: str, function_args: dict) -> str:
     except Exception as e:
         return f"Error executing function {function_name}: {str(e)}"
 
-async def get_ai_response(conversation_history: List[Dict[str, Any]]) -> str:
+async def get_ai_response(call_sid, conversation_history: List[Dict[str, Any]]) -> str:
     """Get response from OpenAI with function calling"""
     try:
         functions = [
@@ -141,6 +141,7 @@ async def get_ai_response(conversation_history: List[Dict[str, Any]]) -> str:
             function_response = await handle_function_call(function_name, function_args)
             
             # Add the function response to the conversation
+            add_call_conversation(call_sid=call_sid, role="assistant", content=None, function_call={ "name": function_name, "arguments": json.dumps(function_args)})
             conversation_history.append({
                 "role": "assistant",
                 "content": None,
@@ -149,7 +150,8 @@ async def get_ai_response(conversation_history: List[Dict[str, Any]]) -> str:
                     "arguments": json.dumps(function_args)
                 }
             })
-            
+            add_call_conversation(call_sid=call_sid, role="function", content=function_response, function_name=function_name)
+
             conversation_history.append({
                 "role": "function",
                 "name": function_name,
@@ -206,7 +208,7 @@ async def voice(request: Request):
                 conversation_history.append({"role": "user", "content": user_message})
                 
                 # Get AI response with conversation context and function calling
-                ai_response = await get_ai_response(conversation_history)
+                ai_response = await get_ai_response(call_sid, conversation_history)
                 add_call_conversation(call_sid=call_sid, role="assistant", content=ai_response)
                 conversation_history.append({"role": "assistant", "content": ai_response})
                 response.say(ai_response)
@@ -250,7 +252,7 @@ async def process_speech(request: Request):
         conversation_history.append({"role": "user", "content": speech_result})
         
         # Get AI response with conversation context and function calling
-        ai_response = await get_ai_response(conversation_history)
+        ai_response = await get_ai_response(call_sid, conversation_history)
         add_call_conversation(call_sid=call_sid, role="assistant", content=ai_response)
         conversation_history.append({"role": "assistant", "content": ai_response})
         

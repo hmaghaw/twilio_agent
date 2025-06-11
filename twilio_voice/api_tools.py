@@ -390,7 +390,7 @@ def list_call_conversation(call_sid: str):
     return response.json()
 
 
-def add_call_conversation(call_sid: str, role: str, content: str):
+def add_call_conversation(call_sid: str, role: str, content: str, function_name=None, function_call=None):
     """
     Add a message to the conversation history for a specific call SID.
     
@@ -406,7 +406,9 @@ def add_call_conversation(call_sid: str, role: str, content: str):
     payload = {
         "call_sid": call_sid,
         "role": role,
-        "content": content
+        "content": content,
+        "name":function_name,
+        "function_call":function_call
     }
     
     response = requests.post(url, json=payload, headers=HEADERS)
