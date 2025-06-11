@@ -8,7 +8,7 @@ import json
 import requests
 from dotenv import load_dotenv
 from openai import OpenAI
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any, Optional, Union
 from tools import find_current_time, find_current_weather
 
 # Load environment variables
@@ -69,7 +69,8 @@ from api_tools import (
     create_call_history,
     get_call_meta,
     add_call_conversation,
-    list_call_conversation
+    list_call_conversation,
+    get_formatted_conversation_history
 )
 
 async def handle_function_call(function_name: str, function_args: dict) -> str:
@@ -96,8 +97,9 @@ async def handle_function_call(function_name: str, function_args: dict) -> str:
     except Exception as e:
         return f"Error executing function {function_name}: {str(e)}"
 
-async def get_ai_response(call_sid, conversation_history: List[Dict[str, Any]]) -> str:
+async def get_ai_response(call_sid) -> str:
     """Get response from OpenAI with function calling"""
+    conversation_history = get_formatted_conversation_history(call_sid=call_sid)
     try:
         functions = [
             {
@@ -142,22 +144,23 @@ async def get_ai_response(call_sid, conversation_history: List[Dict[str, Any]]) 
             
             # Add the function response to the conversation
             add_call_conversation(call_sid=call_sid, role="assistant", content=None, function_call={ "name": function_name, "arguments": json.dumps(function_args)})
-            conversation_history.append({
-                "role": "assistant",
-                "content": None,
-                "function_call": {
-                    "name": function_name,
-                    "arguments": json.dumps(function_args)
-                }
-            })
+            # conversation_history.append({
+            #     "role": "assistant",
+            #     "content": None,
+            #     "function_call": {
+            #         "name": function_name,
+            #         "arguments": json.dumps(function_args)
+            #     }
+            # })
             add_call_conversation(call_sid=call_sid, role="function", content=function_response, function_name=function_name)
 
-            conversation_history.append({
-                "role": "function",
-                "name": function_name,
-                "content": function_response
-            })
-            
+            # conversation_history.append({
+            #     "role": "function",
+            #     "name": function_name,
+            #     "content": function_response
+            # })
+
+            conversation_history = get_formatted_conversation_history(call_sid=call_sid)
             # Get a new response with the function's output
             second_response = openai_client.chat.completions.create(
                 model="gpt-3.5-turbo",
@@ -198,19 +201,19 @@ async def voice(request: Request):
             greeting = "Hello! I'm your AI assistant. How can I help you today?"
             response.say(greeting)
             add_call_conversation(call_sid=call_sid, role="assistant", content=greeting)
-            conversation_history.append({"role": "assistant", "content": greeting})
+            #conversation_history.append({"role": "assistant", "content": greeting})
         
         # Check for speech input from the user
         if 'SpeechResult' in form_data:
             user_message = form_data['SpeechResult']
             if user_message.strip():
                 add_call_conversation(call_sid=call_sid, role="user", content=user_message)
-                conversation_history.append({"role": "user", "content": user_message})
+                #conversation_history.append({"role": "user", "content": user_message})
                 
                 # Get AI response with conversation context and function calling
-                ai_response = await get_ai_response(call_sid, conversation_history)
+                ai_response = await get_ai_response(call_sid)
                 add_call_conversation(call_sid=call_sid, role="assistant", content=ai_response)
-                conversation_history.append({"role": "assistant", "content": ai_response})
+                #conversation_history.append({"role": "assistant", "content": ai_response})
                 response.say(ai_response)
         
         # Set up next input
@@ -249,12 +252,12 @@ async def process_speech(request: Request):
         # Get conversation history
         conversation_history = get_conversation_history(call_sid)
         add_call_conversation(call_sid=call_sid, role="user", content=speech_result)
-        conversation_history.append({"role": "user", "content": speech_result})
+        #conversation_history.append({"role": "user", "content": speech_result})
         
         # Get AI response with conversation context and function calling
-        ai_response = await get_ai_response(call_sid, conversation_history)
+        ai_response = await get_ai_response(call_sid)
         add_call_conversation(call_sid=call_sid, role="assistant", content=ai_response)
-        conversation_history.append({"role": "assistant", "content": ai_response})
+        #conversation_history.append({"role": "assistant", "content": ai_response})
         
         # Convert the AI response to speech
         response.say(ai_response)

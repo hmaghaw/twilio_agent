@@ -1,5 +1,5 @@
 import requests
-from typing import Dict, List, Optional, Any, Union
+from typing import Dict, List, Optional, Any, Union, Tuple, Callable
 
 from datetime import datetime, date
 import json
@@ -398,6 +398,8 @@ def add_call_conversation(call_sid: str, role: str, content: str, function_name=
         call_sid: The unique identifier for the call
         role: The role of the message sender (e.g., 'system', 'user', 'assistant')
         content: The content of the message
+        function_name: Optional name of the function being called
+        function_call: Optional function call details
         
     Returns:
         Dict containing the status of the operation or error message
@@ -407,12 +409,49 @@ def add_call_conversation(call_sid: str, role: str, content: str, function_name=
         "call_sid": call_sid,
         "role": role,
         "content": content,
-        "name":function_name,
-        "function_call":function_call
+        "name": function_name,
+        "function_call": function_call
     }
     
     response = requests.post(url, json=payload, headers=HEADERS)
     return response.json()
+
+
+def get_formatted_conversation_history(call_sid: str) -> List[Dict[str, Any]]:
+    """
+    Retrieve and format the conversation history for a specific call.
+    
+    Args:
+        call_sid: The unique identifier for the call
+        
+    Returns:
+        List of dictionaries containing formatted conversation history with keys:
+        - role: The role of the message sender
+        - content: The message content
+        - name: Optional function name (for function calls)
+        - function_call: Optional function call details
+    """
+    formatted_history = []
+    try:
+        # Get the raw conversation history
+        history = list_call_conversation(call_sid)
+        conversation = history['items']
+        # Format each message in the history
+        for message in conversation:
+            formatted_message = {
+                'role': message.get('role'),
+                'content': message.get('content'),
+                'name': message.get('name'),
+                'function_call': message.get('function_call')
+            }
+            # Remove None values
+            formatted_message = {k: v for k, v in formatted_message.items() if v is not None}
+            formatted_history.append(formatted_message)
+            
+    except Exception as e:
+        print(f"Error retrieving conversation history: {str(e)}")
+    
+    return formatted_history
 
 
 # Helper function to handle date/time serialization
