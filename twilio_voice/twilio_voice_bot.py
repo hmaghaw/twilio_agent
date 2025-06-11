@@ -65,7 +65,8 @@ from api_tools import (
     update_customer,
     get_business_by_phone,
     get_business_services,
-    create_call_history
+    create_call_history,
+    get_call_meta
 )
 
 async def handle_function_call(function_name: str, function_args: dict) -> str:
@@ -81,8 +82,6 @@ async def handle_function_call(function_name: str, function_args: dict) -> str:
             return cancel_appointment(**function_args)
         elif function_name == "check_availability":
             return check_availability(**function_args)
-        elif function_name == "get_business_greeting":
-            return get_business_greeting(**function_args)
         elif function_name == "create_customer":
             return create_customer(**function_args)
         elif function_name == "find_or_create_customer":
@@ -182,43 +181,8 @@ async def voice(request: Request):
         business_phone = form_data.get('Called')
         customer_phone = form_data.get('Caller')
 
-        result = find_or_create_customer(customer_phone=customer_phone, business_phone=business_phone)
-        customer_id = result['customer_id']
-        email = result['email']
-        first_name = result['first_name']
-        last_name = result['last_name']
-        result = get_business_by_phone(business_phone=business_phone)
-        business_id = result['business_id']
-        business_name = result['name']  # Add this line to get the business name from the result of get_business_by_phoneu
+        call_meta = get_call_meta(call_sid, business_phone, customer_phone)
 
-        result = get_business_messages(business_id=business_id)
-        messages = result['messages']  # Assuming the response still contains greeting_text
-
-        result = get_business_services(business_id=business_id)
-        services = result['services']  # Add this line to get the services from the result of get_business_servicese
-
-        meta = {"business":{
-            "business_id":business_id,
-            "business_phone":business_phone,
-            "business_name": business_name,
-            },
-            "services":services,
-            "messages":messages,
-            "customer":{
-                "customer_id":customer_id,
-                "first_name":first_name,
-                "last_name":last_name,
-                "email":email
-            }
-        }
-        request_body = {
-            "call_sid": call_sid,
-            "meta": meta
-        }
-        
-        # Create call history entry
-        call_history_result = create_call_history(request_body)
-        
 
         # Get or initialize conversation history
         conversation_history = get_conversation_history(call_sid)

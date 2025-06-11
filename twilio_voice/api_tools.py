@@ -311,6 +311,68 @@ def create_call_history(call_data: dict) -> dict:
     response = requests.post(url, json=call_data, headers=HEADERS)
     return response.json()
 
+
+def get_call_meta(call_sid, business_phone, customer_phone):
+    res = get_call_history(call_sid)
+    if res['exists']:
+        return res['meta']
+    else:
+        result = find_or_create_customer(customer_phone=customer_phone, business_phone=business_phone)
+        customer_id = result['customer_id']
+        email = result['email']
+        first_name = result['first_name']
+        last_name = result['last_name']
+        result = get_business_by_phone(business_phone=business_phone)
+        business_id = result['business_id']
+        business_name = result['name']  # Add this line to get the business name from the result of get_business_by_phoneu
+
+        result = get_business_messages(business_id=business_id)
+        messages = result['messages']  # Assuming the response still contains greeting_text
+
+        result = get_business_services(business_id=business_id)
+        services = result['services']  # Add this line to get the services from the result of get_business_servicese
+
+        meta = {"business": {
+            "business_id": business_id,
+            "business_phone": business_phone,
+            "business_name": business_name,
+        },
+            "services": services,
+            "messages": messages,
+            "customer": {
+                "customer_id": customer_id,
+                "first_name": first_name,
+                "last_name": last_name,
+                "email": email
+            }
+        }
+        request_body = {
+            "call_sid": call_sid,
+            "meta": meta
+        }
+
+        # Create call history entry
+        call_history_result = create_call_history(request_body)
+
+        return request_body['meta']
+
+def get_call_history(call_sid: str):
+    """
+    Retrieve call history by call SID.
+    
+    Args:
+        call_sid: The unique identifier for the call
+        
+    Returns:
+        Dict containing the call history details or error message
+    """
+    url = f"{BASE_URL}/call-history/read"
+    payload = {"call_sid": call_sid}
+    
+    response = requests.post(url, json=payload, headers=HEADERS)
+    return response.json()
+
+
 # Helper function to handle date/time serialization
 class DateTimeEncoder(json.JSONEncoder):
     def default(self, obj):
