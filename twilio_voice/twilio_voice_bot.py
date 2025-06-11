@@ -59,12 +59,13 @@ from api_tools import (
     update_appointment,
     cancel_appointment,
     check_availability,
-    get_business_greeting,
+    get_business_messages,
     create_customer,
     find_or_create_customer,
     update_customer,
     get_business_by_phone,
-    get_business_services
+    get_business_services,
+    create_call_history
 )
 
 async def handle_function_call(function_name: str, function_args: dict) -> str:
@@ -178,10 +179,9 @@ async def voice(request: Request):
     try:
         form_data = await request.form()
         call_sid = form_data.get('CallSid', 'default')
-        caller = form_data.get('Caller', 'default')
-
         business_phone = form_data.get('Called')
         customer_phone = form_data.get('Caller')
+
         result = find_or_create_customer(customer_phone=customer_phone, business_phone=business_phone)
         customer_id = result['customer_id']
         email = result['email']
@@ -191,13 +191,34 @@ async def voice(request: Request):
         business_id = result['business_id']
         business_name = result['name']  # Add this line to get the business name from the result of get_business_by_phoneu
 
-        result = get_business_greeting(business_id=business_id)
-        greeting_text = result['greeting_text']
+        result = get_business_messages(business_id=business_id)
+        messages = result['messages']  # Assuming the response still contains greeting_text
 
         result = get_business_services(business_id=business_id)
         services = result['services']  # Add this line to get the services from the result of get_business_servicese
 
-
+        meta = {"business":{
+            "business_id":business_id,
+            "business_phone":business_phone,
+            "business_name": business_name,
+            },
+            "services":services,
+            "messages":messages,
+            "customer":{
+                "customer_id":customer_id,
+                "first_name":first_name,
+                "last_name":last_name,
+                "email":email
+            }
+        }
+        request_body = {
+            "call_sid": call_sid,
+            "meta": meta
+        }
+        
+        # Create call history entry
+        call_history_result = create_call_history(request_body)
+        
 
         # Get or initialize conversation history
         conversation_history = get_conversation_history(call_sid)

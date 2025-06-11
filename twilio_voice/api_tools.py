@@ -187,17 +187,17 @@ def get_business_services(business_id: int):
     response = requests.post(url, json=payload, headers=HEADERS)
     return response.json()
 
-def get_business_greeting(business_id: int):
+def get_business_messages(business_id: int):
     """
-    Get greeting information for a business.
+    Get messages information for a business.
     
     Args:
         business_id: ID of the business
         
     Returns:
-        Dict with greeting information
+        Dict with messages information
     """
-    url = f"{BASE_URL}/business/greeting"
+    url = f"{BASE_URL}/business/messages"
     payload = {"business_id": business_id}
     
     response = requests.post(url, json=payload, headers=HEADERS)
@@ -292,6 +292,23 @@ def update_customer(
     payload = {"id": customer_id, **kwargs}
     
     response = requests.put(url, json=payload, headers=HEADERS)
+    return response.json()
+
+
+def create_call_history(call_data: dict) -> dict:
+    """
+    Create a new call history entry.
+    
+    Args:
+        call_data: Dictionary containing call details including:
+            - call_sid: The unique identifier for the call
+            - meta: Dictionary containing call metadata
+            
+    Returns:
+        Dict with the created call history entry or error details
+    """
+    url = f"{BASE_URL}/call-history/create"
+    response = requests.post(url, json=call_data, headers=HEADERS)
     return response.json()
 
 # Helper function to handle date/time serialization
