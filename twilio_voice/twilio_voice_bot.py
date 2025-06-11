@@ -35,22 +35,12 @@ twilio_client = Client(
 # In-memory storage for conversation history
 conversation_histories = {}
 
-def get_conversation_history(call_sid: str) -> List[Dict[str, str]]:
-    """Get or initialize conversation history for a call"""
-    if call_sid not in conversation_histories:
-        # Read system prompt from file
+def initiate_system_prompt(call_sid):
+    with open('prompts/system_prompt.txt', 'r') as f:
+        system_prompt = f.read().strip()
 
-        with open('prompts/system_prompt.txt', 'r') as f:
-            system_prompt = f.read().strip()
+    add_call_conversation(call_sid=call_sid, role="system", content=system_prompt)
 
-        add_call_conversation(call_sid=call_sid, role="system", content=system_prompt)
-        conversation_histories[call_sid] = [
-            {
-                "role": "system", 
-                "content": system_prompt
-            }
-        ]
-    return conversation_histories[call_sid]
 
 
 
@@ -144,21 +134,8 @@ async def get_ai_response(call_sid) -> str:
             
             # Add the function response to the conversation
             add_call_conversation(call_sid=call_sid, role="assistant", content=None, function_call={ "name": function_name, "arguments": json.dumps(function_args)})
-            # conversation_history.append({
-            #     "role": "assistant",
-            #     "content": None,
-            #     "function_call": {
-            #         "name": function_name,
-            #         "arguments": json.dumps(function_args)
-            #     }
-            # })
-            add_call_conversation(call_sid=call_sid, role="function", content=function_response, function_name=function_name)
 
-            # conversation_history.append({
-            #     "role": "function",
-            #     "name": function_name,
-            #     "content": function_response
-            # })
+            add_call_conversation(call_sid=call_sid, role="function", content=function_response, function_name=function_name)
 
             conversation_history = get_formatted_conversation_history(call_sid=call_sid)
             # Get a new response with the function's output
@@ -193,27 +170,24 @@ async def voice(request: Request):
 
 
         # Get or initialize conversation history
-        conversation_history = get_conversation_history(call_sid)
+        initiate_system_prompt(call_sid)
         response = VoiceResponse()
         
         # Check if this is the first interaction
-        if len(conversation_history) <= 1:  # Only system message exists
-            greeting = "Hello! I'm your AI assistant. How can I help you today?"
-            response.say(greeting)
-            add_call_conversation(call_sid=call_sid, role="assistant", content=greeting)
-            #conversation_history.append({"role": "assistant", "content": greeting})
+        #if len(conversation_history) <= 1:  # Only system message exists
+        greeting = "Hello! I'm your AI assistant. How can I help you today?"
+        response.say(greeting)
+        add_call_conversation(call_sid=call_sid, role="assistant", content=greeting)
         
         # Check for speech input from the user
         if 'SpeechResult' in form_data:
             user_message = form_data['SpeechResult']
             if user_message.strip():
                 add_call_conversation(call_sid=call_sid, role="user", content=user_message)
-                #conversation_history.append({"role": "user", "content": user_message})
                 
                 # Get AI response with conversation context and function calling
                 ai_response = await get_ai_response(call_sid)
                 add_call_conversation(call_sid=call_sid, role="assistant", content=ai_response)
-                #conversation_history.append({"role": "assistant", "content": ai_response})
                 response.say(ai_response)
         
         # Set up next input
@@ -250,14 +224,12 @@ async def process_speech(request: Request):
             return Response(content=str(response), media_type='text/xml')
         
         # Get conversation history
-        conversation_history = get_conversation_history(call_sid)
+
         add_call_conversation(call_sid=call_sid, role="user", content=speech_result)
-        #conversation_history.append({"role": "user", "content": speech_result})
         
         # Get AI response with conversation context and function calling
         ai_response = await get_ai_response(call_sid)
         add_call_conversation(call_sid=call_sid, role="assistant", content=ai_response)
-        #conversation_history.append({"role": "assistant", "content": ai_response})
         
         # Convert the AI response to speech
         response.say(ai_response)
