@@ -10,6 +10,20 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from typing import Dict, List, Any, Optional, Union
 from tools import find_current_time, find_current_weather
+from ai_tools import (
+    create_appointment,
+    search_appointments,
+    update_appointment,
+    cancel_appointment,
+    check_availability,
+    find_or_create_customer,
+    update_customer
+)
+from utility import (
+    get_call_meta,
+    add_call_conversation,
+    get_formatted_conversation_history
+)
 
 # Load environment variables
 load_dotenv()
@@ -44,24 +58,7 @@ def initiate_system_prompt(call_sid):
 
 
 
-from api_tools import (
-    create_appointment,
-    search_appointments,
-    update_appointment,
-    cancel_appointment,
-    check_availability,
-    get_business_messages,
-    create_customer,
-    find_or_create_customer,
-    update_customer,
-    get_business_by_phone,
-    get_business_services,
-    create_call_history,
-    get_call_meta,
-    add_call_conversation,
-    list_call_conversation,
-    get_formatted_conversation_history
-)
+
 
 async def handle_function_call(function_name: str, function_args: dict) -> str:
     """Handle function calls for appointment and customer management"""
