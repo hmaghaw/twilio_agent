@@ -9,7 +9,6 @@ import requests
 from dotenv import load_dotenv
 from openai import OpenAI
 from typing import Dict, List, Any, Optional, Union
-from tools import find_current_time, find_current_weather
 from ai_tools import (
     create_appointment,
     search_appointments,
@@ -56,53 +55,216 @@ def initiate_system_prompt(call_sid):
     add_call_conversation(call_sid=call_sid, role="system", content=system_prompt)
 
 async def handle_function_call(function_name: str, function_args: dict) -> str:
-    """Handle function calls for appointment and customer management"""
+    """
+    Handle function calls for appointment and customer management
+    
+    Args:
+        function_name: Name of the function to call
+        function_args: Dictionary of arguments to pass to the function
+        
+    Returns:
+        str: JSON string containing the function response or error message
+    """
     try:
-        if function_name == "create_appointment":
-            return create_appointment(**function_args)
-        elif function_name == "search_appointments":
-            return search_appointments(**function_args)
-        elif function_name == "update_appointment":
-            return update_appointment(**function_args)
-        elif function_name == "cancel_appointment":
-            return cancel_appointment(**function_args)
+        # Log the function call
+        print(f"Calling function: {function_name} with args: {function_args}")
+        
+        # Handle each function
+        if function_name == "search_appointments":
+            result = search_appointments(**function_args)
         elif function_name == "check_availability":
-            return check_availability(**function_args)
+            result = check_availability(**function_args)
+        elif function_name == "create_appointment":
+            # Ensure required fields are present
+            required = ['service_id', 'start_time']
+            missing = [field for field in required if field not in function_args]
+            if missing:
+                return f"Error: Missing required fields: {', '.join(missing)}"
+            result = create_appointment(**function_args)
+        elif function_name == "update_appointment":
+            if 'appointment_id' not in function_args:
+                return "Error: appointment_id is required"
+            result = update_appointment(**function_args)
+        elif function_name == "cancel_appointment":
+            if 'appointment_id' not in function_args:
+                return "Error: appointment_id is required"
+            result = cancel_appointment(**function_args)
         elif function_name == "update_customer":
-            return update_customer(**function_args)
+            if 'customer_id' not in function_args:
+                return "Error: customer_id is required"
+            result = update_customer(**function_args)
         else:
-            return f"Function {function_name} is not supported."
+            return json.dumps({"error": f"Function {function_name} is not supported"})
+        
+        # Convert result to string if it's not already
+        if not isinstance(result, (str, bytes, bytearray)):
+            result = json.dumps(result, default=str)
+            
+        print(f"Function {function_name} executed successfully. Result: {result}")
+        return result
+        
     except Exception as e:
-        return f"Error executing function {function_name}: {str(e)}"
+        error_msg = f"Error executing function {function_name}: {str(e)}"
+        print(error_msg)
+        return json.dumps({"error": error_msg})
 
 async def get_ai_response(call_sid) -> str:
     """Get response from OpenAI with function calling"""
     conversation_history = get_call_conversation(call_sid=call_sid)
     try:
         functions = [
+            # Appointment functions
             {
-                "name": "find_current_time",
-                "description": "Get the current date and time",
-                "parameters": {"type": "object", "properties": {}}
-            },
-            {
-                "name": "find_current_weather",
-                "description": "Get the current weather in a given location",
+                "name": "search_appointments",
+                "description": "Search for appointments based on various criteria",
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "location": {
+                        "business_id": {
+                            "type": "integer",
+                            "description": "ID of the business to filter by"
+                        },
+                        "customer_id": {
+                            "type": "integer",
+                            "description": "ID of the customer to filter by"
+                        },
+                        "start_date": {
                             "type": "string",
-                            "description": "The city and state, e.g. San Francisco, CA"
+                            "format": "date",
+                            "description": "Start date for filtering (YYYY-MM-DD)"
+                        },
+                        "end_date": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "End date for filtering (YYYY-MM-DD)"
+                        },
+                        "status": {
+                            "type": "string",
+                            "description": "Status to filter by (e.g., 'confirmed', 'cancelled')"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "check_availability",
+                "description": "Check available appointment slots for a service",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "service_id": {
+                            "type": "integer",
+                            "description": "ID of the service to check availability for"
+                        },
+                        "date": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "Date to check availability for (YYYY-MM-DD)"
                         }
                     },
-                    "required": ["location"]
+                    "required": ["business_phone", "service_id", "date"]
+                }
+            },
+            {
+                "name": "create_appointment",
+                "description": "Book a new appointment",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "service_id": {
+                            "type": "integer",
+                            "description": "ID of the service"
+                        },
+                        "start_time": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Start time of the appointment in ISO 8601 format"
+                        },
+                        "notes": {
+                            "type": "string",
+                            "description": "Additional notes for the appointment"
+                        }
+                    },
+                    "required": ["business_id", "customer_id", "service_id", "start_time"]
+                }
+            },
+            {
+                "name": "update_appointment",
+                "description": "Update an existing appointment",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "appointment_id": {
+                            "type": "integer",
+                            "description": "ID of the appointment to update"
+                        },
+                        "start_time": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "New start time in ISO 8601 format"
+                        },
+                        "status": {
+                            "type": "string",
+                            "enum": ["scheduled", "completed", "cancelled", "no_show"],
+                            "description": "New status of the appointment"
+                        },
+                        "notes": {
+                            "type": "string",
+                            "description": "Additional notes or updates"
+                        }
+                    },
+                    "required": ["appointment_id"]
+                }
+            },
+            {
+                "name": "cancel_appointment",
+                "description": "Cancel an existing appointment",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "appointment_id": {
+                            "type": "integer",
+                            "description": "ID of the appointment to cancel"
+                        },
+                        "reason": {
+                            "type": "string",
+                            "description": "Reason for cancellation"
+                        }
+                    },
+                    "required": ["appointment_id"]
+                }
+            },
+            # Customer functions
+            {
+                "name": "update_customer",
+                "description": "Update customer information",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "first_name": {
+                            "type": "string",
+                            "description": "Customer's first name"
+                        },
+                        "last_name": {
+                            "type": "string",
+                            "description": "Customer's last name"
+                        },
+                        "email": {
+                            "type": "string",
+                            "format": "email",
+                            "description": "Customer's email address"
+                        },
+                        "notes": {
+                            "type": "string",
+                            "description": "Additional notes about the customer"
+                        }
+                    },
+                    "required": ["customer_id"]
                 }
             }
         ]
 
         response = openai_client.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model="gpt-4o-mini",
             messages=conversation_history,
             functions=functions,
             function_call="auto",
@@ -128,7 +290,7 @@ async def get_ai_response(call_sid) -> str:
             conversation_history = get_call_conversation(call_sid=call_sid)
             # Get a new response with the function's output
             second_response = openai_client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model="gpt-4o-mini",
                 messages=conversation_history,
                 temperature=0.7,
                 max_tokens=150
@@ -231,7 +393,7 @@ async def process_speech(request: Request):
             speech_model='experimental_conversations',
             enhanced=True
         )
-        gather.say("Is there anything else I can help you with?")
+        #gather.say("Is there anything else I can help you with?")
         response.append(gather)
         
         # If no response, end the call
