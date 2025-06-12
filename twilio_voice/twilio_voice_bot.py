@@ -16,13 +16,13 @@ from ai_tools import (
     update_appointment,
     cancel_appointment,
     check_availability,
-    find_or_create_customer,
     update_customer
 )
 from utility import (
     get_call_meta,
     add_call_conversation,
-    get_formatted_conversation_history
+    get_formatted_conversation_history,
+    upsert_customer
 )
 
 # Load environment variables
@@ -55,11 +55,6 @@ def initiate_system_prompt(call_sid):
 
     add_call_conversation(call_sid=call_sid, role="system", content=system_prompt)
 
-
-
-
-
-
 async def handle_function_call(function_name: str, function_args: dict) -> str:
     """Handle function calls for appointment and customer management"""
     try:
@@ -73,10 +68,6 @@ async def handle_function_call(function_name: str, function_args: dict) -> str:
             return cancel_appointment(**function_args)
         elif function_name == "check_availability":
             return check_availability(**function_args)
-        elif function_name == "create_customer":
-            return create_customer(**function_args)
-        elif function_name == "find_or_create_customer":
-            return find_or_create_customer(**function_args)
         elif function_name == "update_customer":
             return update_customer(**function_args)
         else:
