@@ -21,7 +21,7 @@ from ai_tools import (
 from utility import (
     get_call_meta,
     add_call_conversation,
-    get_formatted_conversation_history,
+    get_call_conversation,
     upsert_customer
 )
 
@@ -77,7 +77,7 @@ async def handle_function_call(function_name: str, function_args: dict) -> str:
 
 async def get_ai_response(call_sid) -> str:
     """Get response from OpenAI with function calling"""
-    conversation_history = get_formatted_conversation_history(call_sid=call_sid)
+    conversation_history = get_call_conversation(call_sid=call_sid)
     try:
         functions = [
             {
@@ -125,7 +125,7 @@ async def get_ai_response(call_sid) -> str:
 
             add_call_conversation(call_sid=call_sid, role="function", content=function_response, function_name=function_name)
 
-            conversation_history = get_formatted_conversation_history(call_sid=call_sid)
+            conversation_history = get_call_conversation(call_sid=call_sid)
             # Get a new response with the function's output
             second_response = openai_client.chat.completions.create(
                 model="gpt-3.5-turbo",

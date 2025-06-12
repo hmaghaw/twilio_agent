@@ -95,7 +95,7 @@ def add_call_conversation(call_sid, role, content, function_name=None, function_
     response = requests.post(url, json=payload, headers=HEADERS)
     return response.json()
 
-def get_formatted_conversation_history(call_sid: str):
+def get_call_conversation(call_sid):
     """
     Retrieve and format the conversation history for a specific call.
 
@@ -114,16 +114,16 @@ def get_formatted_conversation_history(call_sid: str):
         return []
 
     formatted_history = []
-    for message in conversation.get('messages', []):
+    for message in conversation['items']:
         formatted_message = {
             'role': message.get('role'),
             'content': message.get('content', '')
         }
 
-        if 'name' in message:
+        if message['name'] is not None:
             formatted_message['name'] = message['name']
 
-        if 'function_call' in message:
+        if message['function_call'] is not None:
             formatted_message['function_call'] = message['function_call']
 
         formatted_history.append(formatted_message)
@@ -213,4 +213,10 @@ def list_call_conversation(call_sid):
 #
 #
 # result = get_call_meta("hany123",business_phone="+16473605789", customer_phone="+16476248506")
+# pass
+
+# result = get_call_conversation("CAde6ed3f8c017ac2c419f92d43b14bc80")
+# pass
+
+# result = add_call_conversation(call_sid="mycall001", role="user", content="This is a test")
 # pass
