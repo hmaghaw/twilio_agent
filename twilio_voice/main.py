@@ -321,11 +321,12 @@ async def voice(request: Request):
 
         # Get or initialize conversation history
         initiate_system_prompt(call_sid)
+        greeting = await get_ai_response(call_sid=call_sid)
         response = VoiceResponse()
         
         # Check if this is the first interaction
         #if len(conversation_history) <= 1:  # Only system message exists
-        greeting = "Hello! I'm your AI assistant. How can I help you today?"
+        #greeting = "Hello! I'm your AI assistant. How can I help you today?"
         response.say(greeting)
         add_call_conversation(call_sid=call_sid, role="assistant", content=greeting)
         
