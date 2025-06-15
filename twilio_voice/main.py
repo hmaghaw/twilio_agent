@@ -1,14 +1,17 @@
+import logging
+import os
+import json
+import httpx
+import requests
+import openai
+from functools import lru_cache
+from typing import Dict, List, Any, Optional, Union
 from fastapi import FastAPI, Form, Request, Response, HTTPException
 from fastapi.responses import PlainTextResponse
 from twilio.twiml.voice_response import VoiceResponse, Gather
 from twilio.rest import Client
-import os
-import httpx
-import json
-import requests
 from dotenv import load_dotenv
 from openai import OpenAI
-from typing import Dict, List, Any, Optional, Union
 from ai_tools import (
     create_appointment,
     search_appointments,
@@ -17,6 +20,17 @@ from ai_tools import (
     check_availability,
     update_customer
 )
+
+# Constants
+MODEL_NAME = "gpt-4o-mini"
+MAX_TOKENS = 150
+TEMPERATURE = 0.7
+MAX_RETRIES = 3
+TIMEOUT_SECONDS = 30
+
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
 from utility import (
     get_call_meta,
     add_call_conversation,
@@ -108,200 +122,129 @@ async def handle_function_call(function_name: str, function_args: dict) -> str:
         print(error_msg)
         return json.dumps({"error": error_msg})
 
-async def get_ai_response(call_sid) -> str:
-    """Get response from OpenAI with function calling"""
-    conversation_history = get_call_conversation(call_sid=call_sid)
+@lru_cache(maxsize=1)
+def load_functions() -> list:
+    """
+    Load functions from JSON configuration file with caching.
+    
+    Returns:
+        list: List of function definitions
+        
+    Raises:
+        FileNotFoundError: If the functions config file is not found
+        ValueError: If the JSON in the config file is invalid
+    """
     try:
-        functions = [
-            # Appointment functions
-            {
-                "name": "search_appointments",
-                "description": "Search for appointments based on various criteria",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "business_id": {
-                            "type": "integer",
-                            "description": "ID of the business to filter by"
-                        },
-                        "customer_id": {
-                            "type": "integer",
-                            "description": "ID of the customer to filter by"
-                        },
-                        "start_date": {
-                            "type": "string",
-                            "format": "date",
-                            "description": "Start date for filtering (YYYY-MM-DD)"
-                        },
-                        "end_date": {
-                            "type": "string",
-                            "format": "date",
-                            "description": "End date for filtering (YYYY-MM-DD)"
-                        },
-                        "status": {
-                            "type": "string",
-                            "description": "Status to filter by (e.g., 'confirmed', 'cancelled')"
-                        }
-                    }
-                }
-            },
-            {
-                "name": "check_availability",
-                "description": "Check available appointment slots for a service",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "service_id": {
-                            "type": "integer",
-                            "description": "ID of the service to check availability for"
-                        },
-                        "date": {
-                            "type": "string",
-                            "format": "date",
-                            "description": "Date to check availability for (YYYY-MM-DD)"
-                        }
-                    },
-                    "required": ["business_phone", "service_id", "date"]
-                }
-            },
-            {
-                "name": "create_appointment",
-                "description": "Book a new appointment",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "service_id": {
-                            "type": "integer",
-                            "description": "ID of the service"
-                        },
-                        "start_time": {
-                            "type": "string",
-                            "format": "date-time",
-                            "description": "Start time of the appointment in ISO 8601 format"
-                        },
-                        "notes": {
-                            "type": "string",
-                            "description": "Additional notes for the appointment"
-                        }
-                    },
-                    "required": ["business_id", "customer_id", "service_id", "start_time"]
-                }
-            },
-            {
-                "name": "update_appointment",
-                "description": "Update an existing appointment",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "appointment_id": {
-                            "type": "integer",
-                            "description": "ID of the appointment to update"
-                        },
-                        "start_time": {
-                            "type": "string",
-                            "format": "date-time",
-                            "description": "New start time in ISO 8601 format"
-                        },
-                        "status": {
-                            "type": "string",
-                            "enum": ["scheduled", "completed", "cancelled", "no_show"],
-                            "description": "New status of the appointment"
-                        },
-                        "notes": {
-                            "type": "string",
-                            "description": "Additional notes or updates"
-                        }
-                    },
-                    "required": ["appointment_id"]
-                }
-            },
-            {
-                "name": "cancel_appointment",
-                "description": "Cancel an existing appointment",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "appointment_id": {
-                            "type": "integer",
-                            "description": "ID of the appointment to cancel"
-                        },
-                        "reason": {
-                            "type": "string",
-                            "description": "Reason for cancellation"
-                        }
-                    },
-                    "required": ["appointment_id"]
-                }
-            },
-            # Customer functions
-            {
-                "name": "update_customer",
-                "description": "Update customer information",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "first_name": {
-                            "type": "string",
-                            "description": "Customer's first name"
-                        },
-                        "last_name": {
-                            "type": "string",
-                            "description": "Customer's last name"
-                        },
-                        "email": {
-                            "type": "string",
-                            "format": "email",
-                            "description": "Customer's email address"
-                        },
-                        "notes": {
-                            "type": "string",
-                            "description": "Additional notes about the customer"
-                        }
-                    },
-                    "required": ["customer_id"]
-                }
-            }
-        ]
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        config_path = os.path.join(current_dir, 'config', 'functions.json')
+        
+        with open(config_path, 'r') as f:
+            return json.load(f)
+    except FileNotFoundError as e:
+        logger.error(f"Functions configuration file not found: {e}")
+        raise
+    except json.JSONDecodeError as e:
+        logger.error(f"Invalid JSON in functions configuration: {e}")
+        raise
+    except Exception as e:
+        logger.error(f"Unexpected error loading functions: {e}")
+        raise
 
-        response = openai_client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=conversation_history,
-            functions=functions,
-            function_call="auto",
-            temperature=0.7,
-            max_tokens=150
-        )
+async def get_ai_response(call_sid: str) -> str:
+    """
+    Get response from OpenAI with function calling and error handling.
+    
+    Args:
+        call_sid: The unique identifier for the call
+        
+    Returns:
+        str: The AI's response or an error message
+    """
+    try:
+        # Get conversation history
+        conversation_history = get_call_conversation(call_sid=call_sid)
+        if not conversation_history:
+            logger.error(f"No conversation history found for call_sid: {call_sid}")
+            return "I'm sorry, I couldn't retrieve our conversation history."
+
+        # Load functions with caching
+        functions = load_functions()
+        
+        # First API call - get initial response or function call
+        try:
+            response = openai_client.chat.completions.create(
+                model=MODEL_NAME,
+                messages=conversation_history,
+                functions=functions,
+                function_call="auto",
+                temperature=TEMPERATURE,
+                max_tokens=MAX_TOKENS,
+                timeout=TIMEOUT_SECONDS
+            )
+        except openai.APITimeoutError:
+            logger.error("OpenAI API request timed out")
+            return "I'm having trouble connecting to the AI service. Please try again."
+        except openai.APIError as e:
+            logger.error(f"OpenAI API error: {str(e)}")
+            return "I'm experiencing technical difficulties. Please try again later."
 
         response_message = response.choices[0].message
 
-        # Check if the model wants to call a function
-        if hasattr(response_message, 'function_call') and response_message.function_call:
-            function_name = response_message.function_call.name
+        # Check if function call is needed
+        if not hasattr(response_message, 'function_call') or not response_message.function_call:
+            return response_message.content or "I didn't get a response. Please try again."
+
+        # Handle function call
+        function_name = response_message.function_call.name
+        try:
             function_args = json.loads(response_message.function_call.arguments)
-            
-            # Call the function
+        except json.JSONDecodeError as e:
+            logger.error(f"Failed to parse function arguments: {e}")
+            return "I encountered an error processing your request."
+
+        # Log the function call
+        logger.info(f"Calling function: {function_name} with args: {function_args}")
+        
+        try:
             function_response = await handle_function_call(function_name, function_args)
-            
-            # Add the function response to the conversation
-            add_call_conversation(call_sid=call_sid, role="assistant", content=None, function_call={ "name": function_name, "arguments": json.dumps(function_args)})
+        except Exception as e:
+            logger.error(f"Error in handle_function_call: {str(e)}")
+            return "I encountered an error while processing your request."
 
-            add_call_conversation(call_sid=call_sid, role="function", content=function_response, function_name=function_name)
+        # Add function call and response to conversation history
+        add_call_conversation(
+            call_sid=call_sid,
+            role="assistant",
+            content=None,
+            function_call={"name": function_name, "arguments": json.dumps(function_args)}
+        )
+        
+        add_call_conversation(
+            call_sid=call_sid,
+            role="function",
+            content=function_response,
+            function_name=function_name
+        )
 
+        # Second API call - get final response with function result
+        try:
             conversation_history = get_call_conversation(call_sid=call_sid)
-            # Get a new response with the function's output
-            second_response = openai_client.chat.completions.create(
-                model="gpt-4o-mini",
+            second_response = await openai_client.chat.completions.create(
+                model=MODEL_NAME,
                 messages=conversation_history,
-                temperature=0.7,
-                max_tokens=150
+                temperature=TEMPERATURE,
+                max_tokens=MAX_TOKENS,
+                timeout=TIMEOUT_SECONDS
             )
+            return second_response.choices[0].message.content or "I didn't get a response."
             
-            return second_response.choices[0].message.content
-        
-        return response_message.content
-        
+        except Exception as e:
+            logger.error(f"Error in second OpenAI API call: {str(e)}")
+            return "I received your information but had trouble processing it. Let's try something else."
+
     except Exception as e:
-        return f"I'm sorry, I encountered an error: {str(e)}"
+        logger.error(f"Unexpected error in get_ai_response: {str(e)}", exc_info=True)
+        return "I'm sorry, I encountered an unexpected error. Please try again."
 
 @app.get("/")
 async def home():
