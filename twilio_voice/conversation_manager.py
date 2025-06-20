@@ -185,7 +185,7 @@ class ConversationManager():
 
         return formatted_history
 
-    def get_ai_reponse(self, functions=None):
+    async def get_ai_reponse(self, functions=None):
         messages = self.get_call_conversation()
         if functions is None:
             response = self.client.chat.completions.create(
