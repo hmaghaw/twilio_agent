@@ -66,7 +66,7 @@ class ConversationManager():
             )
         )
 
-        self.new_conversation = self.initiate_system_prompt()
+        self.call_messages = self.initiate_system_prompt()
 
 
     def _load_functions(self) -> list:
@@ -83,6 +83,7 @@ class ConversationManager():
             return []
 
     def initiate_system_prompt(self) :
+        # If there is no call conversation history. Add the system prompt to the history
         messages = self.get_call_conversation()
         if len(messages) == 0:
             try:
@@ -186,11 +187,10 @@ class ConversationManager():
         return formatted_history
 
     async def get_ai_reponse(self, functions=None):
-        messages = self.get_call_conversation()
         if functions is None:
             response = self.client.chat.completions.create(
                 model=self.model_name,
-                messages=messages,
+                messages=self.call_messages,
                 temperature=self.temperature,
                 max_tokens=self.max_tokens,
                 timeout=self.timeout_seconds
@@ -198,14 +198,14 @@ class ConversationManager():
         else:
             response = self.client.chat.completions.create(
                 model=self.model_name,
-                messages=messages,
+                messages=self.call_messages,
                 functions=functions,
                 function_call="auto",
                 temperature=self.temperature,
                 max_tokens=self.max_tokens,
                 timeout=self.timeout_seconds
             )
-        if len(messages) == 1:
+        if len(self.call_messages) == 1:
             result =  response.choices[0].message.content
         else:
             result =  response.choices[0].message.content
@@ -220,6 +220,14 @@ class ConversationManager():
         self.add_call_conversation(call_sid=self.call_sid, role="user", content=user_input)
         response = self.get_ai_reponse()
         return response
+
+# In this class the way it works is that the main function used is process_user_input. It takes the user_input and calls get_ai_reponse then retuens the result.
+# This result can be used by Voice or by Text Chat.
+# The history of each call is saved in a database table including the system prompt. and each time get_ai_reponse, the history of the call is retrived by calling
+# get_call_conversation which calls the API /call-history/conversation/list with call_sid in the payload.
+# The ConversationManager is initialized with the call_sid. and the call_messages is retrieved upon
+# class Initialization of ConversationManager
+
 
 # call_sid = "cli-session-a4270eb6"
 # conversation = ConversationManager(call_sid)

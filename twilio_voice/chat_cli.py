@@ -1,4 +1,4 @@
-from conversation_manager import ConversationManager
+from conversation_manager.conversation_manager import ConversationManager
 import asyncio
 async def run():
     call_sid = "cli-session-005"

@@ -4,11 +4,14 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Using Async">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Clean and simplify the code to use conversation_manager">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/config/functions.json" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/config/functions.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/conversation_manager.py" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/prompts/system_prompt.txt" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/prompts/system_prompt.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -44,42 +47,47 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Docker.docker-compose.yml.app: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.db: Compose Deployment.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python tests.Python tests in test_businesses.py.executor": "Run",
-    "Python.ai_time_tool.executor": "Run",
-    "Python.api_demo.executor": "Debug",
-    "Python.api_tools.executor": "Run",
-    "Python.app.executor": "Run",
-    "Python.chat_cli.executor": "Run",
-    "Python.conversation_manager.executor": "Debug",
-    "Python.demo_api_workflow.executor": "Debug",
-    "Python.dummy.executor": "Debug",
-    "Python.main (1).executor": "Run",
-    "Python.test_businesses.executor": "Run",
-    "Python.twilio_voice_bot (1).executor": "Debug",
-    "Python.twilio_voice_bot.executor": "Run",
-    "Python.utility (1).executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "last_opened_file_path": "C:/Users/HanyE/PycharmProjects/windsurf-01",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Docker.docker-compose.yml.app: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.db: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python tests.Python tests in test_businesses.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ai_time_tool.executor&quot;: &quot;Run&quot;,
+    &quot;Python.api_demo.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.api_tools.executor&quot;: &quot;Run&quot;,
+    &quot;Python.app.executor&quot;: &quot;Run&quot;,
+    &quot;Python.chat_cli.executor&quot;: &quot;Run&quot;,
+    &quot;Python.conversation_manager.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.demo_api_workflow.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.dummy.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.main (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_businesses.executor&quot;: &quot;Run&quot;,
+    &quot;Python.twilio_voice_bot (1).executor&quot;: &quot;Debug&quot;,
+    &quot;Python.twilio_voice_bot.executor&quot;: &quot;Run&quot;,
+    &quot;Python.utility (1).executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.highlight.mappings&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.highlight.symlinks&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.date&quot;: &quot;false&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.permissions&quot;: &quot;false&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.size&quot;: &quot;false&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/HanyE/PycharmProjects/windsurf-01&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   },
-  "keyToStringList": {
-    "DatabaseDriversLRU": [
-      "mysql"
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;mysql&quot;
     ]
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01" />
@@ -88,6 +96,7 @@
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\docker-compose-prod" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\conversation_manager" />
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\appointment_system" />
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\twilio_voice" />
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01" />
@@ -251,7 +260,10 @@
       <workItem from="1749753438763" duration="65000" />
       <workItem from="1749753533521" duration="4679000" />
       <workItem from="1749964126076" duration="21296000" />
-      <workItem from="1750391752947" duration="9297000" />
+      <workItem from="1750391752947" duration="14265000" />
+      <workItem from="1751723075143" duration="114000" />
+      <workItem from="1751723239413" duration="9170000" />
+      <workItem from="1752150890025" duration="2629000" />
     </task>
     <task id="LOCAL-00001" summary="First Commit">
       <option name="closed" value="true" />
@@ -485,7 +497,15 @@
       <option name="project" value="LOCAL" />
       <updated>1750399269482</updated>
     </task>
-    <option name="localTasksCounter" value="30" />
+    <task id="LOCAL-00030" summary="Clean and simplify the code to use conversation_manager">
+      <option name="closed" value="true" />
+      <created>1750401187441</created>
+      <option name="number" value="00030" />
+      <option name="presentableId" value="LOCAL-00030" />
+      <option name="project" value="LOCAL" />
+      <updated>1750401187441</updated>
+    </task>
+    <option name="localTasksCounter" value="31" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -503,7 +523,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="calling functions about weather and time" />
     <MESSAGE value="Update the docker-compose.yml" />
     <MESSAGE value="Prepare the docker-compose.yml for development using ngrok" />
     <MESSAGE value="Add Flask API Layer" />
@@ -528,7 +547,8 @@
     <MESSAGE value="Separate the functions into json and enhance the get_ai_response" />
     <MESSAGE value="Simulate voice conversation" />
     <MESSAGE value="Using Async" />
-    <option name="LAST_COMMIT_MESSAGE" value="Using Async" />
+    <MESSAGE value="Clean and simplify the code to use conversation_manager" />
+    <option name="LAST_COMMIT_MESSAGE" value="Clean and simplify the code to use conversation_manager" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -563,26 +583,6 @@
           <line>105</line>
           <option name="timeStamp" value="15" />
         </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/conversation_manager.py</url>
-          <line>231</line>
-          <option name="timeStamp" value="17" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/conversation_manager.py</url>
-          <line>216</line>
-          <option name="timeStamp" value="18" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/conversation_manager.py</url>
-          <line>229</line>
-          <option name="timeStamp" value="19" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/conversation_manager.py</url>
-          <line>221</line>
-          <option name="timeStamp" value="23" />
-        </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
         <breakpoint type="python-exception">
@@ -606,7 +606,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot.coverage" NAME="twilio_voice_bot Coverage Results" MODIFIED="1749403839416" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$app.coverage" NAME="app Coverage Results" MODIFIED="1749416421158" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/appointment_system" />
     <SUITE FILE_PATH="coverage/windsurf_01$conversation_manager.coverage" NAME="conversation_manager Coverage Results" MODIFIED="1750394453850" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$main__1_.coverage" NAME="main (1) Coverage Results" MODIFIED="1750400606526" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$main__1_.coverage" NAME="main (1) Coverage Results" MODIFIED="1751976374301" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$api_demo.coverage" NAME="api_demo Coverage Results" MODIFIED="1749576376674" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
   </component>
 </project>
