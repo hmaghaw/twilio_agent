@@ -138,7 +138,7 @@ class ConversationManager():
 
         return result
 
-    def formulate_call_meta(self):
+    def prepare_system_prompt(self):
         today = self.get_today_and_time()
         call_meta = self.call_meta
         result = f"""You are a friendly phone assistant for {call_meta['business']['business_name']}. Greet callers warmly. 
@@ -147,8 +147,6 @@ class ConversationManager():
 
         result = result + f"Current Date & Time:\n"
         result = result + f"""{today} Use this information to provide time-aware responses, such as suggesting availability later today or referencing specific days (e.g., “tomorrow,” “Friday afternoon”)."""
-
-
 
         if call_meta['customer']['first_name'] == 'Guest':
             result = result + "Only ask for the customer’s name if they are making a booking.\n"
@@ -181,20 +179,6 @@ class ConversationManager():
         result = result + f"Keep replies short, polite, and helpful.\n"
 
         return result
-
-
-    def prepare_system_prompt(self):
-        # Get the directory of the current script
-        script_dir = os.path.dirname(os.path.abspath(__file__))
-        prompt_path = os.path.join(script_dir, 'prompts', 'system_prompt.txt')
-
-        with open(prompt_path, 'r', encoding='utf-8') as f:
-            system_prompt = f.read().strip()
-
-
-        formulate_call_meta = self.formulate_call_meta()
-        system_prompt = system_prompt + formulate_call_meta
-        return system_prompt
 
     def initiate_system_prompt(self) :
         # If there is no call conversation history. Add the system prompt to the history
@@ -337,7 +321,7 @@ class ConversationManager():
 
 call_sid = "CA063ec52a91faddd489c5956e2adfea93"
 conversation = ConversationManager(call_sid)
-conversation.formulate_call_meta()
+conversation.prepare_system_prompt()
 pass
 # messages = conversation.get_call_conversation(call_sid)
 # responses = conversation.get_ai_reponse(messages)
