@@ -13,6 +13,9 @@ import openai
 from dotenv import load_dotenv
 from openai import OpenAI
 import requests
+from datetime import datetime
+import pytz
+
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -65,7 +68,7 @@ class ConversationManager():
                 limits=httpx.Limits(max_keepalive_connections=5, max_connections=10)
             )
         )
-
+        self.call_meta = self.get_call_meta()
         self.call_messages = self.initiate_system_prompt()
 
 
@@ -82,21 +85,124 @@ class ConversationManager():
             logger.error(f"Invalid JSON in functions configuration: {e}")
             return []
 
+    def get_call_meta(self):
+        url = f"{self.base_url}/call-meta/read"
+        request_body = {"call_sid": self.call_sid}
+        response = requests.post(url, json=request_body, headers=HEADERS)
+        res = response.json()
+        if res['exists']:
+            return res['meta']
+        else:
+            return None
+
+    def get_today_and_time(self):
+        # Define Eastern Time zone
+        eastern = pytz.timezone('US/Eastern')
+        now = datetime.now(eastern)
+
+        output = now.strftime("Today is %A, %B %d, %Y, and the current time is %I:%M %p (Eastern Time).")
+
+        # Remove leading zero from hour if present (e.g. '09' -> '9')
+        if output[output.index('current time is ') + 16] == '0':
+            output = output[:output.index('current time is ') + 16] + output[output.index('current time is ') + 17:]
+
+        return output
+        # Format the string
+
+    def convert_24_to_12(self, time_24):
+        # Parse 24-hour time with seconds
+        t = datetime.strptime(time_24, "%H:%M:%S")
+        # Format to 12-hour time without seconds, with AM/PM
+        formatted = t.strftime("%I:%M %p")  # Use %-I on Linux/macOS, %I on Windows
+
+        # Remove leading zero from hour on Windows
+        if formatted.startswith('0'):
+            formatted = formatted[1:]
+        return formatted
+
+    def get_business_working_hours(self):
+        result = ""
+        url = f"{DEFAULT_BASE_URL}/business/working-hours"
+        payload = {
+            "business_id": self.call_meta['business']['business_id']
+        }
+        response = requests.post(url, json=payload, headers=HEADERS)
+        working_hours = response.json()
+        for working_hour in working_hours['working_hours']:
+            if working_hour['is_closed']:
+                result = result + f"{working_hour['day_of_week']}: Closed\n"
+            else:
+                open_time = self.convert_24_to_12(working_hour['open_time'])
+                close_time = self.convert_24_to_12(working_hour['close_time'])
+                result = result + f"{working_hour['day_of_week']}: {open_time} – {close_time}\n"
+
+        return result
+
+    def formulate_call_meta(self):
+        today = self.get_today_and_time()
+        call_meta = self.call_meta
+        result = f"""You are a friendly phone assistant for {call_meta['business']['business_name']}. Greet callers warmly. 
+        Answer questions clearly and briefly. Offer the service name, price, and duration only when asked. 
+        Help with bookings by asking what service and time they prefer. \n"""
+
+        result = result + f"Current Date & Time:\n"
+        result = result + f"""{today} Use this information to provide time-aware responses, such as suggesting availability later today or referencing specific days (e.g., “tomorrow,” “Friday afternoon”)."""
+
+
+
+        if call_meta['customer']['first_name'] == 'Guest':
+            result = result + "Only ask for the customer’s name if they are making a booking.\n"
+        else:
+            result = result + f"When greeting, say: Hi {call_meta['customer']['first_name']}, thanks for calling Luxe Hair Studio! How can I help you today?\n"
+
+        result = result + f"BUSINESS INFORMATION:\n"
+        result = result + f"Business Name: {call_meta['business']['business_name']}\n"
+        result = result + f"Business Phone: {call_meta['business']['business_phone']}\n"
+
+        result = result + f"BUSINESS WORKING HOURS:\n"
+        result = result + self.get_business_working_hours()
+
+        result = result + f"Services: \n"
+        for service in call_meta['services']:
+            result = result + f"{service['name']} – ${service['price']} – {service['duration_minutes']} mins – {service['description']} - service_id: {service['service_id']}\n"
+
+        result = result + f"Examples of concise responses: \n"
+        for service in call_meta['services']:
+            result = result + f"- A {service['name']} is ${service['price']}, takes {service['duration_minutes']} minutes. It includes a {service['description']}. \n"
+
+        result = result + f"- When would you like to come in?\n"
+        if call_meta['customer']['first_name'] == 'Guest':
+            result = result + f"- If booking: “Great! May I have your name, please?”\n"
+        else:
+            pass
+
+        result = result + f"- We’re open until 7 PM today. Would you like something this afternoon?\n"
+        result = result + f"- You can also reach us at {call_meta['business']['business_phone']} if needed.\n"
+        result = result + f"Keep replies short, polite, and helpful.\n"
+
+        return result
+
+
+    def prepare_system_prompt(self):
+        # Get the directory of the current script
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        prompt_path = os.path.join(script_dir, 'prompts', 'system_prompt.txt')
+
+        with open(prompt_path, 'r', encoding='utf-8') as f:
+            system_prompt = f.read().strip()
+
+
+        formulate_call_meta = self.formulate_call_meta()
+        system_prompt = system_prompt + formulate_call_meta
+        return system_prompt
+
     def initiate_system_prompt(self) :
         # If there is no call conversation history. Add the system prompt to the history
         messages = self.get_call_conversation()
         if len(messages) == 0:
             try:
-
-                # Get the directory of the current script
-                script_dir = os.path.dirname(os.path.abspath(__file__))
-                prompt_path = os.path.join(script_dir, 'prompts', 'system_prompt.txt')
-
-                with open(prompt_path, 'r', encoding='utf-8') as f:
-                    system_prompt = f.read().strip()
-
+                system_prompt = self.prepare_system_prompt()
                 self.add_call_conversation(call_sid=self.call_sid, role="system", content=system_prompt)
-
                 return True
             except FileNotFoundError:
                 logger.error("System prompt file not found. Using default prompt.")
@@ -125,7 +231,7 @@ class ConversationManager():
         Returns:
             Dict containing the status of the operation or error message
         """
-        url = f"{self.base_url}/call-history/conversation/add"
+        url = f"{self.base_url}/call-conversation/add"
         payload = {
             "call_sid": call_sid,
             "role": role,
@@ -159,7 +265,7 @@ class ConversationManager():
             - name: Optional function name (for function calls)
             - function_call: Optional function call details
         """
-        url = f"{DEFAULT_BASE_URL}/call-history/conversation/list"
+        url = f"{DEFAULT_BASE_URL}/call-conversation/list"
         payload = {
             "call_sid": self.call_sid
         }
@@ -224,13 +330,15 @@ class ConversationManager():
 # In this class the way it works is that the main function used is process_user_input. It takes the user_input and calls get_ai_reponse then retuens the result.
 # This result can be used by Voice or by Text Chat.
 # The history of each call is saved in a database table including the system prompt. and each time get_ai_reponse, the history of the call is retrived by calling
-# get_call_conversation which calls the API /call-history/conversation/list with call_sid in the payload.
+# get_call_conversation which calls the API /call-conversation/list with call_sid in the payload.
 # The ConversationManager is initialized with the call_sid. and the call_messages is retrieved upon
 # class Initialization of ConversationManager
 
 
-# call_sid = "cli-session-a4270eb6"
-# conversation = ConversationManager(call_sid)
+call_sid = "CA063ec52a91faddd489c5956e2adfea93"
+conversation = ConversationManager(call_sid)
+conversation.formulate_call_meta()
+pass
 # messages = conversation.get_call_conversation(call_sid)
 # responses = conversation.get_ai_reponse(messages)
 #

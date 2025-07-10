@@ -16,7 +16,7 @@ def set_auth_token(token: str):
     HEADERS["Authorization"] = f"Bearer {token}"
 
 def get_call_meta(call_sid, business_phone, customer_phone):
-    url = f"{BASE_URL}/call-history/read"
+    url = f"{BASE_URL}/call-meta/read"
     request_body= {"call_sid": call_sid}
     response = requests.post(url, json=request_body, headers=HEADERS)
     res = response.json()
@@ -61,75 +61,9 @@ def create_call_meta(call_sid, business_phone, customer_phone):
         "call_sid": call_sid,
         "meta": meta
     }
-    url = f"{BASE_URL}/call-history/create"
+    url = f"{BASE_URL}/call-meta/create"
     response = requests.post(url, json=request_body, headers=HEADERS)
     return meta
-
-
-def add_call_conversation(call_sid, role, content, function_name=None, function_call=None):
-    """
-    Add a message to the conversation history for a specific call SID.
-
-    Args:
-        call_sid: The unique identifier for the call
-        role: The role of the message sender (e.g., 'system', 'user', 'assistant')
-        content: The content of the message
-        function_name: Optional name of the function being called
-        function_call: Optional function call details
-
-    Returns:
-        Dict containing the status of the operation or error message
-    """
-    url = f"{BASE_URL}/call-history/conversation/add"
-    payload = {
-        "call_sid": call_sid,
-        "role": role,
-        "content": content
-    }
-
-    if function_name:
-        payload["name"] = function_name
-    if function_call:
-        payload["function_call"] = function_call
-
-    response = requests.post(url, json=payload, headers=HEADERS)
-    return response.json()
-
-def get_call_conversation(call_sid):
-    """
-    Retrieve and format the conversation history for a specific call.
-
-    Args:
-        call_sid: The unique identifier for the call
-
-    Returns:
-        List of dictionaries containing formatted conversation history with keys:
-        - role: The role of the message sender
-        - content: The message content
-        - name: Optional function name (for function calls)
-        - function_call: Optional function call details
-    """
-    conversation = list_call_conversation(call_sid)
-    if 'error' in conversation:
-        return []
-
-    formatted_history = []
-    for message in conversation['items']:
-        formatted_message = {
-            'role': message.get('role'),
-            'content': message.get('content', '')
-        }
-
-        if message['name'] is not None:
-            formatted_message['name'] = message['name']
-
-        if message['function_call'] is not None:
-            formatted_message['function_call'] = message['function_call']
-
-        formatted_history.append(formatted_message)
-
-    return formatted_history
-
 
 # Business Endpoints
 def get_business_by_phone(business_phone: str):
@@ -194,22 +128,6 @@ def upsert_customer(
     response = requests.post(url, json=payload, headers=HEADERS)
     return response.json()
 
-def list_call_conversation(call_sid):
-    """
-    List conversation history for a specific call SID.
-    
-    Args:
-        call_sid: The unique identifier for the call
-        
-    Returns:
-        Dict containing the conversation history or error message
-    """
-    url = f"{BASE_URL}/call-history/conversation/list"
-    payload = {
-        "call_sid": call_sid
-    }
-    response = requests.post(url, json=payload, headers=HEADERS)
-    return response.json()
 #
 #
 # result = get_call_meta("hany123",business_phone="+16473605789", customer_phone="+16476248506")
