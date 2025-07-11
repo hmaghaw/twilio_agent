@@ -41,9 +41,10 @@ HEADERS = {
 
 
 class ConversationManager():
-    def __init__(self, call_sid):
+    def __init__(self, call_sid, business_phone, customer_phone):
         self.call_sid = call_sid
-
+        self.business_phone = business_phone
+        self.customer_phone = customer_phone
         self.headers = {
                 "Content-Type": "application/json"
                 #,"Authorization": ""  # Will be set by set_auth_token
@@ -68,11 +69,12 @@ class ConversationManager():
                 limits=httpx.Limits(max_keepalive_connections=5, max_connections=10)
             )
         )
+        self.functions = self.load_functions()
         self.call_meta = self.get_call_meta()
         self.call_messages = self.initiate_system_prompt()
 
 
-    def _load_functions(self) -> list:
+    def load_functions(self) -> list:
         """Load function definitions from JSON configuration file."""
         try:
             config_path = os.path.join(os.path.dirname(__file__), 'config', 'functions.json')
@@ -163,6 +165,15 @@ class ConversationManager():
         result = result + f"Services: \n"
         for service in call_meta['services']:
             result = result + f"{service['name']} – ${service['price']} – {service['duration_minutes']} mins – {service['description']} - service_id: {service['service_id']}\n"
+
+        result = result + f"Booking Instruction: \n"
+        result = result + f"When the customer confirms they want to book a service, call a function with the following parameters:\n"
+        result = result + f"- date: The requested date\n"
+        result = result + f"- time: The requested time\n"
+        result = result + f"- service_id: The selected service's ID\n"
+        result = result + f"Example call:\n"
+        result = result + f'book_appointment(date="2025-07-11", time="14:30", service_id=2)\n'
+
 
         result = result + f"Examples of concise responses: \n"
         for service in call_meta['services']:
@@ -276,40 +287,40 @@ class ConversationManager():
 
         return formatted_history
 
-    async def get_ai_reponse(self, functions=None):
-        if functions is None:
-            response = self.client.chat.completions.create(
-                model=self.model_name,
-                messages=self.call_messages,
-                temperature=self.temperature,
-                max_tokens=self.max_tokens,
-                timeout=self.timeout_seconds
-            )
-        else:
-            response = self.client.chat.completions.create(
-                model=self.model_name,
-                messages=self.call_messages,
-                functions=functions,
-                function_call="auto",
-                temperature=self.temperature,
-                max_tokens=self.max_tokens,
-                timeout=self.timeout_seconds
-            )
-        if len(self.call_messages) == 1:
-            result =  response.choices[0].message.content
-        else:
-            result =  response.choices[0].message.content
+    async def get_ai_reponse(self):
+        response = self.client.chat.completions.create(
+            model=self.model_name,
+            messages=self.call_messages,
+            functions=self.functions,
+            function_call="auto",
+            temperature=self.temperature,
+            max_tokens=self.max_tokens,
+            timeout=self.timeout_seconds
+        )
+        result =  response.choices[0].message.content
 
         self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=result)
+        # Check if function was called
+        if response.choices[0].finish_reason == "function_call":
+            func_call = response.choices[0].message.function_call
+            if func_call.name == "book_appointment":
+                args = json.loads(func_call.arguments)
+                result = book_appointment(**args)
+                print(result)
         return result
-
-
-        pass
 
     def process_user_input(self, user_input):
         self.add_call_conversation(call_sid=self.call_sid, role="user", content=user_input)
         response = self.get_ai_reponse()
         return response
+
+def book_appointment(date: str, time: str, service_id: int):
+    # You can write logic here to actually book into your DB or system
+    pass
+    return {
+        "success": True,
+        "message": f"Appointment booked on {date} at {time} for service ID {service_id}."
+    }
 
 # In this class the way it works is that the main function used is process_user_input. It takes the user_input and calls get_ai_reponse then retuens the result.
 # This result can be used by Voice or by Text Chat.

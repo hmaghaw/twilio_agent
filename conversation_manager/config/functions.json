@@ -1,148 +1,24 @@
 [
     {
-        "name": "search_appointments",
-        "description": "Search for appointments based on various criteria",
+        "name": "book_appointment",
+        "description": "Book an appointment at Luxe Hair Studio",
         "parameters": {
             "type": "object",
             "properties": {
-                "business_id": {
-                    "type": "integer",
-                    "description": "ID of the business to filter by"
-                },
-                "customer_id": {
-                    "type": "integer",
-                    "description": "ID of the customer to filter by"
-                },
-                "start_date": {
-                    "type": "string",
-                    "format": "date",
-                    "description": "Start date for filtering (YYYY-MM-DD)"
-                },
-                "end_date": {
-                    "type": "string",
-                    "format": "date",
-                    "description": "End date for filtering (YYYY-MM-DD)"
-                },
-                "status": {
-                    "type": "string",
-                    "description": "Status to filter by (e.g., 'confirmed', 'cancelled')"
-                }
-            }
-        }
-    },
-    {
-        "name": "check_availability",
-        "description": "Check available appointment slots for a service",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "service_id": {
-                    "type": "integer",
-                    "description": "ID of the service to check availability for"
-                },
                 "date": {
                     "type": "string",
-                    "format": "date",
-                    "description": "Date to check availability for (YYYY-MM-DD)"
-                }
-            },
-            "required": ["business_phone", "service_id", "date"]
-        }
-    },
-    {
-        "name": "create_appointment",
-        "description": "Book a new appointment",
-        "parameters": {
-            "type": "object",
-            "properties": {
+                    "description": "The appointment date in YYYY-MM-DD format"
+                },
+                "time": {
+                    "type": "string",
+                    "description": "The appointment time in HH:MM format (24-hour)"
+                },
                 "service_id": {
                     "type": "integer",
-                    "description": "ID of the service"
-                },
-                "start_time": {
-                    "type": "string",
-                    "format": "date-time",
-                    "description": "Start time of the appointment in ISO 8601 format"
-                },
-                "notes": {
-                    "type": "string",
-                    "description": "Additional notes for the appointment"
+                    "description": "The ID of the service to be booked"
                 }
             },
-            "required": ["business_id", "customer_id", "service_id", "start_time"]
-        }
-    },
-    {
-        "name": "update_appointment",
-        "description": "Update an existing appointment",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "appointment_id": {
-                    "type": "integer",
-                    "description": "ID of the appointment to update"
-                },
-                "start_time": {
-                    "type": "string",
-                    "format": "date-time",
-                    "description": "New start time in ISO 8601 format"
-                },
-                "status": {
-                    "type": "string",
-                    "enum": ["scheduled", "completed", "cancelled", "no_show"],
-                    "description": "New status of the appointment"
-                },
-                "notes": {
-                    "type": "string",
-                    "description": "Additional notes or updates"
-                }
-            },
-            "required": ["appointment_id"]
-        }
-    },
-    {
-        "name": "cancel_appointment",
-        "description": "Cancel an existing appointment",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "appointment_id": {
-                    "type": "integer",
-                    "description": "ID of the appointment to cancel"
-                },
-                "reason": {
-                    "type": "string",
-                    "description": "Reason for cancellation"
-                }
-            },
-            "required": ["appointment_id"]
-        }
-    },
-    {
-        "name": "update_customer",
-        "description": "Update customer information",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "first_name": {
-                    "type": "string",
-                    "description": "Customer's first name"
-                },
-                "last_name": {
-                    "type": "string",
-                    "description": "Customer's last name"
-                },
-                "email": {
-                    "type": "string",
-                    "format": "email",
-                    "description": "Customer's email address"
-                },
-                "notes": {
-                    "type": "string",
-                    "description": "Additional notes about the customer"
-                }
-            },
-            "required": ["customer_id"]
+            "required": ["date", "time", "service_id"]
         }
     }
 ]
