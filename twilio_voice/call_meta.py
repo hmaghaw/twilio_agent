@@ -1,0 +1,170 @@
+import requests
+from typing import Dict, Any, Optional
+
+
+class CallMeta:
+    """
+    A class to handle call metadata operations including business, customer, and service information.
+    """
+    
+    def __init__(self, base_url: str = "http://127.0.0.1:5000/api"):
+        """
+        Initialize the CallMeta class with the base API URL.
+        
+        Args:
+            base_url: Base URL for the API endpoints
+        """
+        self.base_url = base_url
+        self.headers = {
+            "Content-Type": "application/json"
+            # "Authorization": ""  # Will be set by set_auth_token
+        }
+    
+    def set_auth_token(self, token: str) -> None:
+        """
+        Set the JWT token for authentication.
+        
+        Args:
+            token: JWT token for authentication
+        """
+        self.headers["Authorization"] = f"Bearer {token}"
+    
+    def get_call_meta(self, call_sid: str, business_phone: str, customer_phone: str) -> Dict[str, Any]:
+        """
+        Get call metadata. If it doesn't exist, create it.
+        
+        Args:
+            call_sid: Unique identifier for the call
+            business_phone: Business phone number in E.164 format
+            customer_phone: Customer phone number in E.164 format
+            
+        Returns:
+            Dictionary containing call metadata
+        """
+        url = f"{self.base_url}/call-meta/read"
+        request_body = {"call_sid": call_sid}
+        response = requests.post(url, json=request_body, headers=self.headers)
+        res = response.json()
+        
+        if res.get('exists'):
+            return res['meta']
+        else:
+            return self._create_call_meta(call_sid, business_phone, customer_phone)
+    
+    def _create_call_meta(self, call_sid: str, business_phone: str, customer_phone: str) -> Dict[str, Any]:
+        """
+        Create new call metadata.
+        
+        Args:
+            call_sid: Unique identifier for the call
+            business_phone: Business phone number in E.164 format
+            customer_phone: Customer phone number in E.164 format
+            
+        Returns:
+            Dictionary containing the created call metadata
+        """
+        # Get or create customer
+        customer_data = self.upsert_customer(
+            customer_phone=customer_phone,
+            business_phone=business_phone
+        )
+        
+        # Get business info
+        business_data = self.get_business_by_phone(business_phone=business_phone)
+        
+        # Get business messages and services
+        business_id = business_data['business_id']
+        messages_data = self.get_business_messages(business_id=business_id)
+        services_data = self.get_business_services(business_id=business_id)
+        
+        # Prepare metadata
+        meta = {
+            "business": {
+                "business_id": business_id,
+                "business_phone": business_phone,
+                "business_name": business_data.get('name', ''),
+            },
+            "services": services_data.get('services', []),
+            "messages": messages_data.get('messages', []),
+            "customer": {
+                "customer_id": customer_data.get('customer_id'),
+                "customer_phone": customer_phone,
+                "first_name": customer_data.get('first_name', ''),
+                "last_name": customer_data.get('last_name', ''),
+                "email": customer_data.get('email', '')
+            }
+        }
+        
+        # Save to API
+        request_body = {
+            "call_sid": call_sid,
+            "meta": meta
+        }
+        url = f"{self.base_url}/call-meta/create"
+        response = requests.post(url, json=request_body, headers=self.headers)
+        
+        return meta
+    
+    def get_business_by_phone(self, business_phone: str) -> Dict[str, Any]:
+        """
+        Get business details by phone number.
+        
+        Args:
+            business_phone: The phone number of the business in E.164 format
+            
+        Returns:
+            Dict containing business details
+        """
+        url = f"{self.base_url}/business/by-phone"
+        payload = {"business_phone": business_phone}
+        response = requests.post(url, json=payload, headers=self.headers)
+        return response.json()
+    
+    def get_business_services(self, business_id: int) -> Dict[str, Any]:
+        """
+        Get all services offered by a business.
+        
+        Args:
+            business_id: ID of the business
+            
+        Returns:
+            Dict containing services information
+        """
+        url = f"{self.base_url}/business/services"
+        payload = {"business_id": business_id}
+        response = requests.post(url, json=payload, headers=self.headers)
+        return response.json()
+    
+    def get_business_messages(self, business_id: int) -> Dict[str, Any]:
+        """
+        Get messages information for a business.
+        
+        Args:
+            business_id: ID of the business
+            
+        Returns:
+            Dict with messages information
+        """
+        url = f"{self.base_url}/business/messages"
+        payload = {"business_id": business_id}
+        response = requests.post(url, json=payload, headers=self.headers)
+        return response.json()
+    
+    def upsert_customer(self, customer_phone: str, business_phone: str) -> Dict[str, Any]:
+        """
+        Create or update a customer record.
+        
+        Args:
+            customer_phone: Customer's phone number in E.164 format
+            business_phone: Business phone number in E.164 format
+            
+        Returns:
+            Dict containing customer information
+        """
+        url = f"{self.base_url}/customers/upsert"
+        payload = {
+            "customer_phone": customer_phone,
+            "business_phone": business_phone
+        }
+        response = requests.post(url, json=payload, headers=self.headers)
+        return response.json()

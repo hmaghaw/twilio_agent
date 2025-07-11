@@ -13,8 +13,10 @@ import openai
 from dotenv import load_dotenv
 from openai import OpenAI
 import requests
-from datetime import datetime
 import pytz
+
+# Import the CallMeta class from the twilio_voice package
+from twilio_voice.call_meta import CallMeta
 
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
@@ -40,16 +42,20 @@ HEADERS = {
 }
 
 
-class ConversationManager():
+class ConversationManager(CallMeta):
     def __init__(self, call_sid, business_phone, customer_phone):
+        # Initialize the CallMeta parent class
+        super().__init__(base_url=os.getenv('API_BASE_URL', DEFAULT_BASE_URL))
+        
         self.call_sid = call_sid
         self.business_phone = business_phone
         self.customer_phone = customer_phone
-        self.headers = {
-                "Content-Type": "application/json"
-                #,"Authorization": ""  # Will be set by set_auth_token
-            }
-
+        
+        # Set auth token if available
+        auth_token = os.getenv('AUTH_TOKEN')
+        if auth_token:
+            self.set_auth_token(auth_token)
+            
         self.api_key = os.getenv('OPENAI_API_KEY')
         if not self.api_key:
             raise ValueError("OpenAI API key is required. Set OPENAI_API_KEY environment variable.")
@@ -59,7 +65,6 @@ class ConversationManager():
         self.temperature = float(os.getenv('OPENAI_TEMPERATURE', DEFAULT_TEMPERATURE))
         self.max_retries = int(os.getenv('OPENAI_MAX_RETRIES', DEFAULT_MAX_RETRIES))
         self.timeout_seconds = int(os.getenv('OPENAI_TIMEOUT_SECONDS', DEFAULT_TIMEOUT_SECONDS))
-        self.base_url = os.getenv('API_BASE_URL', DEFAULT_BASE_URL)
 
         # Initialize OpenAI client with custom HTTP client for better timeout handling
         self.client = OpenAI(
@@ -70,7 +75,14 @@ class ConversationManager():
             )
         )
         self.functions = self.load_functions()
-        self.call_meta = self.get_call_meta()
+        
+        # Get or create call metadata
+        self.call_meta = self.get_call_meta(
+            call_sid=self.call_sid,
+            business_phone=self.business_phone,
+            customer_phone=self.customer_phone
+        )
+        
         self.call_messages = self.initiate_system_prompt()
 
 
@@ -87,15 +99,7 @@ class ConversationManager():
             logger.error(f"Invalid JSON in functions configuration: {e}")
             return []
 
-    def get_call_meta(self):
-        url = f"{self.base_url}/call-meta/read"
-        request_body = {"call_sid": self.call_sid}
-        response = requests.post(url, json=request_body, headers=HEADERS)
-        res = response.json()
-        if res['exists']:
-            return res['meta']
-        else:
-            return None
+    # get_call_meta is now inherited from CallMeta class
 
     def get_today_and_time(self):
         # Define Eastern Time zone
@@ -331,7 +335,10 @@ def book_appointment(date: str, time: str, service_id: int):
 
 
 call_sid = "CA063ec52a91faddd489c5956e2adfea93"
-conversation = ConversationManager(call_sid)
+business_phone ="+16473605789"
+customer_phone ="+16476248506"
+
+conversation = ConversationManager(call_sid, business_phone, customer_phone)
 conversation.prepare_system_prompt()
 pass
 # messages = conversation.get_call_conversation(call_sid)
