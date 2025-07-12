@@ -6,7 +6,7 @@ import re
 from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Callable, Coroutine, Dict, List, Optional, Union
+from typing import Any, Callable, Coroutine, Dict, List, Optional, Union, reveal_type
 
 import httpx
 import openai
@@ -212,11 +212,11 @@ class ConversationManager(CallMeta):
                 raise
 
         else:
-            return False
+            return self.get_call_conversation()
 
     def add_call_conversation(self, call_sid: str, role: str, content: str,
                            function_name: Optional[str] = None,
-                           function_call: Optional[Dict] = None) -> Dict:
+                           function_payload: Optional[Dict] = None) -> Dict:
         """
         Add a message to the conversation history for a specific call SID.
 
@@ -231,17 +231,30 @@ class ConversationManager(CallMeta):
             Dict containing the status of the operation or error message
         """
         url = f"{self.base_url}/call-conversation/add"
-        payload = {
-            "call_sid": call_sid,
-            "role": role,
-            "content": content
-        }
-
-        if function_name:
-            payload["name"] = function_name
-        if function_call:
-            payload["function_call"] = function_call
-
+        if function_name is None:
+            payload = {
+                "call_sid": call_sid,
+                "role": role,
+                "content": content
+            }
+        else:
+            if role == "assistant":
+                payload = {
+                    "call_sid": call_sid,
+                    "role": role,
+                    "content": None,
+                    "function_call": {
+                        "name": function_name,
+                        "arguments": function_payload
+                    }
+                }
+            elif role == "function":
+                payload = {
+                    "call_sid": call_sid,
+                    "role": role,
+                    "name": function_name,
+                    "content": content
+                }
         try:
             response = httpx.post(url, json=payload, headers=self.headers, timeout=30.0)
             response.raise_for_status()
@@ -292,6 +305,7 @@ class ConversationManager(CallMeta):
         return formatted_history
 
     async def get_ai_reponse(self):
+        self.call_messages = self.get_call_conversation()
         response = self.client.chat.completions.create(
             model=self.model_name,
             messages=self.call_messages,
@@ -303,14 +317,19 @@ class ConversationManager(CallMeta):
         )
         result =  response.choices[0].message.content
 
-        self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=result)
+
         # Check if function was called
         if response.choices[0].finish_reason == "function_call":
             func_call = response.choices[0].message.function_call
+            self.add_call_conversation(call_sid=self.call_sid, role="assistant",
+                                       content=result, function_name=func_call.name,
+                                       function_payload=func_call.arguments)
             if func_call.name == "book_appointment":
                 args = json.loads(func_call.arguments)
-                result = book_appointment(**args)
+                result = self.book_appointment(**args)
                 print(result)
+        else:
+            self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=result)
         return result
 
     def process_user_input(self, user_input):
@@ -318,13 +337,28 @@ class ConversationManager(CallMeta):
         response = self.get_ai_reponse()
         return response
 
-def book_appointment(date: str, time: str, service_id: int):
-    # You can write logic here to actually book into your DB or system
-    pass
-    return {
-        "success": True,
-        "message": f"Appointment booked on {date} at {time} for service ID {service_id}."
-    }
+    def book_appointment(self, date: str, time: str, service_id: int):
+        customer_id = self.call_meta['customer']['customer_id']
+        business_id = self.call_meta['business']['business_id']
+        start_time = f"{date}T{time}"
+        url = f"{DEFAULT_BASE_URL}/appointments"
+        payload = {
+          "business_id": business_id,
+          "customer_id": customer_id,
+          "service_id": service_id,
+          "start_time": start_time
+        }
+        response = requests.post(url, json=payload, headers=HEADERS)
+        res = response.json()
+        # You can write logic here to actually book into your DB or system
+        if 'status' in res:
+            if res['status'] == 'scheduled':
+                result = "Appointment booked successfully"
+        elif 'error' in res:
+            result = res["error"]
+
+        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="book_appointment", content=result)
+        return result
 
 # In this class the way it works is that the main function used is process_user_input. It takes the user_input and calls get_ai_reponse then retuens the result.
 # This result can be used by Voice or by Text Chat.
@@ -334,13 +368,13 @@ def book_appointment(date: str, time: str, service_id: int):
 # class Initialization of ConversationManager
 
 
-call_sid = "CA063ec52a91faddd489c5956e2adfea93"
-business_phone ="+16473605789"
-customer_phone ="+16476248506"
+# call_sid = "Friday-2025-07-11"
+# business_phone ="+16473605789"
+# customer_phone ="+16476248506"
+# conversation = ConversationManager(call_sid, business_phone, customer_phone)
+# conversation.prepare_system_prompt()
 
-conversation = ConversationManager(call_sid, business_phone, customer_phone)
-conversation.prepare_system_prompt()
-pass
+
 # messages = conversation.get_call_conversation(call_sid)
 # responses = conversation.get_ai_reponse(messages)
 #
