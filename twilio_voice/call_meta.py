@@ -1,6 +1,6 @@
 import requests
 from typing import Dict, Any, Optional
-
+from datetime import date
 
 class CallMeta:
     """
@@ -76,7 +76,9 @@ class CallMeta:
         business_id = business_data['business_id']
         messages_data = self.get_business_messages(business_id=business_id)
         services_data = self.get_business_services(business_id=business_id)
-        
+        customer_id = customer_data.get('customer_id')
+
+        today = date.today().strftime("%Y-%m-%d")
         # Prepare metadata
         meta = {
             "business": {
@@ -87,11 +89,12 @@ class CallMeta:
             "services": services_data.get('services', []),
             "messages": messages_data.get('messages', []),
             "customer": {
-                "customer_id": customer_data.get('customer_id'),
+                "customer_id": customer_id,
                 "customer_phone": customer_phone,
                 "first_name": customer_data.get('first_name', ''),
                 "last_name": customer_data.get('last_name', ''),
-                "email": customer_data.get('email', '')
+                "email": customer_data.get('email', ''),
+                "appointments": self.get_customer_appointments(customer_id, business_id, today)
             }
         }
         
@@ -104,7 +107,27 @@ class CallMeta:
         response = requests.post(url, json=request_body, headers=self.headers)
         
         return meta
-    
+
+    def get_customer_appointments(self, customer_id, business_id, day) -> Dict[str, Any]:
+        """
+        Get business details by phone number.
+
+        Args:
+            business_phone: The phone number of the business in E.164 format
+
+        Returns:
+            Dict containing business details
+        """
+        url = f"{self.base_url}/appointments/search"
+        payload = {
+            "business_id": business_id,
+            "business_customer_id": customer_id,
+            "start_date": day,
+            "status": "scheduled"
+        }
+        response = requests.post(url, json=payload, headers=self.headers)
+        return response.json()
+
     def get_business_by_phone(self, business_phone: str) -> Dict[str, Any]:
         """
         Get business details by phone number.

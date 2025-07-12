@@ -144,42 +144,46 @@ class ConversationManager(CallMeta):
 
         return result
 
-    def prepare_system_prompt(self):
-        today = self.get_today_and_time()
-        call_meta = self.call_meta
+    def prompt_intro(self, call_meta):
         result = f"""You are a friendly phone assistant for {call_meta['business']['business_name']}. Greet callers warmly. 
-        Answer questions clearly and briefly. Offer the service name, price, and duration only when asked. 
-        Help with bookings by asking what service and time they prefer. \n"""
+                Answer questions clearly and briefly. Offer the service name, price, and duration only when asked. 
+                Help with bookings by asking what service and time they prefer. \n"""
+        return result
 
-        result = result + f"Current Date & Time:\n"
+    def current_date_and_time(self):
+        today = self.get_today_and_time()
+        result = f"Current Date & Time:\n"
         result = result + f"""{today} Use this information to provide time-aware responses, such as suggesting availability later today or referencing specific days (e.g., “tomorrow,” “Friday afternoon”)."""
+        return result
 
+    def greet_customer(self, call_meta):
+        result = ""
         if call_meta['customer']['first_name'] == 'Guest':
             result = result + "Only ask for the customer’s name if they are making a booking.\n"
         else:
             result = result + f"When greeting, say: Hi {call_meta['customer']['first_name']}, thanks for calling Luxe Hair Studio! How can I help you today?\n"
+        return result
 
-        result = result + f"BUSINESS INFORMATION:\n"
+    def business_information(self, call_meta):
+        result = "BUSINESS INFORMATION:\n"
         result = result + f"Business Name: {call_meta['business']['business_name']}\n"
         result = result + f"Business Phone: {call_meta['business']['business_phone']}\n"
+        return result
 
-        result = result + f"BUSINESS WORKING HOURS:\n"
+    def business_working_hours(self):
+        result = f"BUSINESS WORKING HOURS:\n"
         result = result + self.get_business_working_hours()
+        return result
 
-        result = result + f"Services: \n"
+    def services(self, call_meta):
+        result = "Services: \n"
         for service in call_meta['services']:
             result = result + f"{service['name']} – ${service['price']} – {service['duration_minutes']} mins – {service['description']} - service_id: {service['service_id']}\n"
 
-        result = result + f"Booking Instruction: \n"
-        result = result + f"When the customer confirms they want to book a service, call a function with the following parameters:\n"
-        result = result + f"- date: The requested date\n"
-        result = result + f"- time: The requested time\n"
-        result = result + f"- service_id: The selected service's ID\n"
-        result = result + f"Example call:\n"
-        result = result + f'book_appointment(date="2025-07-11", time="14:30", service_id=2)\n'
+        return result
 
-
-        result = result + f"Examples of concise responses: \n"
+    def examples_of_concise_responses(self, call_meta):
+        result = "Examples of concise responses: \n"
         for service in call_meta['services']:
             result = result + f"- A {service['name']} is ${service['price']}, takes {service['duration_minutes']} minutes. It includes a {service['description']}. \n"
 
@@ -192,6 +196,35 @@ class ConversationManager(CallMeta):
         result = result + f"- We’re open until 7 PM today. Would you like something this afternoon?\n"
         result = result + f"- You can also reach us at {call_meta['business']['business_phone']} if needed.\n"
         result = result + f"Keep replies short, polite, and helpful.\n"
+        return result
+
+    def functions_calling_instructions(self, call_meta):
+        result = "Booking Instruction: \n"
+        result = result + f"When the customer confirms they want to book a service, call a function with the following parameters:\n"
+        result = result + f"- date: The requested date\n"
+        result = result + f"- time: The requested time\n"
+        result = result + f"- service_id: The selected service's ID\n"
+        result = result + f"Example call:\n"
+        result = result + f'book_appointment(date="2025-07-11", time="14:30", service_id=2)\n'
+        return result
+
+    def appointments_for_customer(self, call_meta):
+        result = "APPOINTMENTS FOR CUSTOMER: \n"
+        for appointment in call_meta['customer']['appointments']  :
+            result = result + f"– {appointment['service_name']} – {appointment['start_time']} - appointment_id: {appointment['appointment_id']} \n"
+        return result
+
+    def prepare_system_prompt(self):
+        call_meta = self.call_meta
+        result = self.prompt_intro(call_meta)
+        result = result + self.current_date_and_time()
+        result = result + self.greet_customer(call_meta)
+        result = result + self.business_information(call_meta)
+        result = result + self.business_working_hours()
+        result = result + self.appointments_for_customer(call_meta)
+        result = result + self.services(call_meta)
+        result = result + self.functions_calling_instructions(call_meta)
+        result = result + self.examples_of_concise_responses(call_meta)
 
         return result
 
@@ -249,7 +282,7 @@ class ConversationManager(CallMeta):
                     }
                 }
             elif role == "function":
-                payload = {
+                 payload = {
                     "call_sid": call_sid,
                     "role": role,
                     "name": function_name,
