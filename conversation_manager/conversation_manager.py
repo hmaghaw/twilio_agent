@@ -208,7 +208,9 @@ class ConversationManager(CallMeta):
 
     def functions_calling_instructions(self, call_meta):
         result = "FUNCTION INSTRUCTIONS\n"
-        result += "Use the following functions to manage customer bookings. Only call a function when the user clearly expresses intent to take that action.\n\n"
+        result += "Always confirm with the customer before performing any appointment-related action (booking, rescheduling, or canceling).\n"
+        result += "Only proceed if the customer explicitly agrees after you confirm the details.\n"
+        result += "The only exception is `update_customer`, which should be called immediately after the customer provides their name.\n\n"
 
         result += "1. Booking an Appointment\n"
         result += "If the customer wants to book a service, ask for the desired service, date, and time. Then call the function:\n\n"
@@ -221,7 +223,7 @@ class ConversationManager(CallMeta):
         result += "book_appointment({\"date\": \"2025-07-11\", \"time\": \"14:30\", \"service_id\": 2 })\n\n"
 
         result += "2. Updating an Appointment\n"
-        result += "If the customer wants to reschedule an existing appointment, ask for the new date and time. Then call the function:\n\n"
+        result += "If the customer wants to change the date and/or time of an existing appointment (without changing the service), ask for the new date and time. Then call the function:\n\n"
         result += "update_appointment(appointment_id, date, time)\n"
         result += "Parameters:\n\n"
         result += "appointment_id: ID of the appointment to update\n"
@@ -412,6 +414,8 @@ class ConversationManager(CallMeta):
                 result = self.cancel_appointment(**args)
             elif func_call.name == "update_customer":
                 result = self.update_customer(**args)
+            response = await self.get_ai_reponse()
+            print(response)
         else:
             self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=result)
         return result

@@ -23,7 +23,7 @@
     },
     {
         "name": "update_appointment",
-        "description": "Update an existing appointment's date and time",
+        "description": "Reschedule an existing appointment by changing the date and time only. The service cannot be changed.",
         "parameters": {
             "type": "object",
             "properties": {
