@@ -20,5 +20,41 @@
             },
             "required": ["date", "time", "service_id"]
         }
+    },
+    {
+        "name": "update_appointment",
+        "description": "Update an existing appointment's date and time",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "appointment_id": {
+                    "type": "integer",
+                    "description": "The ID of the appointment to update"
+                },
+                "date": {
+                    "type": "string",
+                    "description": "The new date in YYYY-MM-DD format"
+                },
+                "time": {
+                    "type": "string",
+                    "description": "The new time in HH:MM format (24-hour)"
+                }
+            },
+            "required": ["appointment_id", "date", "time"]
+        }
+    },
+    {
+        "name": "cancel_appointment",
+        "description": "Cancel an existing appointment",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "appointment_id": {
+                    "type": "integer",
+                    "description": "The ID of the appointment to cancel"
+                }
+            },
+            "required": ["appointment_id"]
+        }
     }
 ]

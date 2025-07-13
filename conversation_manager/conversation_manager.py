@@ -199,13 +199,33 @@ class ConversationManager(CallMeta):
         return result
 
     def functions_calling_instructions(self, call_meta):
-        result = "Booking Instruction: \n"
-        result = result + f"When the customer confirms they want to book a service, call a function with the following parameters:\n"
-        result = result + f"- date: The requested date\n"
-        result = result + f"- time: The requested time\n"
-        result = result + f"- service_id: The selected service's ID\n"
-        result = result + f"Example call:\n"
-        result = result + f'book_appointment(date="2025-07-11", time="14:30", service_id=2)\n'
+        result = "Function Instructions\n"
+        result += "Use the following functions to manage customer bookings. Only call a function when the user clearly expresses intent to take that action.\n\n"
+        result += "1. Booking an Appointment\n"
+        result += "If the customer wants to book a service, ask for the desired service, date, and time. Then call the function:\n\n"
+        result += "book_appointment(date, time, service_id)\n"
+        result += "Parameters:\n\n"
+        result += "date: Appointment date in \"YYYY-MM-DD\" format\n\n"
+        result += "time: Appointment time in \"HH:MM\" 24-hour format\n\n"
+        result += "service_id: The ID of the selected service (e.g., 2 for Men’s Haircut)\n\n"
+        result += "Example Call:\n"
+        result += "book_appointment({\"date\": \"2025-07-11\", \"time\": \"14:30\", \"service_id\": 2 })\n\n"
+        result += "2. Updating an Appointment\n"
+        result += "If the customer wants to reschedule an existing appointment, ask for the new date and time. Then call the function:\n\n"
+        result += "update_appointment(appointment_id, date, time)\n"
+        result += "Parameters:\n\n"
+        result += "appointment_id: ID of the appointment to update\n"
+        result += "date: New date in \"YYYY-MM-DD\" format\n"
+        result += "time: New time in \"HH:MM\" 24-hour format\n\n"
+        result += "Example Call:\n"
+        result += "update_appointment({\"appointment_id\": 101, \"date\": \"2025-07-20\", \"time\": \"14:00\" })\n\n"
+        result += "3. Cancelling an Appointment\n"
+        result += "If the customer asks to cancel an existing appointment, confirm the correct appointment_id, then call:\n\n"
+        result += "cancel_appointment(appointment_id)\n"
+        result += "Parameters:\n\n"
+        result += "appointment_id: ID of the appointment to cancel\n\n"
+        result += "Example Call:\n"
+        result += "cancel_appointment({ \"appointment_id\": 101})\n"
         return result
 
     def appointments_for_customer(self, call_meta):
@@ -357,10 +377,13 @@ class ConversationManager(CallMeta):
             self.add_call_conversation(call_sid=self.call_sid, role="assistant",
                                        content=result, function_name=func_call.name,
                                        function_payload=func_call.arguments)
+            args = json.loads(func_call.arguments)
             if func_call.name == "book_appointment":
-                args = json.loads(func_call.arguments)
                 result = self.book_appointment(**args)
-                print(result)
+            elif func_call.name == "update_appointment":
+                result = self.update_appointment(**args)
+            elif func_call.name == "cancel_appointment":
+                result = self.cancel_appointment(**args)
         else:
             self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=result)
         return result
@@ -393,6 +416,39 @@ class ConversationManager(CallMeta):
         self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="book_appointment", content=result)
         return result
 
+    def update_appointment(self, appointment_id: int, date: str, time: str):
+        url = f"{DEFAULT_BASE_URL}/appointments"
+        payload = {
+          "appointment_id": appointment_id,
+          "date": date,
+          "time": time
+        }
+        response = requests.put(url, json=payload, headers=HEADERS)
+        res = response.json()
+        # You can write logic here to actually book into your DB or system
+        if 'success' in res:
+            result = res['message']
+        else:
+            result = "There was an error updating the appointment"
+
+        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="book_appointment", content=result)
+        return result
+
+    def cancel_appointment(self, appointment_id: int):
+        url = f"{DEFAULT_BASE_URL}/appointments"
+        payload = {
+          "appointment_id": appointment_id
+        }
+        response = requests.delete(url, json=payload, headers=HEADERS)
+        res = response.json()
+        # You can write logic here to actually book into your DB or system
+        if 'success' in res:
+            result = res['message']
+        else:
+            result = "There was an error deleting the appointment"
+
+        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="book_appointment", content=result)
+        return result
 # In this class the way it works is that the main function used is process_user_input. It takes the user_input and calls get_ai_reponse then retuens the result.
 # This result can be used by Voice or by Text Chat.
 # The history of each call is saved in a database table including the system prompt. and each time get_ai_reponse, the history of the call is retrived by calling
