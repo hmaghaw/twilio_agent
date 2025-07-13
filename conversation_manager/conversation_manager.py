@@ -152,16 +152,24 @@ class ConversationManager(CallMeta):
 
     def current_date_and_time(self):
         today = self.get_today_and_time()
-        result = f"Current Date & Time:\n"
-        result = result + f"""{today} Use this information to provide time-aware responses, such as suggesting availability later today or referencing specific days (e.g., “tomorrow,” “Friday afternoon”)."""
+        result = f"CURRENT DATE & TIME:\n"
+        result = result + f"""{today} Use this information to provide time-aware responses, such as suggesting availability later today or referencing specific days (e.g., “tomorrow,” “Friday afternoon”).\n"""
         return result
 
     def greet_customer(self, call_meta):
-        result = ""
+        result = "CUSTOMER INFORMATION:\n"
+        result += f"customer_id: {call_meta['customer']['customer_id']}\n"
+
         if call_meta['customer']['first_name'] == 'Guest':
-            result = result + "Only ask for the customer’s name if they are making a booking.\n"
+            result += "Name not yet known.\n"
+            result += "Only ask for the customer’s name if they are making a booking.\n"
+            result += "When the name is provided, call the `update_customer` function as defined in the FUNCTION INSTRUCTIONS.\n"
         else:
-            result = result + f"When greeting, say: Hi {call_meta['customer']['first_name']}, thanks for calling Luxe Hair Studio! How can I help you today?\n"
+            result += (
+                f"When greeting, say: Hi {call_meta['customer']['first_name']}, "
+                "thanks for calling Luxe Hair Studio! How can I help you today?\n"
+            )
+
         return result
 
     def business_information(self, call_meta):
@@ -176,14 +184,14 @@ class ConversationManager(CallMeta):
         return result
 
     def services(self, call_meta):
-        result = "Services: \n"
+        result = "SERVICES: \n"
         for service in call_meta['services']:
             result = result + f"{service['name']} – ${service['price']} – {service['duration_minutes']} mins – {service['description']} - service_id: {service['service_id']}\n"
 
         return result
 
     def examples_of_concise_responses(self, call_meta):
-        result = "Examples of concise responses: \n"
+        result = "EXAMPLES OF CONCISE RESPONSES: \n"
         for service in call_meta['services']:
             result = result + f"- A {service['name']} is ${service['price']}, takes {service['duration_minutes']} minutes. It includes a {service['description']}. \n"
 
@@ -199,8 +207,9 @@ class ConversationManager(CallMeta):
         return result
 
     def functions_calling_instructions(self, call_meta):
-        result = "Function Instructions\n"
+        result = "FUNCTION INSTRUCTIONS\n"
         result += "Use the following functions to manage customer bookings. Only call a function when the user clearly expresses intent to take that action.\n\n"
+
         result += "1. Booking an Appointment\n"
         result += "If the customer wants to book a service, ask for the desired service, date, and time. Then call the function:\n\n"
         result += "book_appointment(date, time, service_id)\n"
@@ -210,6 +219,7 @@ class ConversationManager(CallMeta):
         result += "service_id: The ID of the selected service (e.g., 2 for Men’s Haircut)\n\n"
         result += "Example Call:\n"
         result += "book_appointment({\"date\": \"2025-07-11\", \"time\": \"14:30\", \"service_id\": 2 })\n\n"
+
         result += "2. Updating an Appointment\n"
         result += "If the customer wants to reschedule an existing appointment, ask for the new date and time. Then call the function:\n\n"
         result += "update_appointment(appointment_id, date, time)\n"
@@ -219,6 +229,7 @@ class ConversationManager(CallMeta):
         result += "time: New time in \"HH:MM\" 24-hour format\n\n"
         result += "Example Call:\n"
         result += "update_appointment({\"appointment_id\": 101, \"date\": \"2025-07-20\", \"time\": \"14:00\" })\n\n"
+
         result += "3. Cancelling an Appointment\n"
         result += "If the customer asks to cancel an existing appointment, confirm the correct appointment_id, then call:\n\n"
         result += "cancel_appointment(appointment_id)\n"
@@ -226,12 +237,27 @@ class ConversationManager(CallMeta):
         result += "appointment_id: ID of the appointment to cancel\n\n"
         result += "Example Call:\n"
         result += "cancel_appointment({ \"appointment_id\": 101})\n"
+
+        result += "4. Updating Customer Information\n"
+        result += "If the customer provides their name during booking and it is not already known, call:\n\n"
+        result += "update_customer(customer_id, first_name, last_name)\n"
+        result += "Parameters:\n\n"
+        result += "customer_id: ID of the customer (e.g., 8)\n"
+        result += "first_name: Customer’s first name\n"
+        result += "last_name: Customer’s last name\n\n"
+        result += "Example Call:\n"
+        result += "update_customer({ \"customer_id\": 8, \"first_name\": \"Hany\", \"last_name\": \"Elgaml\" })\n"
+
         return result
 
     def appointments_for_customer(self, call_meta):
         result = "APPOINTMENTS FOR CUSTOMER: \n"
+        no_appointments = True
         for appointment in call_meta['customer']['appointments']  :
             result = result + f"– {appointment['service_name']} – {appointment['start_time']} - appointment_id: {appointment['appointment_id']} \n"
+            no_appointments = False
+        if no_appointments:
+            result += "The Customer Does NOT have any appointments\n"
         return result
 
     def prepare_system_prompt(self):
@@ -384,6 +410,8 @@ class ConversationManager(CallMeta):
                 result = self.update_appointment(**args)
             elif func_call.name == "cancel_appointment":
                 result = self.cancel_appointment(**args)
+            elif func_call.name == "update_customer":
+                result = self.update_customer(**args)
         else:
             self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=result)
         return result
@@ -431,7 +459,7 @@ class ConversationManager(CallMeta):
         else:
             result = "There was an error updating the appointment"
 
-        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="book_appointment", content=result)
+        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="update_appointment", content=result)
         return result
 
     def cancel_appointment(self, appointment_id: int):
@@ -447,8 +475,28 @@ class ConversationManager(CallMeta):
         else:
             result = "There was an error deleting the appointment"
 
-        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="book_appointment", content=result)
+        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="cancel_appointment", content=result)
         return result
+
+    def update_customer(self, customer_id: int, first_name: str, last_name: str):
+        url = f"{DEFAULT_BASE_URL}/customers"
+        payload = {
+          "customer_id": customer_id,
+          "first_name": first_name,
+          "last_name": last_name
+        }
+        response = requests.put(url, json=payload, headers=HEADERS)
+        res = response.json()
+        # You can write logic here to actually book into your DB or system
+        if 'success' in res:
+            result = res['message']
+        else:
+            result = "There was an error updating the customer"
+
+        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="update_customer", content=result)
+        return result
+
+
 # In this class the way it works is that the main function used is process_user_input. It takes the user_input and calls get_ai_reponse then retuens the result.
 # This result can be used by Voice or by Text Chat.
 # The history of each call is saved in a database table including the system prompt. and each time get_ai_reponse, the history of the call is retrived by calling
