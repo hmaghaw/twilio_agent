@@ -121,7 +121,7 @@ class CallMeta:
         url = f"{self.base_url}/appointments/search"
         payload = {
             "business_id": business_id,
-            "business_customer_id": customer_id,
+            "customer_id": customer_id,
             "start_date": day,
             "status": "scheduled"
         }

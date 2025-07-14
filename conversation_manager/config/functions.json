@@ -76,7 +76,7 @@
                     "description": "The customer's last name"
                 }
             },
-            "required": ["id", "first_name", "last_name"]
+            "required": ["customer_id", "first_name", "last_name"]
         }
     }
 ]

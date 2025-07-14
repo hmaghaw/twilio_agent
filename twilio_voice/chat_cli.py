@@ -2,9 +2,9 @@ from conversation_manager.conversation_manager import ConversationManager
 import asyncio
 async def run():
 
-    call_sid = "CAeebdc776cf8e82236d6500fc2c6c28ef"
+    call_sid = "CAeebdc776cf8e82236d6500fc2c6c2shady1"
     business_phone = "+16473605789"
-    customer_phone = "+16476248506"
+    customer_phone = "+12897072006"
     conversation = ConversationManager(call_sid, business_phone, customer_phone)
     response = await conversation.get_ai_reponse()
     content = response["content"]
