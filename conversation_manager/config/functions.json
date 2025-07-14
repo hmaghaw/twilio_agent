@@ -63,7 +63,7 @@
         "parameters": {
             "type": "object",
             "properties": {
-                "id": {
+                "customer_id": {
                     "type": "integer",
                     "description": "The unique ID of the customer"
                 },
