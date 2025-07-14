@@ -410,10 +410,13 @@ class ConversationManager(CallMeta):
                 result = self.cancel_appointment(**args)
             elif func_call.name == "update_customer":
                 result = self.update_customer(**args)
-            response = await self.get_ai_reponse()
-            print(response)
+            # response = await self.get_ai_reponse()
+            # print(response)
+            role = "function"
         else:
             self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=result)
+            role = "assistant"
+        result = {"role": role, "content": result}
         return result
 
     def process_user_input(self, user_input):

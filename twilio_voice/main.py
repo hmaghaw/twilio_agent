@@ -113,7 +113,7 @@ async def process_speech(request: Request):
         # If no response, end the call
         hangup_message = "Thank you for calling. Goodbye!"
         response.say(hangup_message)
-        await conversation.add_call_conversation(call_sid=call_sid, role="assistant", content=hangup_message)
+        conversation.add_call_conversation(call_sid=call_sid, role="assistant", content=hangup_message)
         response.hangup()
         
         return Response(content=str(response), media_type='text/xml')
