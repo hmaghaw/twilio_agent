@@ -4,11 +4,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Add update customer name">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Update the code to get confirmation before we proceed">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/config/functions.json" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/config/functions.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/conversation_manager/prompts/system_prompt.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/ai_tools.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/call_meta.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/call_meta.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/tools.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/utility.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -263,7 +267,7 @@
       <workItem from="1751723075143" duration="114000" />
       <workItem from="1751723239413" duration="9170000" />
       <workItem from="1752150890025" duration="27866000" />
-      <workItem from="1752251150908" duration="25299000" />
+      <workItem from="1752251150908" duration="27473000" />
     </task>
     <task id="LOCAL-00001" summary="First Commit">
       <option name="closed" value="true" />
@@ -577,7 +581,15 @@
       <option name="project" value="LOCAL" />
       <updated>1752427724698</updated>
     </task>
-    <option name="localTasksCounter" value="40" />
+    <task id="LOCAL-00040" summary="Update the code to get confirmation before we proceed">
+      <option name="closed" value="true" />
+      <created>1752430705336</created>
+      <option name="number" value="00040" />
+      <option name="presentableId" value="LOCAL-00040" />
+      <option name="project" value="LOCAL" />
+      <updated>1752430705336</updated>
+    </task>
+    <option name="localTasksCounter" value="41" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -595,7 +607,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Preparing the meta data of the call" />
     <MESSAGE value="Move get_call_meta to the tools" />
     <MESSAGE value="Save the call conversation. &#10;In other words, having presistent memory for the AI Conversation" />
     <MESSAGE value="Rely only on presistent memory to save conversation" />
@@ -620,64 +631,35 @@
     <MESSAGE value="Update the way the prompt is built be splitting it into little sections" />
     <MESSAGE value="The functions of create, update and cancel appointment is working well" />
     <MESSAGE value="Add update customer name" />
-    <option name="LAST_COMMIT_MESSAGE" value="Add update customer name" />
+    <MESSAGE value="Update the code to get confirmation before we proceed" />
+    <option name="LAST_COMMIT_MESSAGE" value="Update the code to get confirmation before we proceed" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/ai_tools.py</url>
-          <line>140</line>
-          <option name="timeStamp" value="2" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/openai_service.py</url>
-          <line>257</line>
-          <option name="timeStamp" value="7" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/openai_service.py</url>
-          <line>284</line>
-          <option name="timeStamp" value="11" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/openai_service.py</url>
-          <line>112</line>
-          <option name="timeStamp" value="13" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/openai_service.py</url>
-          <line>247</line>
-          <option name="timeStamp" value="14" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/openai_service.py</url>
-          <line>105</line>
-          <option name="timeStamp" value="15" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>283</line>
+          <line>279</line>
           <option name="timeStamp" value="27" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>515</line>
+          <line>511</line>
           <option name="timeStamp" value="31" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>276</line>
+          <line>272</line>
           <option name="timeStamp" value="32" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>442</line>
+          <line>438</line>
           <option name="timeStamp" value="42" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>514</line>
+          <line>510</line>
           <option name="timeStamp" value="44" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -687,37 +669,37 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>404</line>
+          <line>400</line>
           <option name="timeStamp" value="54" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>447</line>
+          <line>443</line>
           <option name="timeStamp" value="55" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>332</line>
+          <line>328</line>
           <option name="timeStamp" value="56" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/call_meta.py</url>
+          <url>file://$PROJECT_DIR$/conversation_manager/call_meta.py</url>
           <line>128</line>
           <option name="timeStamp" value="57" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>451</line>
+          <line>447</line>
           <option name="timeStamp" value="60" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>469</line>
+          <line>465</line>
           <option name="timeStamp" value="61" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>485</line>
+          <line>481</line>
           <option name="timeStamp" value="62" />
         </line-breakpoint>
       </breakpoints>

@@ -15,11 +15,6 @@ from conversation_manager.conversation_manager import ConversationManager
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-from utility import (
-    get_call_meta,
-    upsert_customer
-)
-
 # Load environment variables
 load_dotenv()
 
@@ -31,11 +26,6 @@ twilio_client = Client(
     os.getenv('TWILIO_ACCOUNT_SID'), 
     os.getenv('TWILIO_AUTH_TOKEN')
 )
-
-
-
-
-
 
 
 @app.get("/")
@@ -52,15 +42,12 @@ async def voice(request: Request):
         customer_phone = form_data.get('Caller')
 
         # Get call metadata and initialize conversation manager
-        call_meta = get_call_meta(call_sid, business_phone, customer_phone)
-        conversation = ConversationManager(call_sid=call_sid)
-        if conversation.new_conversation:
-            greeting= await conversation.get_ai_reponse()
+        conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
+        ai_response= await conversation.get_ai_reponse()
 
         response = VoiceResponse()
-        response.say(greeting)
+        response.say(ai_response)
 
-        
         # Check for speech input from the user
         if 'SpeechResult' in form_data:
             user_input = form_data['SpeechResult']
@@ -94,6 +81,8 @@ async def process_speech(request: Request):
     try:
         form_data = await request.form()
         call_sid = form_data.get('CallSid', 'default')
+        business_phone = form_data.get('Called')
+        customer_phone = form_data.get('Caller')
         user_input = form_data.get('SpeechResult', '').strip()
         
         response = VoiceResponse()
@@ -104,7 +93,7 @@ async def process_speech(request: Request):
             return Response(content=str(response), media_type='text/xml')
         
         # Initialize conversation manager
-        conversation = ConversationManager(call_sid=call_sid)
+        conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
         
         ai_response = await conversation.process_user_input(user_input)
         # Convert the AI response to speech
@@ -122,7 +111,9 @@ async def process_speech(request: Request):
         response.append(gather)
         
         # If no response, end the call
-        response.say("Thank you for calling. Goodbye!")
+        hangup_message = "Thank you for calling. Goodbye!"
+        response.say(hangup_message)
+        await conversation.add_call_conversation(call_sid=call_sid, role="assistant", content=hangup_message)
         response.hangup()
         
         return Response(content=str(response), media_type='text/xml')

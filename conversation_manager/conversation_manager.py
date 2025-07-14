@@ -1,22 +1,18 @@
 import json
 import logging
 import os
-import random
-import re
-from datetime import datetime, timedelta
-from functools import lru_cache
+from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Coroutine, Dict, List, Optional, Union, reveal_type
+from typing import Dict, Optional
 
 import httpx
-import openai
 from dotenv import load_dotenv
 from openai import OpenAI
 import requests
 import pytz
 
 # Import the CallMeta class from the twilio_voice package
-from twilio_voice.call_meta import CallMeta
+from conversation_manager.call_meta import CallMeta
 
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
