@@ -27,7 +27,6 @@ twilio_client = Client(
     os.getenv('TWILIO_AUTH_TOKEN')
 )
 
-
 @app.get("/")
 async def home():
     return {"message": "Twilio Voice Bot is running"}
@@ -36,6 +35,7 @@ async def home():
 async def voice(request: Request):
     """Handle incoming voice calls"""
     try:
+        voice_response = VoiceResponse()
         form_data = await request.form()
         call_sid = form_data.get('CallSid', 'default')
         business_phone = form_data.get('Called')
@@ -45,17 +45,18 @@ async def voice(request: Request):
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
         ai_response= await conversation.get_ai_reponse()
 
-        response = VoiceResponse()
-        response.say(ai_response)
-
         # Check for speech input from the user
         if 'SpeechResult' in form_data:
             user_input = form_data['SpeechResult']
-
             if user_input.strip():
                 ai_response = await conversation.process_user_input(user_input)
-                response.say(ai_response)
-        
+
+        if ai_response['role'] == "assistant":
+            voice_response.say(ai_response['content'])
+        elif ai_response['role'] == "function":
+            ai_response = await conversation.get_ai_reponse()
+            voice_response.say(ai_response['content'])
+
         # Set up next input
         gather = Gather(
             input='speech',
@@ -65,10 +66,10 @@ async def voice(request: Request):
             speech_model='experimental_conversations',
             enhanced=True
         )
-        response.append(gather)
-        response.redirect('/voice')
+        voice_response.append(gather)
+        voice_response.redirect('/voice')
         
-        return Response(content=str(response), media_type='text/xml')
+        return Response(content=str(voice_response), media_type='text/xml')
     except Exception as e:
         logger.error(f"Error in voice endpoint: {str(e)}", exc_info=True)
         error_response = VoiceResponse()
@@ -79,25 +80,27 @@ async def voice(request: Request):
 async def process_speech(request: Request):
     """Process the user's speech and respond"""
     try:
+        voice_response = VoiceResponse()
         form_data = await request.form()
         call_sid = form_data.get('CallSid', 'default')
         business_phone = form_data.get('Called')
         customer_phone = form_data.get('Caller')
         user_input = form_data.get('SpeechResult', '').strip()
         
-        response = VoiceResponse()
-        
         if not user_input:
-            response.say("I didn't catch that. Could you please repeat?")
-            response.redirect('/voice')
-            return Response(content=str(response), media_type='text/xml')
+            voice_response.say("I didn't catch that. Could you please repeat?")
+            voice_response.redirect('/voice')
+            return Response(content=str(voice_response), media_type='text/xml')
         
         # Initialize conversation manager
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
         
         ai_response = await conversation.process_user_input(user_input)
-        # Convert the AI response to speech
-        response.say(ai_response)
+        if ai_response['role'] == "assistant":
+            voice_response.say(ai_response['content'])
+        elif ai_response['role'] == "function":
+            ai_response = await conversation.get_ai_reponse()
+            voice_response.say(ai_response['content'])
         
         # Set up next input
         gather = Gather(
@@ -108,15 +111,15 @@ async def process_speech(request: Request):
             speech_model='experimental_conversations',
             enhanced=True
         )
-        response.append(gather)
+        voice_response.append(gather)
         
         # If no response, end the call
         hangup_message = "Thank you for calling. Goodbye!"
-        response.say(hangup_message)
+        voice_response.say(hangup_message)
         conversation.add_call_conversation(call_sid=call_sid, role="assistant", content=hangup_message)
-        response.hangup()
+        voice_response.hangup()
         
-        return Response(content=str(response), media_type='text/xml')
+        return Response(content=str(voice_response), media_type='text/xml')
     except Exception as e:
         logger.error(f"Error in process_speech endpoint: {str(e)}", exc_info=True)
         error_response = VoiceResponse()
