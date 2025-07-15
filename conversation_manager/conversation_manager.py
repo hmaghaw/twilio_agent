@@ -235,22 +235,26 @@ class ConversationManager(CallMeta):
             self.add_call_conversation(call_sid=self.call_sid, role="assistant",
                                        content=result, function_name=func_call.name,
                                        function_payload=func_call.arguments)
-            args = json.loads(func_call.arguments)
-            if func_call.name == "book_appointment":
-                result = self.book_appointment(**args)
-            elif func_call.name == "update_appointment":
-                result = self.update_appointment(**args)
-            elif func_call.name == "cancel_appointment":
-                result = self.cancel_appointment(**args)
-            elif func_call.name == "update_customer":
-                result = self.update_customer(**args)
-            # response = await self.get_ai_reponse()
-            # print(response)
+
+            result = self.dispatch_function_call(func_call)
+
             role = "function"
         else:
             self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=result)
             role = "assistant"
         result = {"role": role, "content": result}
+        return result
+
+    def dispatch_function_call(self, func_call):
+        args = json.loads(func_call.arguments)
+        if func_call.name == "book_appointment":
+            result = self.book_appointment(**args)
+        elif func_call.name == "update_appointment":
+            result = self.update_appointment(**args)
+        elif func_call.name == "cancel_appointment":
+            result = self.cancel_appointment(**args)
+        elif func_call.name == "update_customer":
+            result = self.update_customer(**args)
         return result
 
     def process_user_input(self, user_input):
