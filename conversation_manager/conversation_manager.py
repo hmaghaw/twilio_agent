@@ -8,12 +8,11 @@ from typing import Dict, Optional
 import httpx
 from dotenv import load_dotenv
 from openai import OpenAI
-import requests
-import pytz
 
 # Import the CallMeta class from the twilio_voice package
 from conversation_manager.call_meta import CallMeta
-
+from conversation_manager.customer_prompt import CustomerPrompt
+import requests
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -78,6 +77,9 @@ class ConversationManager(CallMeta):
             business_phone=self.business_phone,
             customer_phone=self.customer_phone
         )
+        
+        # Initialize CustomerPrompt
+        self.customer_prompt = CustomerPrompt(self.call_meta)
         
         self.call_messages = self.initiate_system_prompt()
 
@@ -259,37 +261,33 @@ class ConversationManager(CallMeta):
         return result
 
     def prepare_system_prompt(self):
-        call_meta = self.call_meta
-        result = self.prompt_intro(call_meta)
-        result = result + self.current_date_and_time()
-        result = result + self.greet_customer(call_meta)
-        result = result + self.business_information(call_meta)
-        result = result + self.business_working_hours()
-        result = result + self.appointments_for_customer(call_meta)
-        result = result + self.services(call_meta)
-        result = result + self.functions_calling_instructions(call_meta)
-        result = result + self.examples_of_concise_responses(call_meta)
+        """Generate the system prompt using the CustomerPrompt class."""
+        return self.customer_prompt.prepare_system_prompt()
 
-        return result
-
-    def initiate_system_prompt(self) :
-        # If there is no call conversation history. Add the system prompt to the history
+    def initiate_system_prompt(self):
+        """Initialize the system prompt in the conversation history if it doesn't exist."""
         messages = self.get_call_conversation()
         if len(messages) == 0:
             try:
                 system_prompt = self.prepare_system_prompt()
-                self.add_call_conversation(call_sid=self.call_sid, role="system", content=system_prompt)
+                self.add_call_conversation(
+                    call_sid=self.call_sid, 
+                    role="system", 
+                    content=system_prompt
+                )
                 return True
             except FileNotFoundError:
                 logger.error("System prompt file not found. Using default prompt.")
                 default_prompt = "You are a helpful assistant."
-                self.add_call_conversation(call_sid=self.call_sid, role="system", content=default_prompt)
+                self.add_call_conversation(
+                    call_sid=self.call_sid, 
+                    role="system", 
+                    content=default_prompt
+                )
             except Exception as e:
                 logger.error(f"Error initializing system prompt: {str(e)}")
                 raise
-
-        else:
-            return self.get_call_conversation()
+        return messages
 
     def add_call_conversation(self, call_sid: str, role: str, content: str,
                            function_name: Optional[str] = None,
