@@ -191,3 +191,15 @@ class CallMeta:
         }
         response = requests.post(url, json=payload, headers=self.headers)
         return response.json()
+
+    def get_sms_sid(self, business_phone, customer_phone, expiry_minutes):
+        url = f"{self.base_url}/call-meta/get_sms_sid"
+        payload = {
+            "customer_phone": customer_phone,
+            "business_phone": business_phone,
+            "expiry_minutes": expiry_minutes
+        }
+        response = requests.post(url, json=payload, headers=self.headers)
+        res = response.json()
+        message_sid = res['sms_id']
+        return message_sid
