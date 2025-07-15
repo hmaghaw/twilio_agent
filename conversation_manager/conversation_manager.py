@@ -236,7 +236,7 @@ class ConversationManager(CallMeta):
                                        content=result, function_name=func_call.name,
                                        function_payload=func_call.arguments)
 
-            result = self.dispatch_function_call(func_call)
+            result = self.customer_prompt.dispatch_function_call(func_call)
 
             role = "function"
         else:
@@ -245,104 +245,16 @@ class ConversationManager(CallMeta):
         result = {"role": role, "content": result}
         return result
 
-    def dispatch_function_call(self, func_call):
-        args = json.loads(func_call.arguments)
-        if func_call.name == "book_appointment":
-            result = self.book_appointment(**args)
-        elif func_call.name == "update_appointment":
-            result = self.update_appointment(**args)
-        elif func_call.name == "cancel_appointment":
-            result = self.cancel_appointment(**args)
-        elif func_call.name == "update_customer":
-            result = self.update_customer(**args)
-        return result
-
     def process_user_input(self, user_input):
+        """Process user input and return the AI's response."""
         self.add_call_conversation(call_sid=self.call_sid, role="user", content=user_input)
         response = self.get_ai_reponse()
         return response
-
-    def book_appointment(self, date: str, time: str, service_id: int):
-        customer_id = self.call_meta['customer']['customer_id']
-        business_id = self.call_meta['business']['business_id']
-        start_time = f"{date}T{time}"
-        url = f"{DEFAULT_BASE_URL}/appointments"
-        payload = {
-          "business_id": business_id,
-          "customer_id": customer_id,
-          "service_id": service_id,
-          "start_time": start_time
-        }
-        response = requests.post(url, json=payload, headers=HEADERS)
-        res = response.json()
-        # You can write logic here to actually book into your DB or system
-        if 'status' in res:
-            if res['status'] == 'scheduled':
-                result = "Appointment booked successfully"
-        elif 'error' in res:
-            result = res["error"]
-
-        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="book_appointment", content=result)
-        return result
-
-    def update_appointment(self, appointment_id: int, date: str, time: str):
-        url = f"{DEFAULT_BASE_URL}/appointments"
-        payload = {
-          "appointment_id": appointment_id,
-          "date": date,
-          "time": time
-        }
-        response = requests.put(url, json=payload, headers=HEADERS)
-        res = response.json()
-        # You can write logic here to actually book into your DB or system
-        if 'success' in res:
-            result = res['message']
-        else:
-            result = "There was an error updating the appointment"
-
-        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="update_appointment", content=result)
-        return result
-
-    def cancel_appointment(self, appointment_id: int):
-        url = f"{DEFAULT_BASE_URL}/appointments"
-        payload = {
-          "appointment_id": appointment_id
-        }
-        response = requests.delete(url, json=payload, headers=HEADERS)
-        res = response.json()
-        # You can write logic here to actually book into your DB or system
-        if 'success' in res:
-            result = res['message']
-        else:
-            result = "There was an error deleting the appointment"
-
-        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="cancel_appointment", content=result)
-        return result
-
-    def update_customer(self, customer_id: int, first_name: str, last_name: str):
-        url = f"{DEFAULT_BASE_URL}/customers"
-        payload = {
-          "customer_id": customer_id,
-          "first_name": first_name,
-          "last_name": last_name
-        }
-        response = requests.put(url, json=payload, headers=HEADERS)
-        res = response.json()
-        # You can write logic here to actually book into your DB or system
-        if 'success' in res:
-            result = res['message']
-        else:
-            result = "There was an error updating the customer"
-
-        self.add_call_conversation(call_sid=self.call_sid, role="function", function_name="update_customer", content=result)
-        return result
-
 
 # In this class the way it works is that the main function used is process_user_input. It takes the user_input and calls get_ai_reponse then retuens the result.
 # This result can be used by Voice or by Text Chat.
 # The history of each call is saved in a database table including the system prompt. and each time get_ai_reponse, the history of the call is retrived by calling
 # get_call_conversation which calls the API /call-conversation/list with call_sid in the payload.
-# The ConversationManager is initialized with the call_sid. and the call_messages is retrieved upon
 # class Initialization of ConversationManager
 
 

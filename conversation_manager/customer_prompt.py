@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import datetime
 from pathlib import Path
@@ -177,3 +178,88 @@ class CustomerPrompt:
         result += self.functions_calling_instructions()
         result += self.examples_of_concise_responses()
         return result
+        
+    def dispatch_function_call(self, func_call):
+        """
+        Dispatch function calls to the appropriate method based on the function name.
+        
+        Args:
+            func_call: The function call object containing name and arguments
+            
+        Returns:
+            The result of the function call
+        """
+        args = json.loads(func_call.arguments)
+        if func_call.name == "book_appointment":
+            return self.book_appointment(**args)
+        elif func_call.name == "update_appointment":
+            return self.update_appointment(**args)
+        elif func_call.name == "cancel_appointment":
+            return self.cancel_appointment(**args)
+        elif func_call.name == "update_customer":
+            return self.update_customer(**args)
+        else:
+            raise ValueError(f"Unknown function: {func_call.name}")
+            
+    def book_appointment(self, date: str, time: str, service_id: int):
+        """Book a new appointment."""
+        customer_id = self.call_meta['customer']['customer_id']
+        business_id = self.call_meta['business']['business_id']
+        start_time = f"{date}T{time}"
+        url = f"{self.base_url}/appointments"
+        payload = {
+            "business_id": business_id,
+            "customer_id": customer_id,
+            "service_id": service_id,
+            "start_time": start_time
+        }
+        response = requests.post(url, json=payload)
+        res = response.json()
+        
+        if 'status' in res and res['status'] == 'scheduled':
+            return "Appointment booked successfully"
+        elif 'error' in res:
+            return res["error"]
+        return "An error occurred while booking the appointment"
+        
+    def update_appointment(self, appointment_id: int, date: str, time: str):
+        """Update an existing appointment."""
+        url = f"{self.base_url}/appointments"
+        payload = {
+            "appointment_id": appointment_id,
+            "date": date,
+            "time": time
+        }
+        response = requests.put(url, json=payload)
+        res = response.json()
+        
+        if 'success' in res:
+            return res['message']
+        return "An error occurred while updating the appointment"
+        
+    def cancel_appointment(self, appointment_id: int):
+        """Cancel an existing appointment."""
+        url = f"{self.base_url}/appointments"
+        payload = {
+            "appointment_id": appointment_id
+        }
+        response = requests.delete(url, json=payload)
+        res = response.json()
+        
+        if 'success' in res:
+            return "Appointment cancelled successfully"
+        return "An error occurred while cancelling the appointment"
+        
+    def update_customer(self, customer_id: int, first_name: str, last_name: str):
+        """Update customer information."""
+        url = f"{self.base_url}/customers/{customer_id}"
+        payload = {
+            "first_name": first_name,
+            "last_name": last_name
+        }
+        response = requests.put(url, json=payload)
+        res = response.json()
+        
+        if 'success' in res:
+            return "Customer information updated successfully"
+        return "An error occurred while updating customer information"
