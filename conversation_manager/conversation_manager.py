@@ -68,25 +68,41 @@ class ConversationManager(CallMeta):
                 limits=httpx.Limits(max_keepalive_connections=5, max_connections=10)
             )
         )
-        self.functions = self.load_functions()
-        
-        # Get or create call metadata
-        self.call_meta = self.get_call_meta(
-            call_sid=self.call_sid,
-            business_phone=self.business_phone,
-            customer_phone=self.customer_phone
-        )
-        
-        # Initialize CustomerPrompt
-        self.customer_prompt = CustomerPrompt(self.call_meta)
-        
-        self.call_messages = self.initiate_system_prompt()
 
+        if self.is_business_admin_phone():
+            pass
+        else:
+            # Get or create call metadata
+            self.call_meta = self.get_call_meta(
+                call_sid=self.call_sid,
+                business_phone=self.business_phone,
+                customer_phone=self.customer_phone
+            )
 
-    def load_functions(self) -> list:
+            self.functions = self.load_functions('customer_functions.json')
+            # Initialize CustomerPrompt
+            self.customer_prompt = CustomerPrompt(self.call_meta)
+            self.system_prompt = self.customer_prompt.prepare_system_prompt()
+            self.call_messages = self.initiate_system_prompt()
+
+    def is_business_admin_phone(self):
+        """Update customer information."""
+        url = f"{self.base_url}/call-meta/is_business_admin_phone"
+        payload = {
+            "business_phone": self.business_phone,
+            "customer_phone": self.customer_phone
+        }
+        response = requests.post(url, json=payload)
+        res = response.json()
+
+        if 'admin_phone' in res:
+            return res['admin_phone']
+        return False
+
+    def load_functions(self, file_name) -> list:
         """Load function definitions from JSON configuration file."""
         try:
-            config_path = os.path.join(os.path.dirname(__file__), 'config', 'functions.json')
+            config_path = os.path.join(os.path.dirname(__file__), file_name)
             with open(config_path, 'r') as f:
                 return json.load(f)
         except FileNotFoundError:
@@ -96,20 +112,15 @@ class ConversationManager(CallMeta):
             logger.error(f"Invalid JSON in functions configuration: {e}")
             return []
 
-    def prepare_system_prompt(self):
-        """Generate the system prompt using the CustomerPrompt class."""
-        return self.customer_prompt.prepare_system_prompt()
-
     def initiate_system_prompt(self):
         """Initialize the system prompt in the conversation history if it doesn't exist."""
         messages = self.get_call_conversation()
         if len(messages) == 0:
             try:
-                system_prompt = self.prepare_system_prompt()
                 self.add_call_conversation(
                     call_sid=self.call_sid, 
                     role="system", 
-                    content=system_prompt
+                    content=self.system_prompt
                 )
                 return True
             except FileNotFoundError:
@@ -250,25 +261,3 @@ class ConversationManager(CallMeta):
         self.add_call_conversation(call_sid=self.call_sid, role="user", content=user_input)
         response = self.get_ai_reponse()
         return response
-
-# In this class the way it works is that the main function used is process_user_input. It takes the user_input and calls get_ai_reponse then retuens the result.
-# This result can be used by Voice or by Text Chat.
-# The history of each call is saved in a database table including the system prompt. and each time get_ai_reponse, the history of the call is retrived by calling
-# get_call_conversation which calls the API /call-conversation/list with call_sid in the payload.
-# class Initialization of ConversationManager
-
-
-# call_sid = "Friday-2025-07-11"
-# business_phone ="+16473605789"
-# customer_phone ="+16476248506"
-# conversation = ConversationManager(call_sid, business_phone, customer_phone)
-# conversation.prepare_system_prompt()
-
-
-# messages = conversation.get_call_conversation(call_sid)
-# responses = conversation.get_ai_reponse(messages)
-#
-# call_sid = "cli-session-002"
-# conversation = ConversationManager(call_sid)
-#
-# pass

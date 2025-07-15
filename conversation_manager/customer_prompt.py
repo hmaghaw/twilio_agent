@@ -252,8 +252,9 @@ class CustomerPrompt:
         
     def update_customer(self, customer_id: int, first_name: str, last_name: str):
         """Update customer information."""
-        url = f"{self.base_url}/customers/{customer_id}"
+        url = f"{self.base_url}/customers"
         payload = {
+            "customer_id": customer_id,
             "first_name": first_name,
             "last_name": last_name
         }
