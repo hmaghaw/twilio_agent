@@ -12,6 +12,8 @@ from twilio.rest import Client
 from dotenv import load_dotenv
 from conversation_manager.conversation_manager import ConversationManager
 from conversation_manager.call_meta import CallMeta
+import random
+import string
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -138,7 +140,15 @@ async def sms(request: Request):
         message_body = form_data.get('Body', '').strip()
 
         call_meta = CallMeta()
-        message_sid = call_meta.get_sms_sid(business_phone=business_phone, customer_phone=customer_phone, expiry_minutes=10)
+        try:
+            message_sid = call_meta.get_sms_sid(business_phone=business_phone, customer_phone=customer_phone, expiry_minutes=10)
+        except Exception as e:
+            message_sid ="dummy-"+generate_random_string(15,15)
+            conversation = ConversationManager(call_sid=message_sid, business_phone=business_phone,
+                                               customer_phone=customer_phone)
+            message_sid = call_meta.get_sms_sid(business_phone=business_phone, customer_phone=customer_phone,
+                                                expiry_minutes=10)
+
         # Get SMS metadata and initialize conversation manager
         conversation = ConversationManager(call_sid=message_sid, business_phone=business_phone, customer_phone=customer_phone)
         call_messages = conversation.get_call_conversation()
@@ -165,6 +175,10 @@ async def sms(request: Request):
         error_response.message("Sorry, something went wrong. Please try again later.")
         return Response(content=str(error_response), media_type='text/xml')
 
+def generate_random_string(min_length=5, max_length=15):
+    length = random.randint(min_length, max_length)
+    characters = string.ascii_letters + string.digits
+    return ''.join(random.choices(characters, k=length))
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
