@@ -11,6 +11,7 @@ from openai import OpenAI
 # Import the CallMeta class from the twilio_voice package
 from conversation_manager.call_meta import CallMeta
 from conversation_manager.customer_prompt import CustomerPrompt
+from conversation_manager.business_admin_prompt import BusinessAdminPrompt
 import requests
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
@@ -70,15 +71,24 @@ class ConversationManager(CallMeta):
         )
 
         if self.is_business_admin_phone():
-            pass
+            self.call_meta = self.get_call_meta(call_sid=self.call_sid,
+                                                business_phone=self.business_phone,
+                                                customer_phone=self.customer_phone,
+                                                is_business_admin=True)
+            self.functions = self.load_functions('business_admin_functions.json')
+            self.prompt_class = BusinessAdminPrompt(self.call_meta)
+            self.system_prompt = self.prompt_class.prepare_system_prompt()
         else:
             # Get or create call metadata
-            self.call_meta = self.get_call_meta(call_sid=self.call_sid, business_phone=self.business_phone,customer_phone=self.customer_phone)
+            self.call_meta = self.get_call_meta(call_sid=self.call_sid,
+                                                business_phone=self.business_phone,
+                                                customer_phone=self.customer_phone,
+                                                is_business_admin=False)
             self.functions = self.load_functions('customer_functions.json')
             # Initialize CustomerPrompt
             self.prompt_class = CustomerPrompt(self.call_meta)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
-            self.call_messages = self.initiate_system_prompt()
+        self.call_messages = self.initiate_system_prompt()
 
     def is_business_admin_phone(self):
         """Update customer information."""

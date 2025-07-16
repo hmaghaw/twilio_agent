@@ -1,0 +1,24 @@
+[
+  {
+        "name": "update_customer",
+        "description": "Update or store the customer's name after it is provided",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "customer_id": {
+                    "type": "integer",
+                    "description": "The unique ID of the customer"
+                },
+                "first_name": {
+                    "type": "string",
+                    "description": "The customer's first name"
+                },
+                "last_name": {
+                    "type": "string",
+                    "description": "The customer's last name"
+                }
+            },
+            "required": ["customer_id", "first_name", "last_name"]
+        }
+    }
+]

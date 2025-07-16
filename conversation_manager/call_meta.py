@@ -29,7 +29,7 @@ class CallMeta:
         """
         self.headers["Authorization"] = f"Bearer {token}"
     
-    def get_call_meta(self, call_sid: str, business_phone: str, customer_phone: str) -> Dict[str, Any]:
+    def get_call_meta(self, call_sid: str, business_phone: str, customer_phone: str, is_business_admin=False) -> Dict[str, Any]:
         """
         Get call metadata. If it doesn't exist, create it.
         
@@ -49,9 +49,43 @@ class CallMeta:
         if res.get('exists'):
             return res['meta']
         else:
-            return self._create_call_meta(call_sid, business_phone, customer_phone)
+            if is_business_admin:
+                return self.create_business_admin_call_meta(call_sid, business_phone, customer_phone)
+            else:
+                return self.create_customer_call_meta(call_sid, business_phone, customer_phone)
+
+    def create_business_admin_call_meta(self, call_sid: str, business_phone: str, customer_phone: str) -> Dict[str, Any]:
+        # Get business info
+        business_data = self.get_business_by_phone(business_phone=business_phone)
+
+        # Get business messages and services
+        business_id = business_data['business_id']
+        today = date.today().strftime("%Y-%m-%d")
+        # Prepare metadata
+        meta = {
+            "business": {
+                "business_id": business_id,
+                "business_phone": business_phone,
+                "business_name": business_data.get('name', ''),
+            },
+            "business_admin": {
+                "phone_number": customer_phone
+            },
+            "today": today
+
+        }
+
+        # Save to API
+        request_body = {
+            "call_sid": call_sid,
+            "meta": meta
+        }
+        url = f"{self.base_url}/call-meta/create"
+        response = requests.post(url, json=request_body, headers=self.headers)
+
+        return meta
     
-    def _create_call_meta(self, call_sid: str, business_phone: str, customer_phone: str) -> Dict[str, Any]:
+    def create_customer_call_meta(self, call_sid: str, business_phone: str, customer_phone: str) -> Dict[str, Any]:
         """
         Create new call metadata.
         

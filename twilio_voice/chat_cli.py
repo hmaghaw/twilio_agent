@@ -16,7 +16,7 @@ async def run():
     #call_sid = f"hany_zjBbm8Dq01"
     business_phone = "+16473605789"
     #customer_phone = "+12897072006"
-    customer_phone = "+16476248555"
+    customer_phone = "+16476248506"
     conversation = ConversationManager(call_sid, business_phone, customer_phone)
     response = await conversation.get_ai_reponse()
     content = response["content"]
