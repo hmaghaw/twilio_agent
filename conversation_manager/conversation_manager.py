@@ -73,16 +73,11 @@ class ConversationManager(CallMeta):
             pass
         else:
             # Get or create call metadata
-            self.call_meta = self.get_call_meta(
-                call_sid=self.call_sid,
-                business_phone=self.business_phone,
-                customer_phone=self.customer_phone
-            )
-
+            self.call_meta = self.get_call_meta(call_sid=self.call_sid, business_phone=self.business_phone,customer_phone=self.customer_phone)
             self.functions = self.load_functions('customer_functions.json')
             # Initialize CustomerPrompt
-            self.customer_prompt = CustomerPrompt(self.call_meta)
-            self.system_prompt = self.customer_prompt.prepare_system_prompt()
+            self.prompt_class = CustomerPrompt(self.call_meta)
+            self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.call_messages = self.initiate_system_prompt()
 
     def is_business_admin_phone(self):
@@ -247,7 +242,7 @@ class ConversationManager(CallMeta):
                                        content=result, function_name=func_call.name,
                                        function_payload=func_call.arguments)
 
-            result = self.customer_prompt.dispatch_function_call(func_call)
+            result = self.prompt_class.dispatch_function_call(func_call)
 
             role = "function"
         else:
