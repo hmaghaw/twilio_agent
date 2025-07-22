@@ -105,11 +105,39 @@ class ConversationManager(CallMeta):
         return False
 
     def load_functions(self, file_name) -> list:
-        """Load function definitions from JSON configuration file."""
+        """Load function definitions from JSON config file and return only OpenAI-compliant fields."""
         try:
             config_path = os.path.join(os.path.dirname(__file__), file_name)
-            with open(config_path, 'r') as f:
-                return json.load(f)
+            with open(config_path, 'r', encoding='utf-8') as f:
+                enriched_functions = json.load(f)
+
+            cleaned_functions = []
+            for func in enriched_functions:
+                cleaned_func = {
+                    "name": func.get("name", ""),
+                    "description": func.get("description", ""),
+                    "parameters": {
+                        "type": func.get("parameters", {}).get("type", "object"),
+                        "properties": {},
+                    }
+                }
+                # Copy 'required' if present
+                if "required" in func.get("parameters", {}):
+                    cleaned_func["parameters"]["required"] = func["parameters"]["required"]
+
+                # Keep only valid JSON Schema keys inside each property
+                valid_property_keys = {
+                    "type", "description", "enum", "minimum", "maximum", "format", "pattern", "items"
+                }
+                props = func.get("parameters", {}).get("properties", {})
+                for prop_name, prop_attrs in props.items():
+                    cleaned_props = {k: v for k, v in prop_attrs.items() if k in valid_property_keys}
+                    cleaned_func["parameters"]["properties"][prop_name] = cleaned_props
+
+                cleaned_functions.append(cleaned_func)
+
+            return cleaned_functions
+
         except FileNotFoundError:
             logger.warning("Functions configuration file not found. Function calling will be disabled.")
             return []

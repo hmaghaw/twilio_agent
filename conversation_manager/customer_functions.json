@@ -1,82 +1,100 @@
 [
-    {
-        "name": "book_appointment",
-        "description": "Book an appointment at Luxe Hair Studio",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "date": {
-                    "type": "string",
-                    "description": "The appointment date in YYYY-MM-DD format"
-                },
-                "time": {
-                    "type": "string",
-                    "description": "The appointment time in HH:MM format (24-hour)"
-                },
-                "service_id": {
-                    "type": "integer",
-                    "description": "The ID of the service to be booked"
-                }
-            },
-            "required": ["date", "time", "service_id"]
+  {
+    "name": "book_appointment",
+    "prompt_title": "Book an appointment",
+    "description": "Book an appointment at Luxe Hair Studio",
+    "prompt_description": "If the customer wants to book a service, ask for the desired service, date, and time. Then call the function:\n\n",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "The appointment date in YYYY-MM-DD format",
+          "prompt_example_value": "2025-07-11"
+        },
+        "time": {
+          "type": "string",
+          "description": "The appointment time in HH:MM format (24-hour)",
+          "prompt_example_value": "14:30"
+        },
+        "service_id": {
+          "type": "integer",
+          "description": "The ID of the service to be booked",
+          "prompt_example_value": 123
         }
-    },
-    {
-        "name": "update_appointment",
-        "description": "Reschedule an existing appointment by changing the date and time only. The service cannot be changed.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "appointment_id": {
-                    "type": "integer",
-                    "description": "The ID of the appointment to update"
-                },
-                "date": {
-                    "type": "string",
-                    "description": "The new date in YYYY-MM-DD format"
-                },
-                "time": {
-                    "type": "string",
-                    "description": "The new time in HH:MM format (24-hour)"
-                }
-            },
-            "required": ["appointment_id", "date", "time"]
-        }
-    },
-    {
-        "name": "cancel_appointment",
-        "description": "Cancel an existing appointment",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "appointment_id": {
-                    "type": "integer",
-                    "description": "The ID of the appointment to cancel"
-                }
-            },
-            "required": ["appointment_id"]
-        }
-    },
-    {
-        "name": "update_customer",
-        "description": "Update or store the customer's name after it is provided",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "customer_id": {
-                    "type": "integer",
-                    "description": "The unique ID of the customer"
-                },
-                "first_name": {
-                    "type": "string",
-                    "description": "The customer's first name"
-                },
-                "last_name": {
-                    "type": "string",
-                    "description": "The customer's last name"
-                }
-            },
-            "required": ["customer_id", "first_name", "last_name"]
-        }
+      },
+      "required": ["date", "time", "service_id"]
     }
+  },
+  {
+    "name": "update_appointment",
+    "prompt_title": "Update an appointment",
+    "description": "Reschedule an existing appointment by changing the date and time only. The service cannot be changed.",
+    "prompt_description": "If the customer wants to change the date and/or time of an existing appointment (without changing the service), ask for the new date and time. Then call the function:\n\n",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "appointment_id": {
+          "type": "integer",
+          "description": "The ID of the appointment to update",
+          "prompt_example_value": 123
+        },
+        "date": {
+          "type": "string",
+          "description": "The new date in YYYY-MM-DD format",
+          "prompt_example_value": "2025-07-11"
+        },
+        "time": {
+          "type": "string",
+          "description": "The new time in HH:MM format (24-hour)",
+          "prompt_example_value": "14:30"
+        }
+      },
+      "required": ["appointment_id", "date", "time"]
+    }
+  },
+  {
+    "name": "cancel_appointment",
+    "prompt_title": "Cancel an appointment",
+    "description": "Cancel an existing appointment",
+    "prompt_description": "If the customer asks to cancel an existing appointment, confirm the correct appointment_id, then call:\n\n",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "appointment_id": {
+          "type": "integer",
+          "description": "The ID of the appointment to cancel",
+          "prompt_example_value": 123
+        }
+      },
+      "required": ["appointment_id"]
+    }
+  },
+  {
+    "name": "update_customer",
+    "prompt_title": "Update customer information",
+    "description": "Update or store the customer's name after it is provided",
+    "prompt_description": "If the customer provides their name during booking and it is not already known, call:\n\n",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "integer",
+          "description": "The unique ID of the customer",
+          "prompt_example_value": 123
+        },
+        "first_name": {
+          "type": "string",
+          "description": "The customer's first name",
+          "prompt_example_value": "John"
+        },
+        "last_name": {
+          "type": "string",
+          "description": "The customer's last name",
+          "prompt_example_value": "Doe"
+        }
+      },
+      "required": ["customer_id", "first_name", "last_name"]
+    }
+  }
 ]
