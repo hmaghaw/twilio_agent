@@ -75,7 +75,8 @@ class ConversationManager(CallMeta):
                                                 business_phone=self.business_phone,
                                                 customer_phone=self.customer_phone,
                                                 is_business_admin=True)
-            self.functions = self.load_functions('business_admin_functions.json')
+            self.enriched_functions = self.load_enriched_functions('business_admin_functions.json')
+            self.functions = self.extract_openai_function_fields()
             self.prompt_class = BusinessAdminPrompt(self.call_meta)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
         else:
@@ -84,9 +85,10 @@ class ConversationManager(CallMeta):
                                                 business_phone=self.business_phone,
                                                 customer_phone=self.customer_phone,
                                                 is_business_admin=False)
-            self.functions = self.load_functions('customer_functions.json')
+            self.enriched_functions = self.load_enriched_functions('customer_functions.json')
+            self.functions = self.extract_openai_function_fields()
             # Initialize CustomerPrompt
-            self.prompt_class = CustomerPrompt(self.call_meta)
+            self.prompt_class = CustomerPrompt(self.call_meta, self.enriched_functions)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
         self.call_messages = self.initiate_system_prompt()
 
@@ -104,46 +106,49 @@ class ConversationManager(CallMeta):
             return res['admin_phone']
         return False
 
-    def load_functions(self, file_name) -> list:
+    def load_enriched_functions(self, file_name) -> list:
         """Load function definitions from JSON config file and return only OpenAI-compliant fields."""
         try:
             config_path = os.path.join(os.path.dirname(__file__), file_name)
             with open(config_path, 'r', encoding='utf-8') as f:
                 enriched_functions = json.load(f)
-
-            cleaned_functions = []
-            for func in enriched_functions:
-                cleaned_func = {
-                    "name": func.get("name", ""),
-                    "description": func.get("description", ""),
-                    "parameters": {
-                        "type": func.get("parameters", {}).get("type", "object"),
-                        "properties": {},
-                    }
-                }
-                # Copy 'required' if present
-                if "required" in func.get("parameters", {}):
-                    cleaned_func["parameters"]["required"] = func["parameters"]["required"]
-
-                # Keep only valid JSON Schema keys inside each property
-                valid_property_keys = {
-                    "type", "description", "enum", "minimum", "maximum", "format", "pattern", "items"
-                }
-                props = func.get("parameters", {}).get("properties", {})
-                for prop_name, prop_attrs in props.items():
-                    cleaned_props = {k: v for k, v in prop_attrs.items() if k in valid_property_keys}
-                    cleaned_func["parameters"]["properties"][prop_name] = cleaned_props
-
-                cleaned_functions.append(cleaned_func)
-
-            return cleaned_functions
-
         except FileNotFoundError:
             logger.warning("Functions configuration file not found. Function calling will be disabled.")
             return []
         except json.JSONDecodeError as e:
             logger.error(f"Invalid JSON in functions configuration: {e}")
             return []
+        return enriched_functions
+
+    def extract_openai_function_fields(self) -> list:
+        """Load function definitions from JSON config file and return only OpenAI-compliant fields."""
+        cleaned_functions = []
+        for func in self.enriched_functions:
+            cleaned_func = {
+                "name": func.get("name", ""),
+                "description": func.get("description", ""),
+                "parameters": {
+                    "type": func.get("parameters", {}).get("type", "object"),
+                    "properties": {},
+                }
+            }
+            # Copy 'required' if present
+            if "required" in func.get("parameters", {}):
+                cleaned_func["parameters"]["required"] = func["parameters"]["required"]
+
+            # Keep only valid JSON Schema keys inside each property
+            valid_property_keys = {
+                "type", "description", "enum", "minimum", "maximum", "format", "pattern", "items"
+            }
+            props = func.get("parameters", {}).get("properties", {})
+            for prop_name, prop_attrs in props.items():
+                cleaned_props = {k: v for k, v in prop_attrs.items() if k in valid_property_keys}
+                cleaned_func["parameters"]["properties"][prop_name] = cleaned_props
+
+            cleaned_functions.append(cleaned_func)
+
+        return cleaned_functions
+
 
     def initiate_system_prompt(self):
         """Initialize the system prompt in the conversation history if it doesn't exist."""

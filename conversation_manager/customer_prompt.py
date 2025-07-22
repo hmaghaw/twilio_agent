@@ -17,8 +17,9 @@ DEFAULT_BASE_URL = "http://127.0.0.1:5000/api"
 
 
 class CustomerPrompt:
-    def __init__(self, call_meta, base_url=None):
+    def __init__(self, call_meta, enriched_functions, base_url=None):
         self.call_meta = call_meta
+        self.enriched_functions = enriched_functions
         self.base_url = base_url or os.getenv('API_BASE_URL', DEFAULT_BASE_URL)
         self.timezone = pytz.timezone('US/Eastern')
 
@@ -117,43 +118,51 @@ class CustomerPrompt:
         result += "Only proceed if the customer explicitly agrees after you confirm the details.\n"
         result += "The only exception is `update_customer`, which should be called immediately after the customer provides their name.\n\n"
 
-        result += "1. Booking an Appointment\n"
-        result += "If the customer wants to book a service, ask for the desired service, date, and time. Then call the function:\n\n"
-        result += "book_appointment(date, time, service_id)\n"
-        result += "Parameters:\n\n"
-        result += "date: Appointment date in \"YYYY-MM-DD\" format\n\n"
-        result += "time: Appointment time in \"HH:MM\" 24-hour format\n\n"
-        result += "service_id: The ID of the selected service (e.g., 2 for Men's Haircut)\n\n"
-        result += "Example Call:\n"
-        result += "book_appointment({\"date\": \"2025-07-11\", \"time\": \"14:30\", \"service_id\": 2 })\n\n"
+        for idx, func in enumerate(self.enriched_functions, start=1):
+            title = func.get("prompt_title", func.get("name", "Untitled Function"))
+            description = func.get("prompt_description", "")
+            name = func.get("name", "")
+            parameters = func.get("parameters", {})
+            props = parameters.get("properties", {})
+            required = parameters.get("required", [])
 
-        result += "2. Updating an Appointment\n"
-        result += "If the customer wants to change the date and/or time of an existing appointment (without changing the service), ask for the new date and time. Then call the function:\n\n"
-        result += "update_appointment(appointment_id, date, time)\n"
-        result += "Parameters:\n\n"
-        result += "appointment_id: ID of the appointment to update\n"
-        result += "date: New date in \"YYYY-MM-DD\" format\n"
-        result += "time: New time in \"HH:MM\" 24-hour format\n\n"
-        result += "Example Call:\n"
-        result += "update_appointment({\"appointment_id\": 101, \"date\": \"2025-07-20\", \"time\": \"14:00\" })\n\n"
+            # Compose parameters section text
+            param_lines = []
+            for p in required:
+                p_desc = props.get(p, {}).get("description", "").strip()
+                if p_desc:
+                    # Capitalize first letter
+                    p_desc = p_desc[0].upper() + p_desc[1:]
+                param_lines.append(f"{p}: {p_desc}")
 
-        result += "3. Cancelling an Appointment\n"
-        result += "If the customer asks to cancel an existing appointment, confirm the correct appointment_id, then call:\n\n"
-        result += "cancel_appointment(appointment_id)\n"
-        result += "Parameters:\n\n"
-        result += "appointment_id: ID of the appointment to cancel\n\n"
-        result += "Example Call:\n"
-        result += "cancel_appointment({ \"appointment_id\": 101})\n"
+            # Compose example call dictionary string with prompt_example_value or fallback generic
+            example_dict = {}
+            for p in required:
+                p_info = props.get(p, {})
+                example_val = p_info.get("prompt_example_value")
+                if example_val is None:
+                    p_type = p_info.get("type", "string")
+                    if p_type == "string":
+                        example_val = f"example_{p}"
+                    elif p_type == "integer":
+                        example_val = 123
+                    else:
+                        example_val = f"example_{p}"
+                example_dict[p] = example_val
 
-        result += "4. Updating Customer Information\n"
-        result += "If the customer provides their name during booking and it is not already known, call:\n\n"
-        result += "update_customer(customer_id, first_name, last_name)\n"
-        result += "Parameters:\n\n"
-        result += "customer_id: ID of the customer (e.g., 8)\n"
-        result += "first_name: Customer's first name\n"
-        result += "last_name: Customer's last name\n\n"
-        result += "Example Call:\n"
-        result += "update_customer({ \"customer_id\": 8, \"first_name\": \"Hany\", \"last_name\": \"Elgaml\" })\n"
+            # JSON dumps with indent=None to keep compact example call
+            example_call_str = json.dumps(example_dict, separators=(',', ': '))
+
+            # Build the section text
+            result += f"{idx}. {title}\n"
+            result += f"{description}"
+            result += "Then call the function:\n\n"
+            result += f"{name}({', '.join(required)})\n"
+            result += "Parameters:\n\n"
+            for line in param_lines:
+                result += line + "\n\n"
+            result += "Example Call:\n"
+            result += f"{name}({example_call_str})\n\n"
 
         return result
 

@@ -3,7 +3,7 @@
     "name": "book_appointment",
     "prompt_title": "Book an appointment",
     "description": "Book an appointment at Luxe Hair Studio",
-    "prompt_description": "If the customer wants to book a service, ask for the desired service, date, and time. Then call the function:\n\n",
+    "prompt_description": "If the customer wants to book a service, ask for the desired service, date, and time.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -30,7 +30,7 @@
     "name": "update_appointment",
     "prompt_title": "Update an appointment",
     "description": "Reschedule an existing appointment by changing the date and time only. The service cannot be changed.",
-    "prompt_description": "If the customer wants to change the date and/or time of an existing appointment (without changing the service), ask for the new date and time. Then call the function:\n\n",
+    "prompt_description": "If the customer wants to change the date and/or time of an existing appointment (without changing the service), ask for the new date and time.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -57,7 +57,7 @@
     "name": "cancel_appointment",
     "prompt_title": "Cancel an appointment",
     "description": "Cancel an existing appointment",
-    "prompt_description": "If the customer asks to cancel an existing appointment, confirm the correct appointment_id, then call:\n\n",
+    "prompt_description": "If the customer asks to cancel an existing appointment, confirm the correct appointment_id.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -74,7 +74,7 @@
     "name": "update_customer",
     "prompt_title": "Update customer information",
     "description": "Update or store the customer's name after it is provided",
-    "prompt_description": "If the customer provides their name during booking and it is not already known, call:\n\n",
+    "prompt_description": "If the customer provides their name during booking and it is not already known.",
     "parameters": {
       "type": "object",
       "properties": {
