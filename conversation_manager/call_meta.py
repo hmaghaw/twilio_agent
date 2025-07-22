@@ -19,6 +19,7 @@ class CallMeta:
             "Content-Type": "application/json"
             # "Authorization": ""  # Will be set by set_auth_token
         }
+        self.language = "ar"
     
     def set_auth_token(self, token: str) -> None:
         """
@@ -188,7 +189,8 @@ class CallMeta:
             Dict containing services information
         """
         url = f"{self.base_url}/business/services"
-        payload = {"business_id": business_id}
+        payload = {"business_id": business_id,
+                   "language": self.language}
         response = requests.post(url, json=payload, headers=self.headers)
         return response.json()
     
