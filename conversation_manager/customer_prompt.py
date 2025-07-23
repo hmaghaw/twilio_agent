@@ -25,11 +25,15 @@ class CustomerPrompt:
 
     def get_today_and_time(self):
         now = datetime.now(self.timezone)
-        output = now.strftime("Today is %A, %B %d, %Y, and the current time is %I:%M %p (Eastern Time).")
 
-        # Remove leading zero from hour if present (e.g. '09' -> '9')
-        if output[output.index('current time is ') + 16] == '0':
-            output = output[:output.index('current time is ') + 16] + output[output.index('current time is ') + 17:]
+        day_of_week = self.get_translation(now.strftime('%A'),"ar")
+        month = self.get_translation(now.strftime('%B'),"ar")
+        day = now.day
+        hour_12 = int(now.strftime('%I'))  # integer hour without leading zero
+        minute = now.strftime('%M')
+        am_pm = self.get_translation(now.strftime('%p'),"ar")
+
+        output = f"{day_of_week}, {day} - {month} , {hour_12}:{minute} {am_pm}"
         return output
 
     def convert_24_to_12(self, time_24):
@@ -37,7 +41,8 @@ class CustomerPrompt:
         t = datetime.strptime(time_24, "%H:%M:%S")
         # Format to 12-hour time without seconds, with AM/PM
         formatted = t.strftime("%I:%M %p")
-
+        formatted = formatted.replace("AM", self.get_translation("AM","ar"))
+        formatted = formatted.replace("PM", self.get_translation("PM","ar"))
         # Remove leading zero from hour on Windows
         if formatted.startswith('0'):
             formatted = formatted[1:]
@@ -52,56 +57,93 @@ class CustomerPrompt:
         response = requests.post(url, json=payload)
         working_hours = response.json()
         for working_hour in working_hours['working_hours']:
+            day_of_week = self.get_translation(working_hour['day_of_week'],"ar")
             if working_hour['is_closed']:
-                result = result + f"{working_hour['day_of_week']}: Closed\n"
+                result = result + f"{day_of_week}: {self.get_translation('Closed', 'ar')}\n"
             else:
                 open_time = self.convert_24_to_12(working_hour['open_time'])
                 close_time = self.convert_24_to_12(working_hour['close_time'])
-                result = result + f"{working_hour['day_of_week']}: {open_time} – {close_time}\n"
+                result = result + f"{day_of_week}: {open_time} – {close_time}\n"
         return result
 
+    def get_translation(self, phrase, language):
+        result = ""
+        url = f"{self.base_url}/translations"
+        payload = {
+          "phrase": phrase,
+          "language": language
+        }
+        response = requests.post(url, json=payload)
+        translations = response.json()
+        return translations['translated_phrase']
+
+
     def prompt_intro(self):
-        return f"""You are a friendly phone assistant for {self.call_meta['business']['business_name']}. Greet callers warmly. 
-                Answer questions clearly and briefly. Offer the service name, price, and duration only when asked. 
-                Help with bookings by asking what service and time they prefer. \n"""
+        you_are = self.get_translation("you_are","ar")
+        result = f"{you_are} {self.call_meta['business']['business_name']}."
+        intro = self.get_translation("intro","ar")
+        result += intro
+
+        return result
+
 
     def current_date_and_time(self):
         today = self.get_today_and_time()
-        return f"""CURRENT DATE & TIME:
-{today} Use this information to provide time-aware responses, such as suggesting availability later today or referencing specific days (e.g., "tomorrow," "Friday afternoon").\n"""
+        title = self.get_translation("CURRENT DATE & TIME", "ar")
+        result = f"{title}:\n"
+        result += f"{today}\n"
+        result += self.get_translation("current_date_and_time", "ar")
+        #result += f"Use this information to provide time-aware responses, such as suggesting availability later today or referencing specific days (e.g., 'tomorrow', 'Friday afternoon').\n"
+        return result
 
     def greet_customer(self):
-        result = "CUSTOMER INFORMATION:\n"
+        title = self.get_translation("CUSTOMER INFORMATION","ar")
+        result = f"{title}:\n"
         result += f"customer_id: {self.call_meta['customer']['customer_id']}\n"
 
         if self.call_meta['customer']['first_name'] == 'Guest':
-            result += "Name not yet known.\n"
-            result += "Only ask for the customer's name if they are making a booking.\n"
-            result += "When the name is provided, call the `update_customer` function as defined in the FUNCTION INSTRUCTIONS.\n"
+            #result = "Name not yet known.\nOnly ask for the customer's name if they are making a booking.\nWhen the name is provided, call the `update_customer` function as defined in the"
+            result += self.get_translation("unknown_customer", "ar")
+            function_instructions = self.get_translation("FUNCTION INSTRUCTIONS", "ar")
+            result += f" {function_instructions} \n"
         else:
-            result += (
-                f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, "
-                "thanks for calling Luxe Hair Studio! How can I help you today?\n"
-            )
+            result += self.get_translation("known_customer", "ar")
+            result += " "+self.call_meta['customer']['first_name']
+            result += " "+self.get_translation("thanks_for_calling", "ar")
+            result += " "+ self.call_meta['business']['business_name']
+            result += self.get_translation("how_can_i_help", "ar") + "\n"
+
+            # result += (
+            #     f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, "
+            #     "Thanks for calling Luxe Hair Studio! How can I help you today?\n"
+            # )
         return result
 
     def business_information(self):
-        result = "BUSINESS INFORMATION:\n"
-        result += f"Business Name: {self.call_meta['business']['business_name']}\n"
-        result += f"Business Phone: {self.call_meta['business']['business_phone']}\n"
+        title = self.get_translation("BUSINESS INFORMATION", "ar")
+        result = f"{title}:\n"
+
+        result += f"{self.get_translation('Business Name', 'ar')}: {self.call_meta['business']['business_name']}\n"
+        result += f"{self.get_translation('Business Phone', 'ar')}: {self.call_meta['business']['business_phone']}\n"
         return result
 
     def business_working_hours(self):
-        return f"BUSINESS WORKING HOURS:\n{self.get_business_working_hours()}"
+        title = self.get_translation("BUSINESS WORKING HOURS", "ar")
+        result = f"{title}:\n"
+        result += self.get_business_working_hours()
+        return result
 
     def services(self):
-        result = "SERVICES: \n"
+        title = self.get_translation("SERVICES", "ar")
+        result = f"{title}:\n"
         for service in self.call_meta['services']:
-            result += f"{service['name']} – ${service['price']} – {service['duration_minutes']} mins – {service['description']} - service_id: {service['service_id']}\n"
+
+            result += f"{service['name']} – ${service['price']} – {service['duration_minutes']} {self.get_translation('Minute', 'ar')} – {service['description']} - service_id: {service['service_id']}\n"
         return result
 
     def examples_of_concise_responses(self):
-        result = "EXAMPLES OF CONCISE RESPONSES: \n"
+        title = self.get_translation("EXAMPLES OF CONCISE RESPONSES", "ar")
+        result = f"{title}:\n"
         for service in self.call_meta['services']:
             result += f"- A {service['name']} is ${service['price']}, takes {service['duration_minutes']} minutes. It includes a {service['description']}. \n"
         result += f"- When would you like to come in?\n"
@@ -113,10 +155,10 @@ class CustomerPrompt:
         return result
 
     def functions_calling_instructions(self):
-        result = "FUNCTION INSTRUCTIONS\n"
-        result += "Always confirm with the customer before performing any appointment-related action (booking, rescheduling, or canceling).\n"
-        result += "Only proceed if the customer explicitly agrees after you confirm the details.\n"
-        result += "The only exception is `update_customer`, which should be called immediately after the customer provides their name.\n\n"
+        title = self.get_translation("FUNCTION INSTRUCTIONS", "ar")
+        result = f"{title}:\n"
+        result += self.get_translation("functions_calling_instructions", "ar")+"\n\n"
+        #result += "Always confirm with the customer before performing any appointment-related action (booking, rescheduling, or canceling).\nOnly proceed if the customer explicitly agrees after you confirm the details.\nThe only exception is `update_customer`, which should be called immediately after the customer provides their name."
 
         for idx, func in enumerate(self.enriched_functions, start=1):
             title = func.get("prompt_title", func.get("name", "Untitled Function"))
@@ -167,13 +209,16 @@ class CustomerPrompt:
         return result
 
     def appointments_for_customer(self):
-        result = "APPOINTMENTS FOR CUSTOMER: \n"
+        title = self.get_translation("APPOINTMENTS FOR CUSTOMER", "ar")
+        result = f"{title}:\n"
         no_appointments = True
         for appointment in self.call_meta['customer']['appointments']:
             result += f"– {appointment['service_name']} – {appointment['start_time']} - appointment_id: {appointment['appointment_id']} \n"
             no_appointments = False
         if no_appointments:
-            result += "The Customer Does NOT have any appointments\n"
+            no_appointments = self.get_translation("no_appointments","ar")
+            result += f"{no_appointments}\n"
+            #result += "The Customer Does NOT have any appointments\n"
         return result
 
     def prepare_system_prompt(self):
@@ -183,8 +228,8 @@ class CustomerPrompt:
         result += self.business_information()
         result += self.business_working_hours()
         result += self.appointments_for_customer()
-        result += self.services()
-        result += self.functions_calling_instructions()
+        result += self.services() # Covered
+        result += self.functions_calling_instructions() #Covered
         result += self.examples_of_concise_responses()
         return result
         

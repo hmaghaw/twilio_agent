@@ -158,7 +158,8 @@ class CallMeta:
             "business_id": business_id,
             "customer_id": customer_id,
             "start_date": day,
-            "status": "scheduled"
+            "status": "scheduled",
+            "language": "ar"
         }
         response = requests.post(url, json=payload, headers=self.headers)
         return response.json()
