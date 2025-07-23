@@ -4,11 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Condider Language for services">
-      <change afterPath="$PROJECT_DIR$/conversation_manager/prompt_components.json" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Modify the prompt by adding language support">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/call_meta.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/call_meta.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -267,15 +265,7 @@
       <workItem from="1752251150908" duration="44324000" />
       <workItem from="1752536997434" duration="29424000" />
       <workItem from="1752721541406" duration="5517000" />
-      <workItem from="1753147297573" duration="33278000" />
-    </task>
-    <task id="LOCAL-00010" summary="Separate the tools">
-      <option name="closed" value="true" />
-      <created>1749566164377</created>
-      <option name="number" value="00010" />
-      <option name="presentableId" value="LOCAL-00010" />
-      <option name="project" value="LOCAL" />
-      <updated>1749566164377</updated>
+      <workItem from="1753147297573" duration="34711000" />
     </task>
     <task id="LOCAL-00011" summary="create the set of tools that deals with the Appointment Sysyem and  used by the AI Prompt">
       <option name="closed" value="true" />
@@ -661,7 +651,15 @@
       <option name="project" value="LOCAL" />
       <updated>1753214726464</updated>
     </task>
-    <option name="localTasksCounter" value="59" />
+    <task id="LOCAL-00059" summary="Modify the prompt by adding language support">
+      <option name="closed" value="true" />
+      <created>1753303822943</created>
+      <option name="number" value="00059" />
+      <option name="presentableId" value="LOCAL-00059" />
+      <option name="project" value="LOCAL" />
+      <updated>1753303822943</updated>
+    </task>
+    <option name="localTasksCounter" value="60" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -679,7 +677,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Introducing functions" />
     <MESSAGE value="Add new class CallMeta" />
     <MESSAGE value="Connect the appointment functionality and update the saved messages to include the function call and function response" />
     <MESSAGE value="Update the way the prompt is built be splitting it into little sections" />
@@ -704,7 +701,8 @@
     <MESSAGE value="Update the customer_functions.json so it includes all the extra fields needed to automaticall generate the Functions Instructions in the prompt. There is a function that extracts only the needed files for openai" />
     <MESSAGE value="Make function calling instructions based on the enriched functions.json" />
     <MESSAGE value="Condider Language for services" />
-    <option name="LAST_COMMIT_MESSAGE" value="Condider Language for services" />
+    <MESSAGE value="Modify the prompt by adding language support" />
+    <option name="LAST_COMMIT_MESSAGE" value="Modify the prompt by adding language support" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -731,8 +729,8 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/call_meta.py</url>
-          <line>195</line>
-          <option name="timeStamp" value="92" />
+          <line>165</line>
+          <option name="timeStamp" value="98" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -746,7 +744,7 @@
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/windsurf_01$dummy.coverage" NAME="dummy Coverage Results" MODIFIED="1749597478469" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1753302796150" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1753306702476" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$test_businesses.coverage" NAME="test_businesses Coverage Results" MODIFIED="1749411328028" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$.coverage" NAME=" Coverage Results" MODIFIED="1749411878785" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests" />

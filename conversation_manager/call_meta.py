@@ -162,7 +162,8 @@ class CallMeta:
             "language": "ar"
         }
         response = requests.post(url, json=payload, headers=self.headers)
-        return response.json()
+        result = response.json()
+        return result
 
     def get_business_by_phone(self, business_phone: str) -> Dict[str, Any]:
         """
