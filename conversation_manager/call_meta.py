@@ -7,7 +7,7 @@ class CallMeta:
     A class to handle call metadata operations including business, customer, and service information.
     """
     
-    def __init__(self, base_url: str = "http://127.0.0.1:5000/api"):
+    def __init__(self, base_url = "http://127.0.0.1:5000/api", language = "en"):
         """
         Initialize the CallMeta class with the base API URL.
         
@@ -19,7 +19,7 @@ class CallMeta:
             "Content-Type": "application/json"
             # "Authorization": ""  # Will be set by set_auth_token
         }
-        self.language = "ar"
+        self.language = language
     
     def set_auth_token(self, token: str) -> None:
         """
@@ -53,7 +53,7 @@ class CallMeta:
             if is_business_admin:
                 return self.create_business_admin_call_meta(call_sid, business_phone, customer_phone)
             else:
-                return self.create_customer_call_meta(call_sid, business_phone, customer_phone)
+                return self.upsert_customer_call_meta(call_sid, business_phone, customer_phone)
 
     def create_business_admin_call_meta(self, call_sid: str, business_phone: str, customer_phone: str) -> Dict[str, Any]:
         # Get business info
@@ -86,7 +86,7 @@ class CallMeta:
 
         return meta
     
-    def create_customer_call_meta(self, call_sid: str, business_phone: str, customer_phone: str) -> Dict[str, Any]:
+    def upsert_customer_call_meta(self, call_sid: str, business_phone: str, customer_phone: str) -> Dict[str, Any]:
         """
         Create new call metadata.
         
@@ -103,14 +103,14 @@ class CallMeta:
             customer_phone=customer_phone,
             business_phone=business_phone
         )
-        
+        language = customer_data.get('language', 'en')
         # Get business info
         business_data = self.get_business_by_phone(business_phone=business_phone)
         
         # Get business messages and services
         business_id = business_data['business_id']
         messages_data = self.get_business_messages(business_id=business_id)
-        services_data = self.get_business_services(business_id=business_id)
+        services_data = self.get_business_services(business_id=business_id, language=language)
         customer_id = customer_data.get('customer_id')
 
         today = date.today().strftime("%Y-%m-%d")
@@ -129,7 +129,8 @@ class CallMeta:
                 "first_name": customer_data.get('first_name', ''),
                 "last_name": customer_data.get('last_name', ''),
                 "email": customer_data.get('email', ''),
-                "appointments": self.get_customer_appointments(customer_id, business_id, today)
+                "language": language,
+                "appointments": self.get_customer_appointments(customer_id, business_id, today, language)
             }
         }
         
@@ -143,7 +144,7 @@ class CallMeta:
         
         return meta
 
-    def get_customer_appointments(self, customer_id, business_id, day) -> Dict[str, Any]:
+    def get_customer_appointments(self, customer_id, business_id, day, language) -> Dict[str, Any]:
         """
         Get business details by phone number.
 
@@ -159,7 +160,7 @@ class CallMeta:
             "customer_id": customer_id,
             "start_date": day,
             "status": "scheduled",
-            "language": "ar"
+            "language": language
         }
         response = requests.post(url, json=payload, headers=self.headers)
         result = response.json()
@@ -180,7 +181,7 @@ class CallMeta:
         response = requests.post(url, json=payload, headers=self.headers)
         return response.json()
     
-    def get_business_services(self, business_id: int) -> Dict[str, Any]:
+    def get_business_services(self, business_id: int, language) -> Dict[str, Any]:
         """
         Get all services offered by a business.
         
@@ -192,7 +193,7 @@ class CallMeta:
         """
         url = f"{self.base_url}/business/services"
         payload = {"business_id": business_id,
-                   "language": self.language}
+                   "language": language}
         response = requests.post(url, json=payload, headers=self.headers)
         return response.json()
     

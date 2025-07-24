@@ -13,6 +13,8 @@ from conversation_manager.call_meta import CallMeta
 from conversation_manager.customer_prompt import CustomerPrompt
 from conversation_manager.business_admin_prompt import BusinessAdminPrompt
 import requests
+import langid
+
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -45,7 +47,7 @@ class ConversationManager(CallMeta):
         self.call_sid = call_sid
         self.business_phone = business_phone
         self.customer_phone = customer_phone
-        
+        self.supported_languages = ["ar", "en", "fr", "zh"]
         # Set auth token if available
         auth_token = os.getenv('AUTH_TOKEN')
         if auth_token:
@@ -174,6 +176,17 @@ class ConversationManager(CallMeta):
                 raise
         return messages
 
+    def update_system_prompt(self, language):
+
+        content = self.prompt_class.prepare_system_prompt(language)
+        url = f"{DEFAULT_BASE_URL}/call-conversation/update-system-prompt"
+        payload = {
+            "call_sid": self.call_sid,
+            "content": content
+        }
+        response = requests.post(url, json=payload, headers=HEADERS)
+        conversation = response.json()
+
     def add_call_conversation(self, call_sid: str, role: str, content: str,
                            function_name: Optional[str] = None,
                            function_payload: Optional[Dict] = None) -> Dict:
@@ -293,8 +306,31 @@ class ConversationManager(CallMeta):
             role = "assistant"
         result = {"role": role, "content": result}
         return result
+    def update_customer_language(self, language):
+        url = f"{self.base_url}/customers"
+        payload = {
+            "customer_id": self.call_meta['customer']['customer_id'],
+            "language": language
+        }
+        response = requests.put(url, json=payload)
+        res = response.json()
+
+        if 'success' in res:
+            return "Customer information updated successfully"
+        return "An error occurred while updating customer information"
 
     def process_user_input(self, user_input):
+        langid.set_languages(self.supported_languages)
+        language, confidence = langid.classify(user_input)
+        if self.call_meta['customer']['language'] != language:
+            if language in self.supported_languages:
+                self.update_customer_language(language)
+                self.call_meta = self.upsert_customer_call_meta(call_sid=self.call_sid,
+                                               business_phone=self.call_meta['business']['business_phone'],
+                                               customer_phone=self.call_meta['customer']['customer_phone'],
+                                               )
+                self.update_system_prompt(language)
+            pass
         """Process user input and return the AI's response."""
         self.add_call_conversation(call_sid=self.call_sid, role="user", content=user_input)
         response = self.get_ai_reponse()
