@@ -145,13 +145,19 @@ class CustomerPrompt:
         title = self.get_translation("EXAMPLES OF CONCISE RESPONSES", "ar")
         result = f"{title}:\n"
         for service in self.call_meta['services']:
-            result += f"- A {service['name']} is ${service['price']}, takes {service['duration_minutes']} minutes. It includes a {service['description']}. \n"
-        result += f"- When would you like to come in?\n"
+            result += f"- {service['name']} is ${service['price']}, takes {service['duration_minutes']} minutes. It includes a {service['description']}. \n"
+
         if self.call_meta['customer']['first_name'] == 'Guest':
-            result += f"- If booking: 'Great! May I have your name, please?'\n"
-        result += f"- We're open until 7 PM today. Would you like something this afternoon?\n"
-        result += f"- You can also reach us at {self.call_meta['business']['business_phone']} if needed.\n"
-        result += f"Keep replies short, polite, and helpful.\n"
+            result += "- " + self.get_translation("If booking: 'Great! May I have your name, please?'","ar") + "\n"
+        result += f"- " + self.get_translation("We're open until 7 PM today. Would you like something this afternoon?","ar") + "\n"
+        result += f"- " + self.get_translation("When would you like to come in?","ar") + "\n"
+        result += f"- " + self.get_translation("Please feel free to call us on our phone:","ar") + self.call_meta['business']['business_phone']+ ".\n"
+        return result
+
+    def final_commands(self):
+        title = self.get_translation("FINAL COMMANDS", "ar")
+        result = f"{title}:\n"
+        result += self.get_translation("Keep replies short, polite, and helpful.","ar")+"\n"
         return result
 
     def functions_calling_instructions(self):
@@ -231,6 +237,7 @@ class CustomerPrompt:
         result += self.services() # Covered
         result += self.functions_calling_instructions() #Covered
         result += self.examples_of_concise_responses()
+        result += self.final_commands()
         return result
         
     def dispatch_function_call(self, func_call):
