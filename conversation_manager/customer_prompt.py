@@ -44,11 +44,12 @@ class CustomerPrompt:
         day_of_week = self.get_translation(now.strftime('%A'))
         month = self.get_translation(now.strftime('%B'))
         day = now.day
+        year = now.year
         hour_12 = int(now.strftime('%I'))  # integer hour without leading zero
         minute = now.strftime('%M')
         am_pm = self.get_translation(now.strftime('%p'))
 
-        output = f"{day_of_week}, {day} - {month} , {hour_12}:{minute} {am_pm}"
+        output = f"{day_of_week}, {year}-{month}-{day} , {hour_12}:{minute} {am_pm}"
         return output
 
     def convert_24_to_12(self, time_24):
