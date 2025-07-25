@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Make prompt in md format">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Update the system prompy and the default language of the customer based on the chat language">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/call_meta.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/call_meta.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" afterDir="false" />
@@ -267,15 +267,7 @@
       <workItem from="1752251150908" duration="44324000" />
       <workItem from="1752536997434" duration="29424000" />
       <workItem from="1752721541406" duration="5517000" />
-      <workItem from="1753147297573" duration="54482000" />
-    </task>
-    <task id="LOCAL-00014" summary="Preparing the meta data of the call">
-      <option name="closed" value="true" />
-      <created>1749618420673</created>
-      <option name="number" value="00014" />
-      <option name="presentableId" value="LOCAL-00014" />
-      <option name="project" value="LOCAL" />
-      <updated>1749618420673</updated>
+      <workItem from="1753147297573" duration="58216000" />
     </task>
     <task id="LOCAL-00015" summary="Move get_call_meta to the tools">
       <option name="closed" value="true" />
@@ -661,7 +653,15 @@
       <option name="project" value="LOCAL" />
       <updated>1753363033898</updated>
     </task>
-    <option name="localTasksCounter" value="63" />
+    <task id="LOCAL-00063" summary="Update the system prompy and the default language of the customer based on the chat language">
+      <option name="closed" value="true" />
+      <created>1753387818421</created>
+      <option name="number" value="00063" />
+      <option name="presentableId" value="LOCAL-00063" />
+      <option name="project" value="LOCAL" />
+      <updated>1753387818421</updated>
+    </task>
+    <option name="localTasksCounter" value="64" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -679,7 +679,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Update the way the prompt is built be splitting it into little sections" />
     <MESSAGE value="The functions of create, update and cancel appointment is working well" />
     <MESSAGE value="Add update customer name" />
     <MESSAGE value="Update the code to get confirmation before we proceed" />
@@ -704,7 +703,8 @@
     <MESSAGE value="Modify the prompt by adding language support" />
     <MESSAGE value="More strings translated" />
     <MESSAGE value="Make prompt in md format" />
-    <option name="LAST_COMMIT_MESSAGE" value="Make prompt in md format" />
+    <MESSAGE value="Update the system prompy and the default language of the customer based on the chat language" />
+    <option name="LAST_COMMIT_MESSAGE" value="Update the system prompy and the default language of the customer based on the chat language" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -716,43 +716,58 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>307</line>
+          <line>308</line>
           <option name="timeStamp" value="81" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>245</line>
+          <line>246</line>
           <option name="timeStamp" value="86" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>24</line>
-          <option name="timeStamp" value="99" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/call_meta.py</url>
-          <line>107</line>
+          <line>108</line>
           <option name="timeStamp" value="102" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>181</line>
-          <option name="timeStamp" value="103" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>331</line>
+          <line>333</line>
           <option name="timeStamp" value="104" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>309</line>
-          <option name="timeStamp" value="105" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
           <line>324</line>
           <option name="timeStamp" value="106" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/call_meta.py</url>
+          <line>118</line>
+          <option name="timeStamp" value="107" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>186</line>
+          <option name="timeStamp" value="108" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/call_meta.py</url>
+          <line>145</line>
+          <option name="timeStamp" value="110" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
+          <line>139</line>
+          <option name="timeStamp" value="111" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>85</line>
+          <option name="timeStamp" value="112" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
+          <line>27</line>
+          <option name="timeStamp" value="113" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -766,7 +781,7 @@
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/windsurf_01$dummy.coverage" NAME="dummy Coverage Results" MODIFIED="1753370912852" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
-    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1753387230136" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1753405337435" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$test_businesses.coverage" NAME="test_businesses Coverage Results" MODIFIED="1749411328028" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$.coverage" NAME=" Coverage Results" MODIFIED="1749411878785" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests" />

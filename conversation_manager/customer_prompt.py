@@ -24,6 +24,8 @@ class CustomerPrompt:
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta ['customer']['language']
 
+    def set_call_meta(self, call_meta):
+        self.call_meta = call_meta
 
     def get_translation(self, phrase):
         result = ""
@@ -138,7 +140,6 @@ class CustomerPrompt:
         title = self.get_translation("SERVICES")
         result = f"# {title}\n"
         for service in self.call_meta['services']:
-
             result += f"## {service['name']} – ${service['price']} – {service['duration_minutes']} {self.get_translation('Minute')} – {service['description']} - service_id: {service['service_id']}\n"
         return result
 

@@ -86,7 +86,7 @@ class CallMeta:
 
         return meta
     
-    def upsert_customer_call_meta(self, call_sid: str, business_phone: str, customer_phone: str) -> Dict[str, Any]:
+    def upsert_customer_call_meta(self, call_sid, business_phone, customer_phone, language=None) -> Dict[str, Any]:
         """
         Create new call metadata.
         
@@ -103,7 +103,8 @@ class CallMeta:
             customer_phone=customer_phone,
             business_phone=business_phone
         )
-        language = customer_data.get('language', 'en')
+        if language == None:
+            language = customer_data.get('language', 'en')
         # Get business info
         business_data = self.get_business_by_phone(business_phone=business_phone)
         

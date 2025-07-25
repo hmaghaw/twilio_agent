@@ -328,7 +328,9 @@ class ConversationManager(CallMeta):
                 self.call_meta = self.upsert_customer_call_meta(call_sid=self.call_sid,
                                                business_phone=self.call_meta['business']['business_phone'],
                                                customer_phone=self.call_meta['customer']['customer_phone'],
+                                               language=language
                                                )
+                self.prompt_class.set_call_meta(self.call_meta)
                 self.update_system_prompt(language)
             pass
         """Process user input and return the AI's response."""
