@@ -102,8 +102,10 @@ class ConversationManager(CallMeta):
             "zh": {"language":"zh-CN", "voice":"Polly.Zhiyu"}
         }
         language = self.call_meta['customer']['language']
-        return dialect[language]
-
+        if language in dialect:
+            return dialect[language]
+        else:
+            return dialect["en"]
     def is_business_admin_phone(self):
         """Update customer information."""
         url = f"{self.base_url}/call-meta/is_business_admin_phone"
