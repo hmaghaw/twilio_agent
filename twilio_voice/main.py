@@ -47,18 +47,14 @@ async def voice(request: Request):
         # Get call metadata and initialize conversation manager
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
         ai_response= await conversation.get_ai_reponse()
+        voice_response.say(ai_response)
 
         # Check for speech input from the user
         if 'SpeechResult' in form_data:
             user_input = form_data['SpeechResult']
             if user_input.strip():
-                ai_response = await conversation.process_user_input(user_input)
-
-        if ai_response['role'] == "assistant":
-            voice_response.say(ai_response['content'])
-        elif ai_response['role'] == "function":
-            ai_response = await conversation.get_ai_reponse()
-            voice_response.say(ai_response['content'])
+                ai_response = await conversation.handle_user_input(user_input)
+                voice_response.say(ai_response)
 
         # Set up next input
         gather = Gather(
@@ -97,13 +93,8 @@ async def process_speech(request: Request):
         
         # Initialize conversation manager
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
-        
-        ai_response = await conversation.process_user_input(user_input)
-        if ai_response['role'] == "assistant":
-            voice_response.say(ai_response['content'])
-        elif ai_response['role'] == "function":
-            ai_response = await conversation.get_ai_reponse()
-            voice_response.say(ai_response['content'])
+        ai_response = await conversation.handle_user_input(user_input)
+        voice_response.say(ai_response)
         
         # Set up next input
         gather = Gather(
@@ -159,14 +150,8 @@ async def sms(request: Request):
         else:
             # Process user input if present
             if message_body:
-                ai_response = await conversation.process_user_input(message_body)
-                pass
-            # Generate response based on AI role
-            if ai_response['role'] == "assistant":
-                sms_response.message(ai_response['content'])
-            elif ai_response['role'] == "function":
-                ai_response = await conversation.get_ai_reponse()
-                sms_response.message(ai_response['content'])
+                ai_response = await conversation.handle_user_input(message_body)
+                sms_response.message(ai_response)
 
         return Response(content=str(sms_response), media_type='text/xml')
     except Exception as e:
