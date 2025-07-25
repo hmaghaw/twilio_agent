@@ -337,3 +337,12 @@ class ConversationManager(CallMeta):
         self.add_call_conversation(call_sid=self.call_sid, role="user", content=user_input)
         response = self.get_ai_reponse()
         return response
+
+    async def handle_user_input(self, user_input):
+        ai_response = await self.process_user_input(user_input)
+        if ai_response['role'] == "assistant":
+            return ai_response['content']
+        elif ai_response['role'] == "function":
+            response = await self.get_ai_reponse()
+            content = response["content"]
+            return content
