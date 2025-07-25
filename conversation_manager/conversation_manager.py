@@ -94,6 +94,16 @@ class ConversationManager(CallMeta):
             self.system_prompt = self.prompt_class.prepare_system_prompt()
         self.call_messages = self.initiate_system_prompt()
 
+    def get_conversation_voice(self):
+        dialect={
+            "ar": {"language":"ar-AE", "voice":"Polly.Hala-Neural"},
+            "en": {"language":"en-GB", "voice":"Polly.Amy-Neural"},
+            "fr": {"language":"fr-FR", "voice":"Polly.Lea-Neural"},
+            "zh": {"language":"zh-CN", "voice":"Polly.Zhiyu"}
+        }
+        language = self.call_meta['customer']['language']
+        return dialect[language]
+
     def is_business_admin_phone(self):
         """Update customer information."""
         url = f"{self.base_url}/call-meta/is_business_admin_phone"

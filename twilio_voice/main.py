@@ -46,24 +46,25 @@ async def voice(request: Request):
 
         # Get call metadata and initialize conversation manager
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
+        voice = conversation.get_conversation_voice()
         ai_response= await conversation.get_ai_reponse()
 
         #voice_response.say(ai_response['content'])
-        talk(voice_response, ai_response['content'])
+        talk(voice, voice_response, ai_response['content'])
         # Check for speech input from the user
         if 'SpeechResult' in form_data:
             user_input = form_data['SpeechResult']
             if user_input.strip():
                 ai_response = await conversation.handle_user_input(user_input)
                 #voice_response.say(ai_response)
-                talk(voice_response, ai_response)
+                talk(voice, voice_response, ai_response)
         # Set up next input
         gather = Gather(
             input='speech',
             action='/process_speech',
             method='POST',
             speech_timeout='auto',
-            language="ar-SA",
+            language=voice['language'],
             speech_model='experimental_conversations',
             enhanced=True
         )
@@ -90,22 +91,23 @@ async def process_speech(request: Request):
         
         if not user_input:
             # voice_response.say("I didn't catch that. Could you please repeat?")
-            talk(voice_response, "I didn't catch that. Could you please repeat?")
+            #talk(voice, voice_response, "I didn't catch that. Could you please repeat?")
             voice_response.redirect('/voice')
             return Response(content=str(voice_response), media_type='text/xml')
         
         # Initialize conversation manager
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
+        voice = conversation.get_conversation_voice()
         ai_response = await conversation.handle_user_input(user_input)
         # voice_response.say(ai_response)
-        talk(voice_response, ai_response)
+        talk(voice, voice_response, ai_response)
         # Set up next input
         gather = Gather(
             input='speech',
             action='/process_speech',
             method='POST',
             speech_timeout='auto',
-            language="ar-SA",
+            language=voice['language'],
             speech_model='experimental_conversations',
             enhanced=True
         )
@@ -114,7 +116,7 @@ async def process_speech(request: Request):
         # If no response, end the call
         hangup_message = "Thank you for calling. Goodbye!"
         # voice_response.say(hangup_message)
-        talk(voice_response, hangup_message)
+        talk(voice, voice_response, hangup_message)
         conversation.add_call_conversation(call_sid=call_sid, role="assistant", content=hangup_message)
         voice_response.hangup()
         
@@ -123,7 +125,7 @@ async def process_speech(request: Request):
         logger.error(f"Error in process_speech endpoint: {str(e)}", exc_info=True)
         error_response = VoiceResponse()
         # error_response.say("I'm sorry, something went wrong. Please try again later.")
-        talk(error_response, "I'm sorry, something went wrong. Please try again later.")
+        talk(voice, error_response, "I'm sorry, something went wrong. Please try again later.")
         return Response(content=str(error_response), media_type='text/xml')
 
 @app.post("/sms", response_class=PlainTextResponse)
@@ -171,7 +173,7 @@ def generate_random_string(min_length=5, max_length=15):
     characters = string.ascii_letters + string.digits
     return ''.join(random.choices(characters, k=length))
 
-def talk(voice_response, text):
+def talk(voice, voice_response, text):
     #voice_response.say("السلام عليكم ورحمة الله وبركاته",language='ar-SA', voice='Polly.Zeina')
     #voice_response.say(text, language='ar-AE', voice='Polly.Hala-Neural')
     #voice_response.say(text, language='ar-AE', voice='Polly.Hala-Neural')
@@ -182,7 +184,8 @@ def talk(voice_response, text):
     #voice_response.say(text, language='en-GB', voice='Polly.Amy-Neural')
     #voice_response.say(text, language='fr-FR', voice='Polly.Lea-Neural')
     #voice_response.say(text, language='fr-FR', voice='Polly.Remi-Neural')
-    voice_response.say(text, language='zh-CN', voice='Polly.Zhiyu')
+    #voice_response.say(text, language='zh-CN', voice='Polly.Zhiyu')
+    voice_response.say(text, language=voice['language'], voice=voice['voice'])
 
 
 

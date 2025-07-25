@@ -19,6 +19,7 @@ async def run():
     #customer_phone = "+16476248506"
     language = "ar"
     conversation = ConversationManager(call_sid, business_phone, customer_phone)
+    voice = conversation.get_conversation_voice()
     response = await conversation.get_ai_reponse()
     content = response["content"]
     print(content)
