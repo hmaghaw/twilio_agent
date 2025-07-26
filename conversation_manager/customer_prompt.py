@@ -161,6 +161,8 @@ class CustomerPrompt:
         title = self.get_translation("FINAL COMMANDS")
         result = f"# {title}\n"
         result += self.get_translation("Keep replies short, polite, and helpful.")+"\n"
+        result += self.get_translation("If the customer says 'No' after 'Do you need anything else?', call function: hangup_call()")+"\n"
+
         return result
 
     def functions_calling_instructions(self):
@@ -266,6 +268,8 @@ class CustomerPrompt:
             return self.cancel_appointment(**args)
         elif func_call.name == "update_customer":
             return self.update_customer(**args)
+        elif func_call.name == "hangup_call":
+            return self.hangup_call(**args)
         else:
             raise ValueError(f"Unknown function: {func_call.name}")
             
@@ -332,3 +336,6 @@ class CustomerPrompt:
         if 'success' in res:
             return "Customer information updated successfully"
         return "An error occurred while updating customer information"
+
+    def hangup_call(self):
+        return "hangup"

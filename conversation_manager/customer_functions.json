@@ -96,5 +96,16 @@
       },
       "required": ["customer_id", "first_name", "last_name"]
     }
+  },
+  {
+    "name": "hangup_call",
+    "prompt_title": "Hang up the call",
+    "description": "End the call politely after the customer indicates no further needs",
+    "prompt_description": "Called when the customer replies 'No' to 'Do you need anything else?' to politely end the conversation and hang up.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
   }
 ]

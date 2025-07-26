@@ -355,6 +355,9 @@ class ConversationManager(CallMeta):
         if ai_response['role'] == "assistant":
             return ai_response['content']
         elif ai_response['role'] == "function":
-            response = await self.get_ai_reponse()
-            content = response["content"]
-            return content
+            if ai_response["content"] == 'hangup':
+                return "Hangup"
+            else:
+                response = await self.get_ai_reponse()
+                content = response["content"]
+                return content

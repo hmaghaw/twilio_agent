@@ -99,8 +99,13 @@ async def process_speech(request: Request):
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
         voice = conversation.get_conversation_voice()
         ai_response = await conversation.handle_user_input(user_input)
+        if ai_response == 'Hangup':
+            hangup_message = await conversation.get_ai_reponse()
+            talk(voice, voice_response, hangup_message['content'])
+            voice_response.hangup()
+        else:
         # voice_response.say(ai_response)
-        talk(voice, voice_response, ai_response)
+            talk(voice, voice_response, ai_response)
         # Set up next input
         gather = Gather(
             input='speech',
@@ -114,11 +119,9 @@ async def process_speech(request: Request):
         voice_response.append(gather)
         
         # If no response, end the call
-        hangup_message = "Thank you for calling. Goodbye!"
-        # voice_response.say(hangup_message)
-        talk(voice, voice_response, hangup_message)
-        conversation.add_call_conversation(call_sid=call_sid, role="assistant", content=hangup_message)
-        voice_response.hangup()
+        # hangup_message = "Thank you for calling. Goodbye!"
+        # talk(voice, voice_response, hangup_message)
+
         
         return Response(content=str(voice_response), media_type='text/xml')
     except Exception as e:
