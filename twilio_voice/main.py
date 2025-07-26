@@ -101,7 +101,7 @@ async def process_speech(request: Request):
         ai_response = await conversation.handle_user_input(user_input)
         if ai_response == 'Hangup':
             hangup_message = await conversation.get_ai_reponse()
-            talk(voice, voice_response, hangup_message['content'])
+            talk(voice, voice_response, hangup_message['content'   ])
             voice_response.hangup()
         else:
         # voice_response.say(ai_response)

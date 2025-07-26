@@ -4,12 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Default the language to en if the language of the customer is not registered">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Addin the feature of hangup after nothing more is needed">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/customer_functions.json" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/customer_functions.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -270,15 +266,7 @@
       <workItem from="1752721541406" duration="5517000" />
       <workItem from="1753147297573" duration="75072000" />
       <workItem from="1753461865839" duration="70000" />
-      <workItem from="1753461981002" duration="6188000" />
-    </task>
-    <task id="LOCAL-00022" summary="Fixing and cleaning the utility. Fixing the call_conversation">
-      <option name="closed" value="true" />
-      <created>1749729100823</created>
-      <option name="number" value="00022" />
-      <option name="presentableId" value="LOCAL-00022" />
-      <option name="project" value="LOCAL" />
-      <updated>1749729100823</updated>
+      <workItem from="1753461981002" duration="9830000" />
     </task>
     <task id="LOCAL-00023" summary="rename the main file">
       <option name="closed" value="true" />
@@ -664,7 +652,15 @@
       <option name="project" value="LOCAL" />
       <updated>1753473431438</updated>
     </task>
-    <option name="localTasksCounter" value="71" />
+    <task id="LOCAL-00071" summary="Addin the feature of hangup after nothing more is needed">
+      <option name="closed" value="true" />
+      <created>1753489685378</created>
+      <option name="number" value="00071" />
+      <option name="presentableId" value="LOCAL-00071" />
+      <option name="project" value="LOCAL" />
+      <updated>1753489685378</updated>
+    </task>
+    <option name="localTasksCounter" value="72" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -682,7 +678,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Fix saving the name" />
     <MESSAGE value="Fix the sms conversation" />
     <MESSAGE value="Generate dummy_id" />
     <MESSAGE value="Separate the generation of customer prompt in a separate class" />
@@ -707,7 +702,8 @@
     <MESSAGE value="Make a function to get the conversation voice based on the language of the customer" />
     <MESSAGE value="Fix today's date by including the Year" />
     <MESSAGE value="Default the language to en if the language of the customer is not registered" />
-    <option name="LAST_COMMIT_MESSAGE" value="Default the language to en if the language of the customer is not registered" />
+    <MESSAGE value="Addin the feature of hangup after nothing more is needed" />
+    <option name="LAST_COMMIT_MESSAGE" value="Addin the feature of hangup after nothing more is needed" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
