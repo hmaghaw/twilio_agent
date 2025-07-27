@@ -7,13 +7,14 @@ class CallMeta:
     A class to handle call metadata operations including business, customer, and service information.
     """
     
-    def __init__(self, base_url = "http://127.0.0.1:5000/api", language = "en"):
+    def __init__(self, call_sid, base_url = "http://127.0.0.1:5000/api", language = "en"):
         """
         Initialize the CallMeta class with the base API URL.
         
         Args:
             base_url: Base URL for the API endpoints
         """
+        self.call_sid = call_sid
         self.base_url = base_url
         self.headers = {
             "Content-Type": "application/json"
@@ -85,7 +86,71 @@ class CallMeta:
         response = requests.post(url, json=request_body, headers=self.headers)
 
         return meta
-    
+    def get_customer_meta(self, customer_id):
+        pass
+
+    def get_customer_info(self, customer_id):
+        request_body = {
+            "customer_id": customer_id
+        }
+        url = f"{self.base_url}/customers/info"
+        response = requests.post(url, json=request_body, headers=self.headers)
+        return response.json()
+
+    def update_customer_call_meta(self, call_sid, call_meta, customer_id):
+        meta = call_meta
+        business_id = meta['business']['business_id']
+        today = date.today().strftime("%Y-%m-%d")
+        customer_info = self.get_customer_info(customer_id)
+        language = customer_info['customer']['language']
+        meta['customer']['customer_phone'] = customer_info['customer']['customer_phone']
+        meta['customer']['first_name'] = customer_info['customer']['first_name']
+        meta['customer']['last_name'] = customer_info['customer']['last_name']
+        meta['customer']['email'] = customer_info['customer']['email']
+        meta['customer']['language'] = language
+        meta['customer']['appointments'] = self.get_customer_appointments(customer_id, business_id, today, language)
+        response = self.save_call_meta(call_sid=call_sid, meta=meta)
+        return meta
+    def get_customer_call_meta(self, business_phone, customer_phone):
+        today = date.today().strftime("%Y-%m-%d")
+        customer_data = self.upsert_customer(
+            customer_phone=customer_phone,
+            business_phone=business_phone
+        )
+        customer_id = customer_data.get('customer_id')
+        language = customer_data.get('language', 'en')
+
+        business_data = self.get_business_by_phone(business_phone=business_phone)
+        business_id = business_data['business_id']
+        services_data = self.get_business_services(business_id=business_id, language=language)
+        # Prepare metadata
+        meta = {
+            "business": {
+                "business_id": business_id,
+                "business_phone": business_phone,
+                "business_name": business_data.get('name', ''),
+            },
+            "services": services_data.get('services', []),
+            "customer": {
+                "customer_id": customer_id,
+                "customer_phone": customer_phone,
+                "first_name": customer_data.get('first_name', ''),
+                "last_name": customer_data.get('last_name', ''),
+                "email": customer_data.get('email', ''),
+                "language": language,
+                "appointments": self.get_customer_appointments(customer_id, business_id, today, language)
+            }
+        }
+        return meta
+    def save_call_meta(self, call_sid, meta):
+        request_body = {
+            "call_sid": call_sid,
+            "meta": meta
+        }
+        url = f"{self.base_url}/call-meta/create"
+        response = requests.post(url, json=request_body, headers=self.headers)
+        return response.json()
+
     def upsert_customer_call_meta(self, call_sid, business_phone, customer_phone, language=None) -> Dict[str, Any]:
         """
         Create new call metadata.
@@ -99,49 +164,15 @@ class CallMeta:
             Dictionary containing the created call metadata
         """
         # Get or create customer
-        customer_data = self.upsert_customer(
-            customer_phone=customer_phone,
-            business_phone=business_phone
-        )
-        if language == None:
-            language = customer_data.get('language', 'en')
-        # Get business info
-        business_data = self.get_business_by_phone(business_phone=business_phone)
-        
-        # Get business messages and services
-        business_id = business_data['business_id']
-        messages_data = self.get_business_messages(business_id=business_id)
-        services_data = self.get_business_services(business_id=business_id, language=language)
-        customer_id = customer_data.get('customer_id')
-
-        today = date.today().strftime("%Y-%m-%d")
-        # Prepare metadata
-        meta = {
-            "business": {
-                "business_id": business_id,
-                "business_phone": business_phone,
-                "business_name": business_data.get('name', ''),
-            },
-            "services": services_data.get('services', []),
-            "messages": messages_data.get('messages', []),
-            "customer": {
-                "customer_id": customer_id,
-                "customer_phone": customer_phone,
-                "first_name": customer_data.get('first_name', ''),
-                "last_name": customer_data.get('last_name', ''),
-                "email": customer_data.get('email', ''),
-                "language": language,
-                "appointments": self.get_customer_appointments(customer_id, business_id, today, language)
-            }
-        }
-        
-        # Save to API
-        request_body = {
-            "call_sid": call_sid,
-            "meta": meta
-        }
-        url = f"{self.base_url}/call-meta/create"
-        response = requests.post(url, json=request_body, headers=self.headers)
+        meta = self.get_customer_call_meta(business_phone=business_phone, customer_phone=customer_phone)
+        response = self.save_call_meta(call_sid=call_sid, meta=meta)
+        # # Save to API
+        # request_body = {
+        #     "call_sid": call_sid,
+        #     "meta": meta
+        # }
+        # url = f"{self.base_url}/call-meta/create"
+        # response = requests.post(url, json=request_body, headers=self.headers)
         
         return meta
 

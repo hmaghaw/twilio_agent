@@ -7,6 +7,7 @@ from typing import Dict
 import pytz
 import requests
 from dotenv import load_dotenv
+from conversation_manager.call_meta import CallMeta
 
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
@@ -15,14 +16,21 @@ load_dotenv(dotenv_path=env_path)
 # Constants
 DEFAULT_BASE_URL = "http://127.0.0.1:5000/api"
 
+HEADERS = {
+    "Content-Type": "application/json"
+    #,"Authorization": ""  # Will be set by set_auth_token
+}
 
 class CustomerPrompt:
-    def __init__(self, call_meta, enriched_functions):
+    def __init__(self, call_sid, call_meta, enriched_functions):
+        self.call_sid = call_sid
+        self.customer_id = call_meta['customer']['customer_id']
         self.call_meta = call_meta
         self.enriched_functions = enriched_functions
         self.base_url = os.getenv('API_BASE_URL', DEFAULT_BASE_URL)
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta ['customer']['language']
+        self.call_meta_class = CallMeta(call_sid=call_sid)
 
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta
@@ -90,6 +98,28 @@ class CustomerPrompt:
 
         return result
 
+    def multilingual_support(self):
+        title = self.get_translation("MULTILINGUAL SUPPORT")
+        result = f"# {title}\n"
+        result += """
+This assistant supports English, French, Arabic, and Mandarin.
+
+- If the customer is **new** and no language is yet known, ask:  
+  “Which language would you prefer to continue in? English, French, Arabic, or Mandarin?”
+
+- When the customer selects a language, call the function:  
+  `update_customer_language({"customer_id": 14, "language": "<language_code>"})`  
+  where `<language_code>` is one of: "en", "fr", "ar", or "zh".
+
+- If the customer is **already known**, do **not** ask about language.  
+  Only switch languages if the customer **explicitly requests** to change their preferred language.  
+  In that case, call the same `update_customer_language` function with the new language code.
+
+Always reply in the customer's preferred language once it is known.
+
+        """
+
+        return result
 
     def current_date_and_time(self):
         today = self.get_today_and_time()
@@ -238,6 +268,7 @@ class CustomerPrompt:
         else:
             self.language = language
         result = self.prompt_intro()
+        result += self.multilingual_support()
         result += self.current_date_and_time()
         result += self.greet_customer()
         result += self.business_information()
@@ -248,7 +279,18 @@ class CustomerPrompt:
         result += self.examples_of_concise_responses()
         result += self.final_commands()
         return result
-        
+
+    def update_system_prompt(self):
+        self.call_meta = self.call_meta_class.update_customer_call_meta(self.call_sid, self.call_meta, self.customer_id)
+        prompt = self.prepare_system_prompt()
+        url = f"{DEFAULT_BASE_URL}/call-conversation/update-system-prompt"
+        payload = {
+            "call_sid": self.call_sid,
+            "content": prompt
+        }
+        response = requests.post(url, json=payload, headers=HEADERS)
+        conversation = response.json()
+
     def dispatch_function_call(self, func_call):
         """
         Dispatch function calls to the appropriate method based on the function name.
@@ -268,6 +310,8 @@ class CustomerPrompt:
             return self.cancel_appointment(**args)
         elif func_call.name == "update_customer":
             return self.update_customer(**args)
+        elif func_call.name == "update_customer_language":
+            return self.update_customer_language(**args)
         elif func_call.name == "hangup_call":
             return self.hangup_call(**args)
         else:
@@ -289,6 +333,7 @@ class CustomerPrompt:
         res = response.json()
         
         if 'status' in res and res['status'] == 'scheduled':
+            self.update_system_prompt()
             return "Appointment booked successfully"
         elif 'error' in res:
             return res["error"]
@@ -306,6 +351,7 @@ class CustomerPrompt:
         res = response.json()
         
         if 'success' in res:
+            self.update_system_prompt()
             return res['message']
         return "An error occurred while updating the appointment"
         
@@ -319,6 +365,7 @@ class CustomerPrompt:
         res = response.json()
         
         if 'success' in res:
+            self.update_system_prompt()
             return "Appointment cancelled successfully"
         return "An error occurred while cancelling the appointment"
         
@@ -334,8 +381,25 @@ class CustomerPrompt:
         res = response.json()
         
         if 'success' in res:
+            self.update_system_prompt()
             return "Customer information updated successfully"
         return "An error occurred while updating customer information"
+
+    def update_customer_language(self, customer_id: int, language: str):
+        """Update customer's preferred language."""
+        url = f"{self.base_url}/customers"
+        payload = {
+            "customer_id": customer_id,
+            "language": language
+        }
+        response = requests.put(url, json=payload)
+        res = response.json()
+
+        if 'success' in res:
+            # meta = self.call_meta_class.update_customer_call_meta(self.call_sid, self.call_meta, customer_id)
+            self.update_system_prompt()
+            return "update_customer_language"
+        return "An error occurred while updating customer language"
 
     def hangup_call(self):
         return "hangup"

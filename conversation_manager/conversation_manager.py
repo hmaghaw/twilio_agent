@@ -42,7 +42,7 @@ HEADERS = {
 class ConversationManager(CallMeta):
     def __init__(self, call_sid, business_phone, customer_phone):
         # Initialize the CallMeta parent class
-        super().__init__(base_url=os.getenv('API_BASE_URL', DEFAULT_BASE_URL))
+        super().__init__(call_sid=call_sid, base_url=os.getenv('API_BASE_URL', DEFAULT_BASE_URL))
         
         self.call_sid = call_sid
         self.business_phone = business_phone
@@ -90,7 +90,7 @@ class ConversationManager(CallMeta):
             self.enriched_functions = self.load_enriched_functions('customer_functions.json')
             self.functions = self.extract_openai_function_fields()
             # Initialize CustomerPrompt
-            self.prompt_class = CustomerPrompt(self.call_meta, self.enriched_functions)
+            self.prompt_class = CustomerPrompt(call_sid, self.call_meta, self.enriched_functions)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
         self.call_messages = self.initiate_system_prompt()
 
@@ -188,9 +188,14 @@ class ConversationManager(CallMeta):
                 raise
         return messages
 
-    def update_system_prompt(self, language):
+    def update_system_prompt(self):
+        self.call_meta = self.get_call_meta(call_sid=self.call_sid,
+                                            business_phone=self.business_phone,
+                                            customer_phone=self.customer_phone,
+                                            is_business_admin=False)
 
-        content = self.prompt_class.prepare_system_prompt(language)
+        self.prompt_class.set_call_meta(self.call_meta)
+        content = self.prompt_class.prepare_system_prompt(self.call_meta['customer']['language'])
         url = f"{DEFAULT_BASE_URL}/call-conversation/update-system-prompt"
         payload = {
             "call_sid": self.call_sid,
@@ -342,8 +347,8 @@ class ConversationManager(CallMeta):
                                                customer_phone=self.call_meta['customer']['customer_phone'],
                                                language=language
                                                )
-                self.prompt_class.set_call_meta(self.call_meta)
-                self.update_system_prompt(language)
+                # self.prompt_class.set_call_meta(self.call_meta)
+                self.update_system_prompt()
             pass
         """Process user input and return the AI's response."""
         self.add_call_conversation(call_sid=self.call_sid, role="user", content=user_input)
@@ -355,8 +360,11 @@ class ConversationManager(CallMeta):
         if ai_response['role'] == "assistant":
             return ai_response['content']
         elif ai_response['role'] == "function":
+            self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=ai_response['content'])
             if ai_response["content"] == 'hangup':
                 return "Hangup"
+            # elif ai_response['content'] == "update_customer_language":
+            #     return "update_customer_language"
             else:
                 response = await self.get_ai_reponse()
                 content = response["content"]

@@ -103,6 +103,11 @@ async def process_speech(request: Request):
             hangup_message = await conversation.get_ai_reponse()
             talk(voice, voice_response, hangup_message['content'   ])
             voice_response.hangup()
+        elif ai_response == 'update_customer_language':
+            conversation.update_system_prompt()
+            message = await conversation.get_ai_reponse()
+            voice = conversation.get_conversation_voice()
+            talk(voice, voice_response, message['content'])
         else:
         # voice_response.say(ai_response)
             talk(voice, voice_response, ai_response)

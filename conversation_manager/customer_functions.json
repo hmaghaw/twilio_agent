@@ -98,6 +98,28 @@
     }
   },
   {
+    "name": "update_customer_language",
+    "prompt_title": "Update customer language preference",
+    "description": "Store or update the customer's preferred language for communication",
+    "prompt_description": "Call this function when the customer chooses or requests to change their preferred language.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "integer",
+          "description": "The unique ID of the customer",
+          "prompt_example_value": 14
+        },
+        "language": {
+          "type": "string",
+          "description": "The customer's preferred language code (en, fr, ar, zh)",
+          "prompt_example_value": "ar"
+        }
+      },
+      "required": ["customer_id", "language"]
+    }
+  },
+  {
     "name": "hangup_call",
     "prompt_title": "Hang up the call",
     "description": "End the call politely after the customer indicates no further needs",
