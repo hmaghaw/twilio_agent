@@ -363,8 +363,8 @@ class ConversationManager(CallMeta):
             self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=ai_response['content'])
             if ai_response["content"] == 'hangup':
                 return "Hangup"
-            # elif ai_response['content'] == "update_customer_language":
-            #     return "update_customer_language"
+            elif ai_response['content'] == "update_customer_language":
+                return "update_customer_language"
             else:
                 response = await self.get_ai_reponse()
                 content = response["content"]
