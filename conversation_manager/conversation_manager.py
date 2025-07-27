@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 from typing import Dict, Optional
 
+from .performance_utils import log_execution_time
+
 import httpx
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -106,8 +108,9 @@ class ConversationManager(CallMeta):
             return dialect[language]
         else:
             return dialect["en"]
+    @log_execution_time
     def is_business_admin_phone(self):
-        """Update customer information."""
+        """Check if the current phone number is a business admin."""
         url = f"{self.base_url}/call-meta/is_business_admin_phone"
         payload = {
             "business_phone": self.business_phone,
@@ -204,6 +207,7 @@ class ConversationManager(CallMeta):
         response = requests.post(url, json=payload, headers=HEADERS)
         conversation = response.json()
 
+    @log_execution_time
     def add_call_conversation(self, call_sid: str, role: str, content: str,
                            function_name: Optional[str] = None,
                            function_payload: Optional[Dict] = None) -> Dict:

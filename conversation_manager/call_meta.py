@@ -2,6 +2,8 @@ import requests
 from typing import Dict, Any, Optional
 from datetime import date
 
+from .performance_utils import log_execution_time
+
 class CallMeta:
     """
     A class to handle call metadata operations including business, customer, and service information.
@@ -31,6 +33,7 @@ class CallMeta:
         """
         self.headers["Authorization"] = f"Bearer {token}"
     
+    @log_execution_time
     def get_call_meta(self, call_sid: str, business_phone: str, customer_phone: str, is_business_admin=False) -> Dict[str, Any]:
         """
         Get call metadata. If it doesn't exist, create it.
@@ -89,6 +92,7 @@ class CallMeta:
     def get_customer_meta(self, customer_id):
         pass
 
+    @log_execution_time
     def get_customer_info(self, customer_id):
         request_body = {
             "customer_id": customer_id
@@ -142,6 +146,7 @@ class CallMeta:
             }
         }
         return meta
+    @log_execution_time
     def save_call_meta(self, call_sid, meta):
         request_body = {
             "call_sid": call_sid,
@@ -176,15 +181,19 @@ class CallMeta:
         
         return meta
 
+    @log_execution_time
     def get_customer_appointments(self, customer_id, business_id, day, language) -> Dict[str, Any]:
         """
-        Get business details by phone number.
+        Get customer appointments from the API.
 
         Args:
-            business_phone: The phone number of the business in E.164 format
+            customer_id: ID of the customer
+            business_id: ID of the business
+            day: Date to search appointments for (YYYY-MM-DD format)
+            language: Language for the response
 
         Returns:
-            Dict containing business details
+            Dict containing customer appointments data
         """
         url = f"{self.base_url}/appointments/search"
         payload = {

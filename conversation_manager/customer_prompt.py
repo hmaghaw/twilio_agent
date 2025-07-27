@@ -7,6 +7,8 @@ from typing import Dict
 import pytz
 import requests
 from dotenv import load_dotenv
+
+from .performance_utils import log_execution_time
 from conversation_manager.call_meta import CallMeta
 
 # Load environment variables from .env file
@@ -31,20 +33,34 @@ class CustomerPrompt:
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta ['customer']['language']
         self.call_meta_class = CallMeta(call_sid=call_sid)
+        self.translations = self.get_all_translations()
+
 
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta
 
-    def get_translation(self, phrase):
-        result = ""
-        url = f"{self.base_url}/translations"
-        payload = {
-          "phrase": phrase,
-          "language": self.language
-        }
-        response = requests.post(url, json=payload)
+    def get_all_translations(self):
+        """
+        Get translation for a phrase in the current language.
+
+        Args:
+            phrase: The phrase to translate
+
+        Returns:
+            str: The translated phrase
+        """
+        url = f"{self.base_url}/translations/all"
+
+        response = requests.get(url)
         translations = response.json()
-        return translations['translated_phrase']
+        return translations
+
+    @log_execution_time
+    def get_translation(self, phrase):
+        if phrase in self.translations:
+            return self.translations[phrase][self.language]
+        else:
+            return phrase
 
     def get_today_and_time(self):
         now = datetime.now(self.timezone)
@@ -72,7 +88,14 @@ class CustomerPrompt:
             formatted = formatted[1:]
         return formatted
 
+    @log_execution_time
     def get_business_working_hours(self):
+        """
+        Retrieve and format the business working hours.
+        
+        Returns:
+            str: Formatted string of working hours for each day of the week
+        """
         result = ""
         url = f"{self.base_url}/business/working-hours"
         payload = {
@@ -280,7 +303,14 @@ Always reply in the customer's preferred language once it is known.
         result += self.final_commands()
         return result
 
+    @log_execution_time
     def update_system_prompt(self):
+        """
+        Update the system prompt for the current call conversation.
+        
+        This method updates the system prompt in the conversation history with the latest
+        call metadata and customer information.
+        """
         self.call_meta = self.call_meta_class.update_customer_call_meta(self.call_sid, self.call_meta, self.customer_id)
         prompt = self.prepare_system_prompt()
         url = f"{DEFAULT_BASE_URL}/call-conversation/update-system-prompt"
@@ -317,8 +347,19 @@ Always reply in the customer's preferred language once it is known.
         else:
             raise ValueError(f"Unknown function: {func_call.name}")
             
+    @log_execution_time
     def book_appointment(self, date: str, time: str, service_id: int):
-        """Book a new appointment."""
+        """
+        Book a new appointment for the customer.
+        
+        Args:
+            date: The date of the appointment in YYYY-MM-DD format
+            time: The time of the appointment in HH:MM format
+            service_id: The ID of the service to book
+            
+        Returns:
+            str: A message indicating the result of the booking attempt
+        """
         customer_id = self.call_meta['customer']['customer_id']
         business_id = self.call_meta['business']['business_id']
         start_time = f"{date}T{time}"
