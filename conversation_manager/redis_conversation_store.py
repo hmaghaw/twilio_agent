@@ -5,7 +5,7 @@ import logging
 from typing import Optional, Dict, List
 from .performance_utils import log_execution_time
 logger = logging.getLogger(__name__)
-
+@log_execution_time
 class RedisConversationStore:
     def __init__(self, redis_host='localhost', redis_port=6379, redis_db=0, base_url='', headers=None):
         self.redis = redis.Redis(host=redis_host, port=redis_port, db=redis_db, decode_responses=True)
@@ -65,7 +65,14 @@ class RedisConversationStore:
 
     def update_system_prompt(self, call_sid: str, prompt: Dict):
         record = {"role": "system", "content": prompt}
-        self.redis.lset(call_sid, 0, json.dumps(record))
+        key_exists = self.redis.exists(call_sid)
+
+        if key_exists and self.redis.llen(call_sid) > 0:
+            # Overwrite first item
+            self.redis.lset(call_sid, 0, json.dumps(record))
+        else:
+            # Create new list starting with system prompt
+            self.redis.rpush(call_sid, json.dumps(record))
 
     def sync_to_mysql(self, call_sid: str) -> Dict:
         """

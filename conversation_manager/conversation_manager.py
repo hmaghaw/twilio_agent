@@ -16,7 +16,7 @@ from conversation_manager.call_meta import CallMeta
 from conversation_manager.customer_prompt import CustomerPrompt
 from conversation_manager.business_admin_prompt import BusinessAdminPrompt
 from conversation_manager.redis_conversation_store import RedisConversationStore
-
+from conversation_manager.call_meta_redis import CallMetaRedis
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -41,19 +41,20 @@ HEADERS = {
 }
 
 
-class ConversationManager(CallMeta):
+class ConversationManager():
+    @log_execution_time
     def __init__(self, call_sid, business_phone, customer_phone):
         # Initialize the CallMeta parent class
-        super().__init__(call_sid=call_sid, base_url=os.getenv('API_BASE_URL', DEFAULT_BASE_URL))
         
         self.call_sid = call_sid
         self.business_phone = business_phone
         self.customer_phone = customer_phone
+
+        self.call_meta_redis = CallMetaRedis(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
         self.supported_languages = ["ar", "en", "fr", "zh"]
         # Set auth token if available
         auth_token = os.getenv('AUTH_TOKEN')
-        if auth_token:
-            self.set_auth_token(auth_token)
+
             
         self.api_key = os.getenv('OPENAI_API_KEY')
         if not self.api_key:
@@ -86,16 +87,24 @@ class ConversationManager(CallMeta):
             self.system_prompt = self.prompt_class.prepare_system_prompt()
         else:
             # Get or create call metadata
-            self.call_meta = self.get_call_meta(call_sid=self.call_sid,
-                                                business_phone=self.business_phone,
-                                                customer_phone=self.customer_phone,
-                                                is_business_admin=False)
+            # self.call_meta = self.get_call_meta(call_sid=self.call_sid,
+            #                                     business_phone=self.business_phone,
+            #                                     customer_phone=self.customer_phone,
+            #                                     is_business_admin=False)
+            self.call_meta  = self.call_meta_redis.get_call_meta()
+            if self.call_meta == {}:
+                self.call_meta = self.call_meta_redis.create_call_meta(business_phone=business_phone, customer_phone=customer_phone)
+                self.call_meta_redis.save_call_meta(self.call_meta)
             self.enriched_functions = self.load_enriched_functions('customer_functions.json')
             self.functions = self.extract_openai_function_fields()
             # Initialize CustomerPrompt
             self.prompt_class = CustomerPrompt(call_sid, self.call_meta, self.enriched_functions)
-            self.system_prompt = self.prompt_class.prepare_system_prompt()
-        self.call_messages = self.initiate_system_prompt()
+            self.call_messages = self.redis.get_call_conversation(self.call_sid)
+            if len(self.call_messages) == 0:
+                self.system_prompt = self.prompt_class.prepare_system_prompt()
+                self.redis.update_system_prompt(call_sid=self.call_sid, prompt=self.system_prompt)
+                self.call_messages = self.redis.get_call_conversation(self.call_sid)
+        #self.call_messages = self.initiate_system_prompt()
 
     def get_conversation_voice(self):
         dialect={
@@ -111,19 +120,21 @@ class ConversationManager(CallMeta):
             return dialect["en"]
     @log_execution_time
     def is_business_admin_phone(self):
-        """Check if the current phone number is a business admin."""
-        url = f"{self.base_url}/call-meta/is_business_admin_phone"
-        payload = {
-            "business_phone": self.business_phone,
-            "customer_phone": self.customer_phone
-        }
-        response = requests.post(url, json=payload)
-        res = response.json()
-
-        if 'admin_phone' in res:
-            return res['admin_phone']
         return False
+        # """Check if the current phone number is a business admin."""
+        # url = f"{self.base_url}/call-meta/is_business_admin_phone"
+        # payload = {
+        #     "business_phone": self.business_phone,
+        #     "customer_phone": self.customer_phone
+        # }
+        # response = requests.post(url, json=payload)
+        # res = response.json()
+        #
+        # if 'admin_phone' in res:
+        #     return res['admin_phone']
+        # return False
 
+    @log_execution_time
     def load_enriched_functions(self, file_name) -> list:
         """Load function definitions from JSON config file and return only OpenAI-compliant fields."""
         try:
@@ -138,6 +149,7 @@ class ConversationManager(CallMeta):
             return []
         return enriched_functions
 
+    @log_execution_time
     def extract_openai_function_fields(self) -> list:
         """Load function definitions from JSON config file and return only OpenAI-compliant fields."""
         cleaned_functions = []
@@ -167,7 +179,7 @@ class ConversationManager(CallMeta):
 
         return cleaned_functions
 
-
+    @log_execution_time
     def initiate_system_prompt(self):
         """Initialize the system prompt in the conversation history if it doesn't exist."""
         messages = self.redis.get_call_conversation(self.call_sid)
@@ -192,21 +204,21 @@ class ConversationManager(CallMeta):
                 raise
         return messages
 
-    def update_system_prompt(self):
-        self.call_meta = self.get_call_meta(call_sid=self.call_sid,
-                                            business_phone=self.business_phone,
-                                            customer_phone=self.customer_phone,
-                                            is_business_admin=False)
-
-        self.prompt_class.set_call_meta(self.call_meta)
-        content = self.prompt_class.prepare_system_prompt(self.call_meta['customer']['language'])
-        url = f"{DEFAULT_BASE_URL}/call-conversation/update-system-prompt"
-        payload = {
-            "call_sid": self.call_sid,
-            "content": content
-        }
-        response = requests.post(url, json=payload, headers=HEADERS)
-        conversation = response.json()
+    # def update_system_prompt(self):
+    #     # self.call_meta = self.get_call_meta(call_sid=self.call_sid,
+    #     #                                     business_phone=self.business_phone,
+    #     #                                     customer_phone=self.customer_phone,
+    #     #                                     is_business_admin=False)
+    #     self.call_meta = self.call_meta_redis.get_call_meta()
+    #     self.prompt_class.set_call_meta(self.call_meta)
+    #     content = self.prompt_class.prepare_system_prompt(self.call_meta['customer']['language'])
+    #     url = f"{DEFAULT_BASE_URL}/call-conversation/update-system-prompt"
+    #     payload = {
+    #         "call_sid": self.call_sid,
+    #         "content": content
+    #     }
+    #     response = requests.post(url, json=payload, headers=HEADERS)
+    #     conversation = response.json()
 
     @log_execution_time
     def add_call_conversation(self, call_sid: str, role: str, content: str,
@@ -349,13 +361,10 @@ class ConversationManager(CallMeta):
         if self.call_meta['customer']['language'] != language:
             if language in self.supported_languages:
                 self.update_customer_language(language)
-                self.call_meta = self.upsert_customer_call_meta(call_sid=self.call_sid,
-                                               business_phone=self.call_meta['business']['business_phone'],
-                                               customer_phone=self.call_meta['customer']['customer_phone'],
-                                               language=language
-                                               )
-                # self.prompt_class.set_call_meta(self.call_meta)
-                self.update_system_prompt()
+                self.call_meta['customer']['language'] = language
+                self.prompt_class.set_call_meta(self.call_meta)
+                prompt = self.prompt_class.prepare_system_prompt()
+                self.redis.update_system_prompt(call_sid=self.call_sid, prompt=prompt)
             pass
         """Process user input and return the AI's response."""
         self.redis.add_call_conversation(call_sid=self.call_sid, role="user", content=user_input)

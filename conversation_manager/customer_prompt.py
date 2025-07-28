@@ -22,7 +22,7 @@ HEADERS = {
     "Content-Type": "application/json"
     #,"Authorization": ""  # Will be set by set_auth_token
 }
-
+@log_execution_time
 class CustomerPrompt:
     def __init__(self, call_sid, call_meta, enriched_functions):
         self.call_sid = call_sid
@@ -282,11 +282,9 @@ Always reply in the customer's preferred language once it is known.
             #result += "The Customer Does NOT have any appointments\n"
         return result
 
-    def prepare_system_prompt(self, language=None):
-        if language == None:
-            self.language = self.call_meta['customer']['language']
-        else:
-            self.language = language
+    @log_execution_time
+    def prepare_system_prompt(self):
+        self.language = self.call_meta['customer']['language']
         result = self.prompt_intro()
         result += self.multilingual_support()
         result += self.current_date_and_time()

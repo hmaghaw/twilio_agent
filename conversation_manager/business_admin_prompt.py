@@ -7,7 +7,7 @@ from typing import Dict
 import pytz
 import requests
 from dotenv import load_dotenv
-
+from .performance_utils import log_execution_time
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -39,7 +39,7 @@ Answer the manager’s questions clearly and briefly about appointments or IT co
         return f"""CURRENT DATE & TIME:
 {today} Use this information to provide time-aware responses, such as suggesting availability later today or referencing specific days (e.g., "tomorrow," "Friday afternoon").\n"""
 
-
+    @log_execution_time
     def prepare_system_prompt(self):
         """
         Prepare the system prompt for the business admin assistant.

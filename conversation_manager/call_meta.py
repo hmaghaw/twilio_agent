@@ -101,6 +101,7 @@ class CallMeta:
         response = requests.post(url, json=request_body, headers=self.headers)
         return response.json()
 
+    @log_execution_time
     def update_customer_call_meta(self, call_sid, call_meta, customer_id):
         meta = call_meta
         business_id = meta['business']['business_id']
@@ -115,6 +116,8 @@ class CallMeta:
         meta['customer']['appointments'] = self.get_customer_appointments(customer_id, business_id, today, language)
         response = self.save_call_meta(call_sid=call_sid, meta=meta)
         return meta
+
+    @log_execution_time
     def get_customer_call_meta(self, business_phone, customer_phone):
         today = date.today().strftime("%Y-%m-%d")
         customer_data = self.upsert_customer(

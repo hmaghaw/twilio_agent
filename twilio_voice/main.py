@@ -34,6 +34,27 @@ twilio_client = Client(
 async def home():
     return {"message": "Twilio Voice Bot is running"}
 
+# ✅ NEW ENDPOINT — handles call end/hangup
+@app.post("/call-events", response_class=PlainTextResponse)
+async def call_events(request: Request):
+    """Handle Twilio call status events like 'completed' (hangup)"""
+    try:
+        form_data = await request.form()
+        call_sid = form_data.get("CallSid")
+        call_status = form_data.get("CallStatus")  # 'completed', 'busy', 'no-answer', etc.
+        duration = form_data.get("CallDuration", "0")
+
+        logger.info(f"📞 Call ended - SID: {call_sid}, Status: {call_status}, Duration: {duration} sec")
+
+        # Example: Save to DB or mark conversation as completed
+        # conversation = ConversationManager(call_sid=call_sid)
+        # await conversation.handle_call_end(call_status, duration)
+
+        return PlainTextResponse("OK")
+    except Exception as e:
+        logger.error(f"❌ Error in /call-events: {str(e)}", exc_info=True)
+        return PlainTextResponse("Error", status_code=500)
+
 @app.post("/voice", response_class=PlainTextResponse)
 async def voice(request: Request):
     """Handle incoming voice calls"""
