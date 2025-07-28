@@ -14,5 +14,13 @@ services:
       - "8080:8080"  # ngrok tunnel
     restart: unless-stopped
 
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
 volumes:
-  db_data:
+  redis_data:

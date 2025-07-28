@@ -4,10 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="optemize performance by making the Get_translation function reads from a dict">
-      <change afterPath="$PROJECT_DIR$/conversation_manager/performance_utils.py" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Adding the performance_utils.py">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -106,7 +105,7 @@
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.main (1)">
+  <component name="RunManager" selected="Docker.docker-compose.yml.redis: Compose Deployment">
     <configuration name="chat_cli" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
@@ -122,29 +121,6 @@
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/twilio_voice/chat_cli.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
-    <configuration name="conversation_manager (1)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="windsurf-01" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/conversation_manager" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/conversation_manager/conversation_manager.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -228,13 +204,26 @@
       </deployment>
       <method v="2" />
     </configuration>
+    <configuration name="docker-compose.yml.redis: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="services">
+            <list>
+              <option value="redis" />
+            </list>
+          </option>
+          <option name="sourceFilePath" value="docker-compose.yml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Docker.docker-compose.yml.redis: Compose Deployment" />
         <item itemvalue="Python.main (1)" />
         <item itemvalue="Python.chat_cli" />
         <item itemvalue="Python.websocket_server" />
         <item itemvalue="Python.dummy" />
-        <item itemvalue="Python.conversation_manager (1)" />
       </list>
     </recent_temporary>
   </component>
@@ -273,15 +262,7 @@
       <workItem from="1752721541406" duration="5517000" />
       <workItem from="1753147297573" duration="75072000" />
       <workItem from="1753461865839" duration="70000" />
-      <workItem from="1753461981002" duration="40458000" />
-    </task>
-    <task id="LOCAL-00027" summary="Separate the functions into json and enhance the get_ai_response">
-      <option name="closed" value="true" />
-      <created>1749967514306</created>
-      <option name="number" value="00027" />
-      <option name="presentableId" value="LOCAL-00027" />
-      <option name="project" value="LOCAL" />
-      <updated>1749967514306</updated>
+      <workItem from="1753461981002" duration="41872000" />
     </task>
     <task id="LOCAL-00028" summary="Simulate voice conversation">
       <option name="closed" value="true" />
@@ -667,7 +648,15 @@
       <option name="project" value="LOCAL" />
       <updated>1753659994742</updated>
     </task>
-    <option name="localTasksCounter" value="76" />
+    <task id="LOCAL-00076" summary="Adding the performance_utils.py">
+      <option name="closed" value="true" />
+      <created>1753661223015</created>
+      <option name="number" value="00076" />
+      <option name="presentableId" value="LOCAL-00076" />
+      <option name="project" value="LOCAL" />
+      <updated>1753661223016</updated>
+    </task>
+    <option name="localTasksCounter" value="77" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -685,7 +674,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Separating the function dispatching in a separete function" />
     <MESSAGE value="Separating the functions related to customer and fix its bugs" />
     <MESSAGE value="Fix customer name update and add check if phone is admin" />
     <MESSAGE value="prepare the code to accomodate business admin phones" />
@@ -710,7 +698,8 @@
     <MESSAGE value="Update the process of updating the prompt and call_meta data to occure whenever a customer change takes place this includes:&#10;- Update language&#10;- Update customer info&#10;- Book/update/cancel appointments" />
     <MESSAGE value="Smooth trasition between languages" />
     <MESSAGE value="optemize performance by making the Get_translation function reads from a dict" />
-    <option name="LAST_COMMIT_MESSAGE" value="optemize performance by making the Get_translation function reads from a dict" />
+    <MESSAGE value="Adding the performance_utils.py" />
+    <option name="LAST_COMMIT_MESSAGE" value="Adding the performance_utils.py" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
