@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 
 from .performance_utils import log_execution_time
 from conversation_manager.call_meta import CallMeta
-
+from conversation_manager.redis_conversation_store import RedisConversationStore
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -34,7 +34,7 @@ class CustomerPrompt:
         self.language = self.call_meta ['customer']['language']
         self.call_meta_class = CallMeta(call_sid=call_sid)
         self.translations = self.get_all_translations()
-
+        self.redis = RedisConversationStore()
 
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta
@@ -310,13 +310,14 @@ Always reply in the customer's preferred language once it is known.
         """
         self.call_meta = self.call_meta_class.update_customer_call_meta(self.call_sid, self.call_meta, self.customer_id)
         prompt = self.prepare_system_prompt()
-        url = f"{DEFAULT_BASE_URL}/call-conversation/update-system-prompt"
-        payload = {
-            "call_sid": self.call_sid,
-            "content": prompt
-        }
-        response = requests.post(url, json=payload, headers=HEADERS)
-        conversation = response.json()
+        self.redis.update_system_prompt(self.call_sid, prompt)
+        # url = f"{DEFAULT_BASE_URL}/call-conversation/update-system-prompt"
+        # payload = {
+        #     "call_sid": self.call_sid,
+        #     "content": prompt
+        # }
+        # response = requests.post(url, json=payload, headers=HEADERS)
+        # conversation = response.json()
 
     def dispatch_function_call(self, func_call):
         """

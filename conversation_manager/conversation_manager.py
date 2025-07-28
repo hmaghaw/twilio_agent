@@ -3,7 +3,8 @@ import logging
 import os
 from pathlib import Path
 from typing import Dict, Optional
-
+import requests
+import langid
 from .performance_utils import log_execution_time
 
 import httpx
@@ -14,8 +15,7 @@ from openai import OpenAI
 from conversation_manager.call_meta import CallMeta
 from conversation_manager.customer_prompt import CustomerPrompt
 from conversation_manager.business_admin_prompt import BusinessAdminPrompt
-import requests
-import langid
+from conversation_manager.redis_conversation_store import RedisConversationStore
 
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
@@ -65,6 +65,7 @@ class ConversationManager(CallMeta):
         self.max_retries = int(os.getenv('OPENAI_MAX_RETRIES', DEFAULT_MAX_RETRIES))
         self.timeout_seconds = int(os.getenv('OPENAI_TIMEOUT_SECONDS', DEFAULT_TIMEOUT_SECONDS))
 
+        self.redis = RedisConversationStore()
         # Initialize OpenAI client with custom HTTP client for better timeout handling
         self.client = OpenAI(
             api_key=self.api_key,
@@ -169,10 +170,10 @@ class ConversationManager(CallMeta):
 
     def initiate_system_prompt(self):
         """Initialize the system prompt in the conversation history if it doesn't exist."""
-        messages = self.get_call_conversation()
+        messages = self.redis.get_call_conversation(self.call_sid)
         if len(messages) == 0:
             try:
-                self.add_call_conversation(
+                self.redis.add_call_conversation(
                     call_sid=self.call_sid, 
                     role="system", 
                     content=self.system_prompt
@@ -181,7 +182,7 @@ class ConversationManager(CallMeta):
             except FileNotFoundError:
                 logger.error("System prompt file not found. Using default prompt.")
                 default_prompt = "You are a helpful assistant."
-                self.add_call_conversation(
+                self.redis.add_call_conversation(
                     call_sid=self.call_sid, 
                     role="system", 
                     content=default_prompt
@@ -299,7 +300,9 @@ class ConversationManager(CallMeta):
         return formatted_history
 
     async def get_ai_reponse(self):
-        self.call_messages = self.get_call_conversation()
+        self.call_messages = self.redis.get_call_conversation(self.call_sid)
+        if len(self.call_messages) == 0:
+            pass
         response = self.client.chat.completions.create(
             model=self.model_name,
             messages=self.call_messages,
@@ -315,7 +318,7 @@ class ConversationManager(CallMeta):
         # Check if function was called
         if response.choices[0].finish_reason == "function_call":
             func_call = response.choices[0].message.function_call
-            self.add_call_conversation(call_sid=self.call_sid, role="assistant",
+            self.redis.add_call_conversation(call_sid=self.call_sid, role="assistant",
                                        content=result, function_name=func_call.name,
                                        function_payload=func_call.arguments)
 
@@ -323,7 +326,7 @@ class ConversationManager(CallMeta):
 
             role = "function"
         else:
-            self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=result)
+            self.redis.add_call_conversation(call_sid=self.call_sid, role="assistant", content=result)
             role = "assistant"
         result = {"role": role, "content": result}
         return result
@@ -355,7 +358,7 @@ class ConversationManager(CallMeta):
                 self.update_system_prompt()
             pass
         """Process user input and return the AI's response."""
-        self.add_call_conversation(call_sid=self.call_sid, role="user", content=user_input)
+        self.redis.add_call_conversation(call_sid=self.call_sid, role="user", content=user_input)
         response = self.get_ai_reponse()
         return response
 
@@ -364,7 +367,7 @@ class ConversationManager(CallMeta):
         if ai_response['role'] == "assistant":
             return ai_response['content']
         elif ai_response['role'] == "function":
-            self.add_call_conversation(call_sid=self.call_sid, role="assistant", content=ai_response['content'])
+            self.redis.add_call_conversation(call_sid=self.call_sid, role="assistant", content=ai_response['content'])
             if ai_response["content"] == 'hangup':
                 return "Hangup"
             elif ai_response['content'] == "update_customer_language":

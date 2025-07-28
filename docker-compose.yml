@@ -22,5 +22,18 @@ services:
     restart: unless-stopped
     volumes:
       - redis_data:/data
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: redisinsight
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+  redis_ui:
+    image: patrikx3/p3x-redis-ui
+    ports:
+      - "7843:7843"
+    environment:
+      - REDIS_UI_PORT=7843
+    restart: unless-stopped
 volumes:
   redis_data:
