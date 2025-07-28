@@ -39,21 +39,18 @@ class CustomerPrompt:
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta
 
-    def get_all_translations(self):
+    @log_execution_time(log_args=False, log_return=False)
+    def get_all_translations(self) :
         """
-        Get translation for a phrase in the current language.
-
-        Args:
-            phrase: The phrase to translate
+        Fetch all translations from the translations API endpoint.
 
         Returns:
-            str: The translated phrase
+            Dict[str, Any]: A dictionary containing all translations
         """
         url = f"{self.base_url}/translations/all"
-
         response = requests.get(url)
-        translations = response.json()
-        return translations
+        response.raise_for_status()  # Raise an exception for bad status codes
+        return response.json()
 
     @log_execution_time
     def get_translation(self, phrase):
