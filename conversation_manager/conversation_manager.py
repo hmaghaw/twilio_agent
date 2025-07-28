@@ -14,9 +14,8 @@ from openai import OpenAI
 # Import the CallMeta class from the twilio_voice package
 from conversation_manager.call_meta import CallMeta
 from conversation_manager.customer_prompt import CustomerPrompt
+from conversation_manager.redis_call_manager import RedisCallManager
 from conversation_manager.business_admin_prompt import BusinessAdminPrompt
-from conversation_manager.redis_conversation_store import RedisConversationStore
-from conversation_manager.call_meta_redis import CallMetaRedis
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -49,13 +48,23 @@ class ConversationManager():
         self.call_sid = call_sid
         self.business_phone = business_phone
         self.customer_phone = customer_phone
-
-        self.call_meta_redis = CallMetaRedis(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
         self.supported_languages = ["ar", "en", "fr", "zh"]
+        
         # Set auth token if available
         auth_token = os.getenv('AUTH_TOKEN')
-
+        if auth_token:
+            HEADERS["Authorization"] = f"Bearer {auth_token}"
             
+        # Initialize RedisCallManager
+        self.redis = RedisCallManager(
+            call_sid=call_sid,
+            business_phone=business_phone,
+            customer_phone=customer_phone,
+            base_url=DEFAULT_BASE_URL,
+            headers=HEADERS
+        )
+        
+        # Set up OpenAI API
         self.api_key = os.getenv('OPENAI_API_KEY')
         if not self.api_key:
             raise ValueError("OpenAI API key is required. Set OPENAI_API_KEY environment variable.")
@@ -66,7 +75,6 @@ class ConversationManager():
         self.max_retries = int(os.getenv('OPENAI_MAX_RETRIES', DEFAULT_MAX_RETRIES))
         self.timeout_seconds = int(os.getenv('OPENAI_TIMEOUT_SECONDS', DEFAULT_TIMEOUT_SECONDS))
 
-        self.redis = RedisConversationStore()
         # Initialize OpenAI client with custom HTTP client for better timeout handling
         self.client = OpenAI(
             api_key=self.api_key,
@@ -77,33 +85,33 @@ class ConversationManager():
         )
 
         if self.is_business_admin_phone():
-            self.call_meta = self.get_call_meta(call_sid=self.call_sid,
-                                                business_phone=self.business_phone,
-                                                customer_phone=self.customer_phone,
-                                                is_business_admin=True)
+            self.call_meta = self.get_call_meta(
+                call_sid=self.call_sid,
+                business_phone=self.business_phone,
+                customer_phone=self.customer_phone,
+                is_business_admin=True
+            )
             self.enriched_functions = self.load_enriched_functions('business_admin_functions.json')
             self.functions = self.extract_openai_function_fields()
             self.prompt_class = BusinessAdminPrompt(self.call_meta)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
         else:
             # Get or create call metadata
-            # self.call_meta = self.get_call_meta(call_sid=self.call_sid,
-            #                                     business_phone=self.business_phone,
-            #                                     customer_phone=self.customer_phone,
-            #                                     is_business_admin=False)
-            self.call_meta  = self.call_meta_redis.get_call_meta()
-            if self.call_meta == {}:
-                self.call_meta = self.call_meta_redis.create_call_meta(business_phone=business_phone, customer_phone=customer_phone)
-                self.call_meta_redis.save_call_meta(self.call_meta)
+            self.call_meta = self.redis.get_call_meta()
+            if not self.call_meta:
+                self.call_meta = self.redis.create_call_meta()
+                
             self.enriched_functions = self.load_enriched_functions('customer_functions.json')
             self.functions = self.extract_openai_function_fields()
+            
             # Initialize CustomerPrompt
             self.prompt_class = CustomerPrompt(call_sid, self.call_meta, self.enriched_functions)
-            self.call_messages = self.redis.get_call_conversation(self.call_sid)
-            if len(self.call_messages) == 0:
+            self.call_messages = self.redis.get_call_conversation()
+            
+            if not self.call_messages:
                 self.system_prompt = self.prompt_class.prepare_system_prompt()
-                self.redis.update_system_prompt(call_sid=self.call_sid, prompt=self.system_prompt)
-                self.call_messages = self.redis.get_call_conversation(self.call_sid)
+                self.redis.update_system_prompt(self.system_prompt)
+                self.call_messages = self.redis.get_call_conversation()
         #self.call_messages = self.initiate_system_prompt()
 
     def get_conversation_voice(self):
@@ -182,11 +190,10 @@ class ConversationManager():
     @log_execution_time
     def initiate_system_prompt(self):
         """Initialize the system prompt in the conversation history if it doesn't exist."""
-        messages = self.redis.get_call_conversation(self.call_sid)
-        if len(messages) == 0:
+        messages = self.redis.get_call_conversation()
+        if not messages:
             try:
                 self.redis.add_call_conversation(
-                    call_sid=self.call_sid, 
                     role="system", 
                     content=self.system_prompt
                 )
@@ -195,7 +202,6 @@ class ConversationManager():
                 logger.error("System prompt file not found. Using default prompt.")
                 default_prompt = "You are a helpful assistant."
                 self.redis.add_call_conversation(
-                    call_sid=self.call_sid, 
                     role="system", 
                     content=default_prompt
                 )
@@ -311,77 +317,162 @@ class ConversationManager():
 
         return formatted_history
 
-    async def get_ai_reponse(self):
-        self.call_messages = self.redis.get_call_conversation(self.call_sid)
-        if len(self.call_messages) == 0:
-            pass
-        response = self.client.chat.completions.create(
-            model=self.model_name,
-            messages=self.call_messages,
-            functions=self.functions,
-            function_call="auto",
-            temperature=self.temperature,
-            max_tokens=self.max_tokens,
-            timeout=self.timeout_seconds
-        )
-        result =  response.choices[0].message.content
+    async def get_ai_response(self):
+        """
+        Get a response from the AI based on the current conversation history.
+        
+        Returns:
+            Dict containing the AI's response and role
+        """
+        self.call_messages = self.redis.get_call_conversation()
+        
+        if not self.call_messages:
+            return {"role": "assistant", "content": "I'm sorry, I couldn't retrieve the conversation history."}
+            
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model_name,
+                messages=self.call_messages,
+                functions=self.functions,
+                function_call="auto",
+                temperature=self.temperature,
+                max_tokens=self.max_tokens,
+                timeout=self.timeout_seconds
+            )
+            
+            result = response.choices[0].message.content or ""
+            
+            # Check if function was called
+            if response.choices[0].finish_reason == "function_call":
+                func_call = response.choices[0].message.function_call
+                
+                # Add the assistant's response (function call) to the conversation
+                self.redis.add_call_conversation(
+                    role="assistant",
+                    content=result,
+                    function_name=func_call.name,
+                    function_payload=func_call.arguments
+                )
+                
+                # Execute the function call
+                result = self.prompt_class.dispatch_function_call(func_call)
+                role = "function"
+            else:
+                # Add assistant's regular response to the conversation
+                self.redis.add_call_conversation(
+                    role="assistant",
+                    content=result
+                )
+                role = "assistant"
+                
+            return {"role": role, "content": result}
+            
+        except Exception as e:
+            logger.error(f"Error getting AI response: {str(e)}")
+            return {"role": "assistant", "content": "I'm sorry, I encountered an error processing your request."}
+    def update_customer_language(self, language: str) -> str:
+        """
+        Update the customer's preferred language.
+        
+        Args:
+            language: The new language code (e.g., 'en', 'es', 'fr')
+            
+        Returns:
+            str: Status message indicating success or failure
+        """
+        try:
+            customer_id = self.call_meta['customer'].get('customer_id')
+            if not customer_id:
+                logger.error("No customer ID found in call metadata")
+                return "Error: No customer information available"
+                
+            url = f"{self.redis.base_url}/customers"
+            payload = {
+                "customer_id": customer_id,
+                "language": language
+            }
+            
+            response = requests.put(url, json=payload, headers=self.redis.headers)
+            response.raise_for_status()
+            res = response.json()
 
+            if res.get('success'):
+                # Update the local call metadata
+                self.call_meta['customer']['language'] = language
+                
+                # Update the prompt with the new language
+                self.prompt_class.set_call_meta(self.call_meta)
+                new_prompt = self.prompt_class.prepare_system_prompt()
+                self.redis.update_system_prompt(new_prompt)
+                
+                return "Customer language updated successfully"
+                
+            logger.error(f"Failed to update customer language: {res.get('error', 'Unknown error')}")
+            return "An error occurred while updating customer information"
+            
+        except requests.exceptions.RequestException as e:
+            logger.error(f"API request failed: {str(e)}")
+            return f"Error: Failed to update customer language - {str(e)}"
+        except Exception as e:
+            logger.error(f"Unexpected error in update_customer_language: {str(e)}")
+            return "An unexpected error occurred while updating the language"
 
-        # Check if function was called
-        if response.choices[0].finish_reason == "function_call":
-            func_call = response.choices[0].message.function_call
-            self.redis.add_call_conversation(call_sid=self.call_sid, role="assistant",
-                                       content=result, function_name=func_call.name,
-                                       function_payload=func_call.arguments)
-
-            result = self.prompt_class.dispatch_function_call(func_call)
-
-            role = "function"
-        else:
-            self.redis.add_call_conversation(call_sid=self.call_sid, role="assistant", content=result)
-            role = "assistant"
-        result = {"role": role, "content": result}
-        return result
-    def update_customer_language(self, language):
-        url = f"{self.base_url}/customers"
-        payload = {
-            "customer_id": self.call_meta['customer']['customer_id'],
-            "language": language
-        }
-        response = requests.put(url, json=payload)
-        res = response.json()
-
-        if 'success' in res:
-            return "Customer information updated successfully"
-        return "An error occurred while updating customer information"
-
-    def process_user_input(self, user_input):
+    def process_user_input(self, user_input: str) -> Dict:
+        """
+        Process user input, detect language, and return the AI's response.
+        
+        Args:
+            user_input: The user's input message
+            
+        Returns:
+            Dict containing the AI's response and role
+        """
+        # Detect language and update if necessary
         langid.set_languages(self.supported_languages)
         language, confidence = langid.classify(user_input)
-        if self.call_meta['customer']['language'] != language:
+        
+        if self.call_meta['customer'].get('language') != language:
             if language in self.supported_languages:
                 self.update_customer_language(language)
                 self.call_meta['customer']['language'] = language
                 self.prompt_class.set_call_meta(self.call_meta)
                 prompt = self.prompt_class.prepare_system_prompt()
-                self.redis.update_system_prompt(call_sid=self.call_sid, prompt=prompt)
-            pass
-        """Process user input and return the AI's response."""
-        self.redis.add_call_conversation(call_sid=self.call_sid, role="user", content=user_input)
-        response = self.get_ai_reponse()
-        return response
+                self.redis.update_system_prompt(prompt)
+        
+        # Add user message to conversation
+        self.redis.add_call_conversation(role="user", content=user_input)
+        
+        # Get AI response
+        return self.get_ai_response()
 
-    async def handle_user_input(self, user_input):
+    async def handle_user_input(self, user_input: str) -> str:
+        """
+        Handle user input and return the appropriate response.
+        
+        Args:
+            user_input: The user's input message
+            
+        Returns:
+            str: The response to send back to the user
+        """
         ai_response = await self.process_user_input(user_input)
+        
         if ai_response['role'] == "assistant":
             return ai_response['content']
+            
         elif ai_response['role'] == "function":
-            self.redis.add_call_conversation(call_sid=self.call_sid, role="assistant", content=ai_response['content'])
+            # Add function result to conversation
+            self.redis.add_call_conversation(
+                role="assistant",
+                content=ai_response['content']
+            )
+            
+            # Handle special function results
             if ai_response["content"] == 'hangup':
                 return "Hangup"
             elif ai_response['content'] == "update_customer_language":
                 return "update_customer_language"
-            else:
-                response = await self.get_ai_reponse()
-                content = response["content"]
-                return content
+                
+            # Get a follow-up response from the AI
+            response = await self.get_ai_response()
+            return response.get("content", "I'm sorry, I couldn't process your request.")

@@ -68,7 +68,7 @@ async def voice(request: Request):
         # Get call metadata and initialize conversation manager
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
         voice = conversation.get_conversation_voice()
-        ai_response= await conversation.get_ai_reponse()
+        ai_response= await conversation.get_ai_response()
 
         #voice_response.say(ai_response['content'])
         talk(voice, voice_response, ai_response['content'])
@@ -121,11 +121,11 @@ async def process_speech(request: Request):
         voice = conversation.get_conversation_voice()
         ai_response = await conversation.handle_user_input(user_input)
         if ai_response == 'Hangup':
-            hangup_message = await conversation.get_ai_reponse()
+            hangup_message = await conversation.get_ai_response()
             talk(voice, voice_response, hangup_message['content'   ])
             voice_response.hangup()
         elif ai_response == 'update_customer_language':
-            message = await conversation.get_ai_reponse()
+            message = await conversation.get_ai_response()
             voice = conversation.get_conversation_voice()
             talk(voice, voice_response, message['content'])
         else:
@@ -180,7 +180,7 @@ async def sms(request: Request):
         conversation = ConversationManager(call_sid=message_sid, business_phone=business_phone, customer_phone=customer_phone)
         call_messages = conversation.get_call_conversation()
         if len(call_messages) == 1:
-            ai_response = await conversation.get_ai_reponse()
+            ai_response = await conversation.get_ai_response()
             sms_response.message(ai_response['content'])
             #return Response(content=str(sms_response), media_type='text/xml')
         else:
