@@ -9,7 +9,7 @@ import requests
 from dotenv import load_dotenv
 
 from .performance_utils import log_execution_time
-from conversation_manager.call_meta import CallMeta
+#from conversation_manager.call_meta import CallMeta
 from conversation_manager.redis_call_manager import RedisCallManager
 # Load environment variables from .env file
 env_path = Path(__file__).parent / '.env'
@@ -32,9 +32,9 @@ class CustomerPrompt:
         self.base_url = os.getenv('API_BASE_URL', DEFAULT_BASE_URL)
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta ['customer']['language']
-        self.call_meta_class = CallMeta(call_sid=call_sid)
+        #self.call_meta_class = CallMeta(call_sid=call_sid)
         self.translations = self.get_all_translations()
-        self.redis = RedisCallManager(call_sid=call_sid)
+        self.redis_call_manager = RedisCallManager(call_sid=call_sid)
 
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta
@@ -306,16 +306,10 @@ Always reply in the customer's preferred language once it is known.
         This method updates the system prompt in the conversation history with the latest
         call metadata and customer information.
         """
-        self.call_meta = self.call_meta_class.update_customer_call_meta(self.call_sid, self.call_meta, self.customer_id)
+        self.call_meta = self.redis_call_manager.get_call_meta()
         prompt = self.prepare_system_prompt()
-        self.redis.update_system_prompt(prompt)
-        # url = f"{DEFAULT_BASE_URL}/call-conversation/update-system-prompt"
-        # payload = {
-        #     "call_sid": self.call_sid,
-        #     "content": prompt
-        # }
-        # response = requests.post(url, json=payload, headers=HEADERS)
-        # conversation = response.json()
+        self.redis_call_manager.update_system_prompt(prompt)
+
 
     def dispatch_function_call(self, func_call):
         """
@@ -370,6 +364,7 @@ Always reply in the customer's preferred language once it is known.
         res = response.json()
         
         if 'status' in res and res['status'] == 'scheduled':
+            self.redis_call_manager.update_customer_appointments_call_meta()
             self.update_system_prompt()
             return "Appointment booked successfully"
         elif 'error' in res:
@@ -388,6 +383,7 @@ Always reply in the customer's preferred language once it is known.
         res = response.json()
         
         if 'success' in res:
+            self.redis_call_manager.update_customer_appointments_call_meta()
             self.update_system_prompt()
             return res['message']
         return "An error occurred while updating the appointment"
@@ -402,6 +398,7 @@ Always reply in the customer's preferred language once it is known.
         res = response.json()
         
         if 'success' in res:
+            self.redis_call_manager.update_customer_appointments_call_meta()
             self.update_system_prompt()
             return "Appointment cancelled successfully"
         return "An error occurred while cancelling the appointment"
@@ -418,6 +415,7 @@ Always reply in the customer's preferred language once it is known.
         res = response.json()
         
         if 'success' in res:
+            self.redis_call_manager.update_customer_call_meta(first_name=first_name, last_name=last_name)
             self.update_system_prompt()
             return "Customer information updated successfully"
         return "An error occurred while updating customer information"
@@ -433,7 +431,7 @@ Always reply in the customer's preferred language once it is known.
         res = response.json()
 
         if 'success' in res:
-            # meta = self.call_meta_class.update_customer_call_meta(self.call_sid, self.call_meta, customer_id)
+            self.redis_call_manager.update_customer_language_call_meta(language=language)
             self.update_system_prompt()
             return "update_customer_language"
         return "An error occurred while updating customer language"

@@ -11,7 +11,7 @@ from twilio.twiml.messaging_response import MessagingResponse
 from twilio.rest import Client
 from dotenv import load_dotenv
 from conversation_manager.conversation_manager import ConversationManager
-from conversation_manager.call_meta import CallMeta
+#from conversation_manager.call_meta import CallMeta
 import random
 import string
 # Configure logging
@@ -43,12 +43,16 @@ async def call_events(request: Request):
         call_sid = form_data.get("CallSid")
         call_status = form_data.get("CallStatus")  # 'completed', 'busy', 'no-answer', etc.
         duration = form_data.get("CallDuration", "0")
-
+        business_phone = form_data.get('Called')
+        customer_phone = form_data.get('Caller')
         logger.info(f"📞 Call ended - SID: {call_sid}, Status: {call_status}, Duration: {duration} sec")
 
         # Example: Save to DB or mark conversation as completed
         # conversation = ConversationManager(call_sid=call_sid)
         # await conversation.handle_call_end(call_status, duration)
+        conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
+                                           customer_phone=customer_phone)
+        conversation.sync_redis_with_db(call_status, duration)
 
         return PlainTextResponse("OK")
     except Exception as e:
@@ -166,16 +170,16 @@ async def sms(request: Request):
         customer_phone = form_data.get('From')
         message_body = form_data.get('Body', '').strip()
 
-        call_meta = CallMeta()
-        try:
-            message_sid = call_meta.get_sms_sid(business_phone=business_phone, customer_phone=customer_phone, expiry_minutes=10)
-        except Exception as e:
-            message_sid ="dummy-"+generate_random_string(15,15)
-            conversation = ConversationManager(call_sid=message_sid, business_phone=business_phone,
-                                               customer_phone=customer_phone)
-            message_sid = call_meta.get_sms_sid(business_phone=business_phone, customer_phone=customer_phone,
-                                                expiry_minutes=10)
-
+        # call_meta = CallMeta()
+        # try:
+        #     message_sid = call_meta.get_sms_sid(business_phone=business_phone, customer_phone=customer_phone, expiry_minutes=10)
+        # except Exception as e:
+        #     message_sid ="dummy-"+generate_random_string(15,15)
+        #     conversation = ConversationManager(call_sid=message_sid, business_phone=business_phone,
+        #                                        customer_phone=customer_phone)
+        #     message_sid = call_meta.get_sms_sid(business_phone=business_phone, customer_phone=customer_phone,
+        #                                         expiry_minutes=10)
+        message_sid=0
         # Get SMS metadata and initialize conversation manager
         conversation = ConversationManager(call_sid=message_sid, business_phone=business_phone, customer_phone=customer_phone)
         call_messages = conversation.get_call_conversation()

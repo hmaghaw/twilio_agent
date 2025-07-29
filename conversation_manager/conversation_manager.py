@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 # Import the CallMeta class from the twilio_voice package
-from conversation_manager.call_meta import CallMeta
+#from conversation_manager.call_meta import CallMeta
 from conversation_manager.customer_prompt import CustomerPrompt
 from conversation_manager.redis_call_manager import RedisCallManager
 from conversation_manager.business_admin_prompt import BusinessAdminPrompt
@@ -470,16 +470,20 @@ class ConversationManager():
             # Handle special function results
             if ai_response["content"] == 'hangup':
                 return "Hangup"
-            elif ai_response['content'] == "update_customer_language":
-                return "update_customer_language"
-                
+            # elif ai_response['content'] == "update_customer_language":
+            #     return "update_customer_language"
+            #
             # Get a follow-up response from the AI
             response = await self.get_ai_response()
             return response.get("content", "I'm sorry, I couldn't process your request.")
-    def sync_redis_with_db(self):
+    def sync_redis_with_db(self, call_status="default", duration=-1):
+        redis_call_manager = RedisCallManager(self.call_sid)
+        self.call_meta['call_duration'] = duration
+        self.call_meta['call_status'] = call_status
         self.save_call_meta_to_db(self.call_sid,self.call_meta)
+        redis_call_manager.delete_call_meta()
         self.save_conversation_to_db(self.call_sid,self.call_messages)
-
+        redis_call_manager.delete_call_conversation()
 
     @log_execution_time
     def save_call_meta_to_db(self, call_sid, meta):
@@ -488,8 +492,16 @@ class ConversationManager():
             "meta": meta
         }
         url = f"{DEFAULT_BASE_URL}/call-meta/create"
-        response = requests.post(url, json=request_body, headers=HEADERS)
-        pass
+        try:
+            response = requests.post(url, json=request_body, headers=HEADERS, timeout=10)
+            response.raise_for_status()
+            logger.info(f"✅ Call meta saved successfully for {call_sid}")
+            return True
+        except requests.exceptions.HTTPError as http_err:
+            logger.error(f"❌ HTTP error saving call meta for {call_sid}: {http_err} | Response: {response.text}")
+        except requests.exceptions.RequestException as req_err:
+            logger.error(f"❌ Request error saving call meta for {call_sid}: {req_err}")
+        return False
 
     def save_conversation_to_db(self, call_sid, messages):
         request_body = {
@@ -497,5 +509,13 @@ class ConversationManager():
             "messages": messages
         }
         url = f"{DEFAULT_BASE_URL}/call-conversation/save-bulk-messages"
-        response = requests.post(url, json=request_body, headers=HEADERS)
-        pass
+        try:
+            response = requests.post(url, json=request_body, headers=HEADERS, timeout=10)
+            response.raise_for_status()
+            logger.info(f"✅ Conversation saved successfully for {call_sid}")
+            return True
+        except requests.exceptions.HTTPError as http_err:
+            logger.error(f"❌ HTTP error saving conversation for {call_sid}: {http_err} | Response: {response.text}")
+        except requests.exceptions.RequestException as req_err:
+            logger.error(f"❌ Request error saving conversation for {call_sid}: {req_err}")
+        return False

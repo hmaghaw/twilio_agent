@@ -6,6 +6,7 @@ from typing import Dict, List, Optional
 from datetime import date
 from .performance_utils import log_execution_time
 
+DEFAULT_BASE_URL = "http://127.0.0.1:5000/api"
 logger = logging.getLogger(__name__)
 
 class RedisCallManager:
@@ -43,7 +44,7 @@ class RedisCallManager:
             decode_responses=True
         )
         
-        self.base_url = base_url.rstrip('/') if base_url else ''
+        self.base_url = DEFAULT_BASE_URL
         self.headers = headers or {}
 
     # ===== Conversation Management Methods =====
@@ -126,6 +127,9 @@ class RedisCallManager:
             self.redis.rpush(self.call_sid, json.dumps(record))
         return True
 
+    def delete_call_conversation(self) :
+        self.redis.delete(self.call_sid)
+
     # ===== Call Metadata Methods =====
     
     def get_call_meta(self) -> Dict:
@@ -146,6 +150,9 @@ class RedisCallManager:
             call_meta: The call metadata to save
         """
         self.redis.set(self.meta_call_sid, json.dumps(call_meta))
+
+    def delete_call_meta(self) :
+        self.redis.delete(self.meta_call_sid)
 
     def create_call_meta(self, business_phone: str = None, customer_phone: str = None) -> Dict:
         """
@@ -180,6 +187,9 @@ class RedisCallManager:
         
         # Prepare metadata
         meta = {
+            "call_sid": self.call_sid,
+            "call_duration": 0,
+            "call_status": "",
             "business": {
                 "business_id": business_id,
                 "business_phone": business_phone,
@@ -202,6 +212,45 @@ class RedisCallManager:
         # Save to Redis
         self.save_call_meta(meta)
         return meta
+
+    @log_execution_time
+    def update_customer_call_meta(self, customer_id):
+        meta = self.get_call_meta()
+        customer_id = meta['customer']['customer_id']
+        business_id = meta['business']['business_id']
+        today = date.today().strftime("%Y-%m-%d")
+        customer_info = self.get_customer_info(customer_id)
+        language = customer_info['customer']['language']
+        meta['customer']['customer_phone'] = customer_info['customer']['customer_phone']
+        meta['customer']['first_name'] = customer_info['customer']['first_name']
+        meta['customer']['last_name'] = customer_info['customer']['last_name']
+        meta['customer']['email'] = customer_info['customer']['email']
+        meta['customer']['language'] = language
+        meta['customer']['appointments'] = self.get_customer_appointments(customer_id, business_id, today, language)
+        self.save_call_meta(meta)
+        return meta
+
+    @log_execution_time
+    def update_customer_appointments_call_meta(self):
+        meta = self.get_call_meta()
+        language = meta['customer']['language']
+        customer_id = meta['customer']['customer_id']
+        business_id = meta['business']['business_id']
+        today = date.today().strftime("%Y-%m-%d")
+        meta['customer']['appointments'] = self.get_customer_appointments(customer_id, business_id, today, language)
+        self.save_call_meta(meta)
+        return meta
+
+    def update_customer_language_call_meta(self, language):
+        meta = self.get_call_meta()
+        meta['customer']['language'] = language
+        self.save_call_meta(meta)
+
+    def update_customer_call_meta(self, first_name, last_name):
+        meta = self.get_call_meta()
+        meta['customer']['first_name'] = first_name
+        meta['customer']['last_name'] = last_name
+        self.save_call_meta(meta)
 
     # ===== API Integration Methods =====
     
@@ -239,9 +288,9 @@ class RedisCallManager:
         response = requests.post(url, json=payload, headers=self.headers)
         return response.json()
 
-    def get_customer_appointments(self, customer_id: int, business_id: int, 
-                                day: str, language: str) -> List[Dict]:
-        """Get customer appointments."""
+    def get_customer_appointments(self, customer_id: int, business_id: int,
+                                  day: str, language: str) -> List[Dict]:
+        """Get customer appointments with error handling."""
         url = f"{self.base_url}/appointments/search"
         payload = {
             "business_id": business_id,
@@ -250,37 +299,22 @@ class RedisCallManager:
             "status": "scheduled",
             "language": language
         }
-        response = requests.post(url, json=payload, headers=self.headers)
-        return response.json()
-
-    def sync_to_mysql(self) -> Dict:
-        """
-        Sync the Redis conversation to MySQL using the existing HTTP API.
-        
-        Returns:
-            Dict with status and message
-        """
-        url = f"{self.base_url}/call-conversation/add"
-
+        response = None  # Pre-define response to avoid UnboundLocalError
         try:
-            messages = self.redis.lrange(self.call_sid, 0, -1)
-            if not messages:
-                return {"status": "empty", "message": "No messages in Redis"}
-
-            for raw in messages:
-                payload = json.loads(raw)
-                payload["call_sid"] = self.call_sid
-                resp = requests.post(url, json=payload, headers=self.headers)
-                resp.raise_for_status()
-
-            self.redis.delete(self.call_sid)
-            return {
-                "status": "success", 
-                "message": f"Synced {len(messages)} messages to MySQL"
-            }
+            response = requests.post(url, json=payload, headers=self.headers, timeout=10)
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.HTTPError as http_err:
+            logger.error(f"❌ HTTP error while retrieving appointments: {http_err} | Response: {response.text}")
+        except requests.exceptions.Timeout:
+            logger.error("❌ Request timed out while retrieving customer appointments.")
+        except requests.exceptions.RequestException as req_err:
+            logger.error(f"❌ Request failed: {req_err}")
         except Exception as e:
-            logger.error(f"Sync error: {e}")
-            return {"status": "error", "message": str(e)}
+            logger.error(f"❌ Unexpected error: {e}")
+
+        # Return an empty list on failure
+        return []
 
     # ===== Utility Methods =====
     
