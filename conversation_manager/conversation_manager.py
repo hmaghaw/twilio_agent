@@ -476,3 +476,26 @@ class ConversationManager():
             # Get a follow-up response from the AI
             response = await self.get_ai_response()
             return response.get("content", "I'm sorry, I couldn't process your request.")
+    def sync_redis_with_db(self):
+        self.save_call_meta_to_db(self.call_sid,self.call_meta)
+        self.save_conversation_to_db(self.call_sid,self.call_messages)
+
+
+    @log_execution_time
+    def save_call_meta_to_db(self, call_sid, meta):
+        request_body = {
+            "call_sid": call_sid,
+            "meta": meta
+        }
+        url = f"{DEFAULT_BASE_URL}/call-meta/create"
+        response = requests.post(url, json=request_body, headers=HEADERS)
+        pass
+
+    def save_conversation_to_db(self, call_sid, messages):
+        request_body = {
+            "call_sid": call_sid,
+            "messages": messages
+        }
+        url = f"{DEFAULT_BASE_URL}/call-conversation/save-bulk-messages"
+        response = requests.post(url, json=request_body, headers=HEADERS)
+        pass
