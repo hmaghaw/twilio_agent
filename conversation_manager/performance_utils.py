@@ -132,6 +132,35 @@ def log_openai_request(original_create):
                 )
     return wrapper
 
-# Apply the monkey patch to OpenAI client
-if hasattr(OpenAI, 'chat'):
-    OpenAI.chat.completions.create = log_openai_request(OpenAI.chat.completions.create)
+def patch_openai_client():
+    """Safely patch the OpenAI client to log API calls."""
+    try:
+        client = OpenAI()
+        if hasattr(client, 'chat') and hasattr(client.chat, 'completions'):
+            client.chat.completions.create = log_openai_request(client.chat.completions.create)
+            logger.info("Successfully patched OpenAI client for logging")
+        else:
+            logger.warning("OpenAI client doesn't have expected chat.completions interface")
+    except Exception as e:
+        logger.error(f"Failed to patch OpenAI client: {str(e)}")
+
+# We'll patch the client when it's first used instead of at import time
+_patched = False
+
+def ensure_openai_client_patched(client):
+    """Ensure the OpenAI client is patched for logging."""
+    global _patched
+    if _patched:
+        return client
+        
+    try:
+        if hasattr(client, 'chat') and hasattr(client.chat, 'completions'):
+            client.chat.completions.create = log_openai_request(client.chat.completions.create)
+            logger.info("Successfully patched OpenAI client for logging")
+            _patched = True
+        else:
+            logger.warning("OpenAI client doesn't have expected chat.completions interface")
+    except Exception as e:
+        logger.error(f"Failed to patch OpenAI client: {str(e)}")
+        
+    return client

@@ -1,12 +1,24 @@
+import os
 import redis
 import json
 import requests
 import logging
 from typing import Dict, List, Optional
 from datetime import date
+from dotenv import load_dotenv
+from pathlib import Path
 from .performance_utils import log_execution_time
 
-DEFAULT_BASE_URL = "http://127.0.0.1:5000/api"
+# Load environment variables from the root .env file
+env_path = Path(__file__).parent.parent / '.env'
+load_dotenv(dotenv_path=env_path)
+
+# Get configuration from environment variables with fallbacks
+DEFAULT_REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
+DEFAULT_REDIS_PORT = int(os.getenv('REDIS_PORT', '6379'))
+DEFAULT_REDIS_DB = int(os.getenv('REDIS_DB', '0'))
+API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000/api')
+
 logger = logging.getLogger(__name__)
 
 class RedisCallManager:
@@ -16,7 +28,7 @@ class RedisCallManager:
     """
     
     def __init__(self, call_sid: str, business_phone: str = None, customer_phone: str = None, 
-                 redis_host: str = 'localhost', redis_port: int = 6379, redis_db: int = 0, 
+                 redis_host: str = None, redis_port: int = None, redis_db: int = None, 
                  base_url: str = '', headers: Dict = None):
         """
         Initialize the RedisCallManager with call details and Redis connection settings.
@@ -25,9 +37,9 @@ class RedisCallManager:
             call_sid: The unique identifier for the call
             business_phone: The business phone number
             customer_phone: The customer phone number
-            redis_host: Redis server host
-            redis_port: Redis server port
-            redis_db: Redis database number
+            redis_host: Redis server host (defaults to REDIS_HOST from .env or 'localhost')
+            redis_port: Redis server port (defaults to REDIS_PORT from .env or 6379)
+            redis_db: Redis database number (defaults to REDIS_DB from .env or 0)
             base_url: Base URL for API calls
             headers: Headers for API requests
         """
@@ -36,15 +48,24 @@ class RedisCallManager:
         self.customer_phone = customer_phone
         self.meta_call_sid = f"{call_sid}-meta"
         
+        # Use provided values or fall back to environment variables or defaults
+        self.redis_host = redis_host or DEFAULT_REDIS_HOST
+        self.redis_port = redis_port if redis_port is not None else DEFAULT_REDIS_PORT
+        self.redis_db = redis_db if redis_db is not None else DEFAULT_REDIS_DB
+        
         # Initialize Redis connection
         self.redis = redis.Redis(
-            host=redis_host, 
-            port=redis_port, 
-            db=redis_db, 
-            decode_responses=True
+            host=self.redis_host,
+            port=self.redis_port,
+            db=self.redis_db,
+            decode_responses=True,
+            socket_connect_timeout=5,  # Add connection timeout
+            socket_timeout=5,          # Add socket timeout
+            retry_on_timeout=True      # Retry on timeout
         )
         
-        self.base_url = DEFAULT_BASE_URL
+        # Use provided base_url or fall back to environment variable or default
+        self.base_url = API_BASE_URL
         self.headers = headers or {}
 
     # ===== Conversation Management Methods =====

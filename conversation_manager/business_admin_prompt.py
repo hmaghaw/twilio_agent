@@ -8,18 +8,24 @@ import pytz
 import requests
 from dotenv import load_dotenv
 from .performance_utils import log_execution_time
-# Load environment variables from .env file
-env_path = Path(__file__).parent / '.env'
+
+# Load environment variables from the root .env file
+env_path = Path(__file__).parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
 
 # Constants
-DEFAULT_BASE_URL = "http://127.0.0.1:5000/api"
+API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000/api')
 
+HEADERS = {
+    "Content-Type": "application/json"
+    #,"Authorization": ""  # Will be set by set_auth_token
+}
 
+@log_execution_time
 class BusinessAdminPrompt:
     def __init__(self, call_meta, base_url=None):
         self.call_meta = call_meta
-        self.base_url = base_url or os.getenv('API_BASE_URL', DEFAULT_BASE_URL)
+        self.base_url = base_url or API_BASE_URL
         self.timezone = pytz.timezone('US/Eastern')
 
     def get_today_and_time(self):

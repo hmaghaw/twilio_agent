@@ -1,4 +1,27 @@
+version: '3.8'
+
 services:
+  # Twilio Voice Application
+  twilio_voice:
+    build:
+      context: .
+      dockerfile: twilio_voice/Dockerfile
+    container_name: twilio_voice
+    volumes:
+      - ./twilio_voice:/app/twilio_voice
+      - ./conversation_manager:/app/conversation_manager
+      - ./.env:/app/.env  # Mount the root .env file
+    env_file:
+      - .env  # Load environment variables from the root .env file
+    environment:
+      - PYTHONPATH=/app
+      - REDIS_HOST=redis
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
   # Ngrok for exposing localhost
   ngrok:
     image: ngrok/ngrok
@@ -22,18 +45,6 @@ services:
     restart: unless-stopped
     volumes:
       - redis_data:/data
-  redisinsight:
-    image: redis/redisinsight:latest
-    container_name: redisinsight
-    ports:
-      - "8001:8001"
-    restart: unless-stopped
-  redis_ui:
-    image: patrikx3/p3x-redis-ui
-    ports:
-      - "7843:7843"
-    environment:
-      - REDIS_UI_PORT=7843
-    restart: unless-stopped
+
 volumes:
   redis_data:

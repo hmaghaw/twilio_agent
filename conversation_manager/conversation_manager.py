@@ -16,8 +16,8 @@ from openai import OpenAI
 from conversation_manager.customer_prompt import CustomerPrompt
 from conversation_manager.redis_call_manager import RedisCallManager
 from conversation_manager.business_admin_prompt import BusinessAdminPrompt
-# Load environment variables from .env file
-env_path = Path(__file__).parent / '.env'
+# Load environment variables from the root .env file
+env_path = Path(__file__).parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
 
 # Configure logging
@@ -27,13 +27,13 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Constants
+# Get configuration from environment variables with fallbacks
 DEFAULT_MODEL_NAME = "gpt-4o-mini"
 DEFAULT_MAX_TOKENS = 150
 DEFAULT_TEMPERATURE = 0.7
 DEFAULT_MAX_RETRIES = 3
 DEFAULT_TIMEOUT_SECONDS = 30
-DEFAULT_BASE_URL = "http://127.0.0.1:5000/api"
+API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000/api')
 HEADERS = {
     "Content-Type": "application/json"
     #,"Authorization": ""  # Will be set by set_auth_token
@@ -60,7 +60,7 @@ class ConversationManager():
             call_sid=call_sid,
             business_phone=business_phone,
             customer_phone=customer_phone,
-            base_url=DEFAULT_BASE_URL,
+            base_url=API_BASE_URL,
             headers=HEADERS
         )
         
@@ -218,7 +218,7 @@ class ConversationManager():
     #     self.call_meta = self.call_meta_redis.get_call_meta()
     #     self.prompt_class.set_call_meta(self.call_meta)
     #     content = self.prompt_class.prepare_system_prompt(self.call_meta['customer']['language'])
-    #     url = f"{DEFAULT_BASE_URL}/call-conversation/update-system-prompt"
+    #     url = f"{API_BASE_URL}/call-conversation/update-system-prompt"
     #     payload = {
     #         "call_sid": self.call_sid,
     #         "content": content
@@ -290,7 +290,7 @@ class ConversationManager():
             - name: Optional function name (for function calls)
             - function_call: Optional function call details
         """
-        url = f"{DEFAULT_BASE_URL}/call-conversation/list"
+        url = f"{API_BASE_URL}/call-conversation/list"
         payload = {
             "call_sid": self.call_sid
         }
@@ -491,7 +491,7 @@ class ConversationManager():
             "call_sid": call_sid,
             "meta": meta
         }
-        url = f"{DEFAULT_BASE_URL}/call-meta/create"
+        url = f"{API_BASE_URL}/call-meta/create"
         try:
             response = requests.post(url, json=request_body, headers=HEADERS, timeout=10)
             response.raise_for_status()
@@ -508,7 +508,7 @@ class ConversationManager():
             "call_sid": call_sid,
             "messages": messages
         }
-        url = f"{DEFAULT_BASE_URL}/call-conversation/save-bulk-messages"
+        url = f"{API_BASE_URL}/call-conversation/save-bulk-messages"
         try:
             response = requests.post(url, json=request_body, headers=HEADERS, timeout=10)
             response.raise_for_status()

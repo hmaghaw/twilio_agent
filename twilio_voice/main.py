@@ -47,9 +47,6 @@ async def call_events(request: Request):
         customer_phone = form_data.get('Caller')
         logger.info(f"📞 Call ended - SID: {call_sid}, Status: {call_status}, Duration: {duration} sec")
 
-        # Example: Save to DB or mark conversation as completed
-        # conversation = ConversationManager(call_sid=call_sid)
-        # await conversation.handle_call_end(call_status, duration)
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
                                            customer_phone=customer_phone)
         conversation.sync_redis_with_db(call_status, duration)
@@ -81,7 +78,6 @@ async def voice(request: Request):
             user_input = form_data['SpeechResult']
             if user_input.strip():
                 ai_response = await conversation.handle_user_input(user_input)
-                #voice_response.say(ai_response)
                 talk(voice, voice_response, ai_response)
         # Set up next input
         gather = Gather(
@@ -115,8 +111,6 @@ async def process_speech(request: Request):
         user_input = form_data.get('SpeechResult', '').strip()
         
         if not user_input:
-            # voice_response.say("I didn't catch that. Could you please repeat?")
-            #talk(voice, voice_response, "I didn't catch that. Could you please repeat?")
             voice_response.redirect('/voice')
             return Response(content=str(voice_response), media_type='text/xml')
         
@@ -133,7 +127,6 @@ async def process_speech(request: Request):
             voice = conversation.get_conversation_voice()
             talk(voice, voice_response, message['content'])
         else:
-        # voice_response.say(ai_response)
             talk(voice, voice_response, ai_response)
         # Set up next input
         gather = Gather(
@@ -218,8 +211,6 @@ def talk(voice, voice_response, text):
     #voice_response.say(text, language='fr-FR', voice='Polly.Remi-Neural')
     #voice_response.say(text, language='zh-CN', voice='Polly.Zhiyu')
     voice_response.say(text, language=voice['language'], voice=voice['voice'])
-
-
 
 if __name__ == "__main__":
     import uvicorn

@@ -9,19 +9,20 @@ import requests
 from dotenv import load_dotenv
 
 from .performance_utils import log_execution_time
-#from conversation_manager.call_meta import CallMeta
 from conversation_manager.redis_call_manager import RedisCallManager
-# Load environment variables from .env file
-env_path = Path(__file__).parent / '.env'
+
+# Load environment variables from the root .env file
+env_path = Path(__file__).parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
 
-# Constants
-DEFAULT_BASE_URL = "http://127.0.0.1:5000/api"
+# Get API base URL from environment variables with fallback
+API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000/api')
 
 HEADERS = {
     "Content-Type": "application/json"
     #,"Authorization": ""  # Will be set by set_auth_token
 }
+
 @log_execution_time
 class CustomerPrompt:
     def __init__(self, call_sid, call_meta, enriched_functions):
@@ -29,7 +30,7 @@ class CustomerPrompt:
         self.customer_id = call_meta['customer']['customer_id']
         self.call_meta = call_meta
         self.enriched_functions = enriched_functions
-        self.base_url = os.getenv('API_BASE_URL', DEFAULT_BASE_URL)
+        self.base_url = API_BASE_URL
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta ['customer']['language']
         #self.call_meta_class = CallMeta(call_sid=call_sid)
