@@ -8,11 +8,9 @@ services:
       dockerfile: twilio_voice/Dockerfile
     container_name: twilio_voice
     volumes:
+      - .:/app
       - ./twilio_voice:/app/twilio_voice
       - ./conversation_manager:/app/conversation_manager
-      - ./.env:/app/.env  # Mount the root .env file
-    env_file:
-      - .env  # Load environment variables from the root .env file
     environment:
       - PYTHONPATH=/app
       - REDIS_HOST=redis
@@ -21,6 +19,11 @@ services:
     depends_on:
       - redis
     restart: unless-stopped
+    command: >
+      sh -c "cd /app &&
+             python create_env_file.py production &&
+             cd /app/twilio_voice &&
+             python main.py"
 
   # Ngrok for exposing localhost
 #  ngrok:

@@ -1,0 +1,186 @@
+import boto3
+import json
+from botocore.exceptions import ClientError
+from pathlib import Path
+
+PROD_TEMPLATE = """
+# ===== Application Settings =====
+ENVIRONMENT=production
+DEBUG=True
+
+# ===== API Keys =====
+# OpenAI API Key (https://platform.openai.com/api-keys)
+OPENAI_API_KEY=
+
+# Twilio Credentials (https://console.twilio.com/)
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+
+# ===== Server Configuration =====
+# Base URL for the application
+API_BASE_URL=https://api.halalcooking.ca/api
+
+
+# Redis Configuration
+REDIS_HOST=redis
+REDIS_PORT=6379
+REDIS_DB=0
+REDIS_PASSWORD=
+
+# ===== Application Settings =====
+# OpenAI Model Configuration
+OPENAI_MODEL=gpt-4
+default_max_tokens=150
+DEFAULT_TEMPERATURE=0.7
+# Authentication
+AUTH_TOKEN=your_auth_token_here
+"""
+
+DEV_TEMPLATE = """
+# ===== Application Settings =====
+ENVIRONMENT=development
+DEBUG=True
+
+# ===== API Keys =====
+# OpenAI API Key (https://platform.openai.com/api-keys)
+OPENAI_API_KEY=
+
+# Twilio Credentials (https://console.twilio.com/)
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+
+# Ngrok Authentication (https://dashboard.ngrok.com/get-started/your-authtoken)
+NGROK_AUTH_TOKEN=
+
+# ===== Server Configuration =====
+# Base URL for the application
+API_BASE_URL=http://localhost:5000/api
+
+# Redis Configuration
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_DB=0
+REDIS_PASSWORD=
+
+# ===== Application Settings =====
+# OpenAI Model Configuration
+OPENAI_MODEL=gpt-4
+default_max_tokens=150
+DEFAULT_TEMPERATURE=0.7
+# Authentication
+AUTH_TOKEN=your_auth_token_here
+"""
+
+def create_env_from_template(secret_data, environment="production", output_file=".env"):
+    """
+    Create a .env file from a fixed template, filling in values from secret_data if available.
+
+    Args:
+        secret_data (dict): Secrets retrieved from AWS Secrets Manager or another source.
+        output_file (str): Path to the .env file to create.
+    """
+    if environment == "production":
+        template = PROD_TEMPLATE
+    else:
+        template = DEV_TEMPLATE
+    lines = []
+    for line in template.splitlines():
+        if "=" in line and not line.strip().startswith("#"):
+            key, sep, default_val = line.partition("=")
+            key = key.strip()
+            new_val = secret_data.get(key, default_val)
+            lines.append(f"{key}={new_val}")
+        else:
+            # Keep comments and blank lines intact
+            lines.append(line)
+
+    Path(output_file).write_text("\n".join(lines))
+    print(f"✅ .env file created at {output_file}")
+
+
+def get_secret(secret_name, region_name="us-east-1"):
+    """
+    Retrieve a secret from AWS Secrets Manager.
+
+    Args:
+        secret_name (str): The name of the secret in Secrets Manager.
+        region_name (str): The AWS region where the secret is stored.
+
+    Returns:
+        dict: The secret as a Python dictionary if JSON, otherwise a string.
+    """
+    # Create a Secrets Manager client
+    client = boto3.client("secretsmanager", region_name=region_name)
+
+    try:
+        # Fetch the secret value
+        response = client.get_secret_value(SecretId=secret_name)
+
+        # Secrets can be either string or binary
+        if "SecretString" in response:
+            secret_value = response["SecretString"]
+            try:
+                return json.loads(secret_value)  # Return as dict if JSON
+            except json.JSONDecodeError:
+                return secret_value  # Return as raw string
+        else:
+            # Binary secret
+            return response["SecretBinary"]
+
+    except ClientError as e:
+        print(f"Error retrieving secret '{secret_name}': {e}")
+        raise
+
+def write_env_from_secret(secret_data, env_file=".env"):
+    """
+    Writes secret key/value pairs to a .env file.
+
+    Args:
+        secret_data (dict | str): Secret data as dict or JSON string.
+        env_file (str): Path to the .env file.
+    """
+    # Convert JSON string to dict if needed
+    if isinstance(secret_data, str):
+        try:
+            secret_data = json.loads(secret_data)
+        except json.JSONDecodeError:
+            raise ValueError("Secret data must be a dict or valid JSON string")
+
+    if not isinstance(secret_data, dict):
+        raise ValueError("Secret data must be a dictionary")
+
+    # Create .env file content
+    lines = [f"{key}={value}" for key, value in secret_data.items()]
+
+    # Write to file
+    Path(env_file).write_text("\n".join(lines))
+    print(f"✅ .env file created at: {env_file}")
+
+
+if __name__ == "__main__":
+    import sys
+    
+    # Default values
+    environment = "development"
+    output_file = ".env"
+    
+    # Check for command line arguments
+    if len(sys.argv) > 1:
+        env_arg = sys.argv[1].lower()
+        if env_arg in ["production", "prod"]:
+            environment = "production"
+            print("Using production environment configuration")
+        elif env_arg in ["development", "dev"]:
+            print("Using development environment configuration")
+        else:
+            print(f"Warning: Unknown environment '{env_arg}'. Using development environment by default.")
+    else:
+        print("No environment specified. Using development environment by default.")
+    
+    # Get secrets and create .env file
+    try:
+        secret_data = get_secret("voxxel-keys", "us-east-1")
+        create_env_from_template(secret_data, environment, output_file)
+    except Exception as e:
+        print(f"Error: {e}")
+        sys.exit(1)
