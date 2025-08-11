@@ -115,17 +115,12 @@ class ConversationManager():
         #self.call_messages = self.initiate_system_prompt()
 
     def get_conversation_voice(self):
-        dialect={
-            "ar": {"language":"ar-AE", "voice":"Polly.Hala-Neural"},
-            "en": {"language":"en-GB", "voice":"Polly.Amy-Neural"},
-            "fr": {"language":"fr-FR", "voice":"Polly.Lea-Neural"},
-            "zh": {"language":"zh-CN", "voice":"Polly.Zhiyu"}
+        result={
+            'voice_language' : self.call_meta['business']['voice_language'],
+            'voice_name' : self.call_meta['business']['voice_name']
         }
-        language = self.call_meta['customer']['language']
-        if language in dialect:
-            return dialect[language]
-        else:
-            return dialect["en"]
+        return result
+
     @log_execution_time
     def is_business_admin_phone(self):
         return False

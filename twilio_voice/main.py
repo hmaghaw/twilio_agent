@@ -120,7 +120,7 @@ async def process_speech(request: Request):
         ai_response = await conversation.handle_user_input(user_input)
         if ai_response == 'Hangup':
             hangup_message = await conversation.get_ai_response()
-            talk(voice, voice_response, hangup_message['content'   ])
+            talk(voice, voice_response, hangup_message['content'])
             voice_response.hangup()
         elif ai_response == 'update_customer_language':
             message = await conversation.get_ai_response()
@@ -210,7 +210,7 @@ def talk(voice, voice_response, text):
     #voice_response.say(text, language='fr-FR', voice='Polly.Lea-Neural')
     #voice_response.say(text, language='fr-FR', voice='Polly.Remi-Neural')
     #voice_response.say(text, language='zh-CN', voice='Polly.Zhiyu')
-    voice_response.say(text, language=voice['language'], voice=voice['voice'])
+    voice_response.say(text, language=voice['voice_language'], voice=voice['voice_name'])
 
 if __name__ == "__main__":
     import uvicorn

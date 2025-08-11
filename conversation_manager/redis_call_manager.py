@@ -215,6 +215,9 @@ class RedisCallManager:
                 "business_id": business_id,
                 "business_phone": business_phone,
                 "business_name": business_data.get('name', ''),
+                "voice_language": business_data.get('voice_language', ''),
+                "voice_name": business_data.get('voice_name', ''),
+
             },
             "services": services_data.get('services', []),
             "customer": {
@@ -301,10 +304,11 @@ class RedisCallManager:
 
     def get_business_services(self, business_id: int, language: str) -> Dict:
         """Get services offered by a business."""
-        url = f"{self.base_url}/business/services"
+        url = f"{self.base_url}/services/list"
         payload = {
             "business_id": business_id,
-            "language": language
+            "language": language,
+            "all": False
         }
         response = requests.post(url, json=payload, headers=self.headers)
         return response.json()
