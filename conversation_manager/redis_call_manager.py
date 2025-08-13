@@ -175,6 +175,22 @@ class RedisCallManager:
     def delete_call_meta(self) :
         self.redis.delete(self.meta_call_sid)
 
+    def get_business_language_default_voice(self, business_id, language):
+        voice =  {}
+        url = f"{self.base_url}/business/language_voices"
+        payload = {"business_id": business_id}
+        response = requests.post(url, json=payload, headers=self.headers)
+        res = response.json()
+        for item in res:
+            if item["language_code"] == language:
+                voice = {
+                    "language_code": language,
+                    "voice_language": f"{language}-{item['region_code']}",
+                    "voice_name": item["voice_name"]
+                }
+                return voice
+        return voice
+
     def create_call_meta(self, business_phone: str = None, customer_phone: str = None) -> Dict:
         """
         Create and save call metadata.
@@ -197,14 +213,22 @@ class RedisCallManager:
             business_phone=business_phone
         )
         customer_id = customer_data.get('customer_id')
-        language = customer_data.get('language', 'en')
-
-        # Get business data
+        customer_language = customer_data.get('language')
         business_data = self.get_business_by_phone(business_phone=business_phone)
         business_id = business_data['business_id']
-        
+        # Get customer language and Get business phone language
+        # the current language will be the customer language
+        # the voice will be the default voice of the language
+        current_language = customer_language
+        if customer_language:
+            voice_data = self.get_business_language_default_voice(business_id, customer_language)
+        else:
+            voice_data = self.get_voice_by_phone(business_phone=business_phone)
+
+        current_language = voice_data['language_code']
+
         # Get services
-        services_data = self.get_business_services(business_id=business_id, language=language)
+        services_data = self.get_business_services(business_id=business_id, language=current_language)
         
         # Prepare metadata
         meta = {
@@ -214,10 +238,7 @@ class RedisCallManager:
             "business": {
                 "business_id": business_id,
                 "business_phone": business_phone,
-                "business_name": business_data.get('name', ''),
-                "voice_language": business_data.get('voice_language', ''),
-                "voice_name": business_data.get('voice_name', ''),
-
+                "business_name": business_data.get('name', '')
             },
             "services": services_data.get('services', []),
             "customer": {
@@ -226,10 +247,15 @@ class RedisCallManager:
                 "first_name": customer_data.get('first_name', ''),
                 "last_name": customer_data.get('last_name', ''),
                 "email": customer_data.get('email', ''),
-                "language": language,
+                "language": customer_language,
                 "appointments": self.get_customer_appointments(
-                    customer_id, business_id, today, language
+                    customer_id, business_id, today, current_language
                 )
+            },
+            "voice": {
+                "language": voice_data.get('language_code'),
+                "voice_language": voice_data.get('voice_language'),
+                "voice_name": voice_data.get('voice_name'),
             }
         }
         
@@ -301,6 +327,14 @@ class RedisCallManager:
         payload = {"business_phone": business_phone}
         response = requests.post(url, json=payload, headers=self.headers)
         return response.json()
+
+    def get_voice_by_phone(self, business_phone: str) -> Dict:
+        """Get business details by phone number."""
+        url = f"{self.base_url}/phone/voice-options"
+        payload = {"phone_number": business_phone}
+        response = requests.post(url, json=payload, headers=self.headers)
+        res = response.json()
+        return res[0]
 
     def get_business_services(self, business_id: int, language: str) -> Dict:
         """Get services offered by a business."""

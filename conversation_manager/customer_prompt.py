@@ -32,7 +32,7 @@ class CustomerPrompt:
         self.enriched_functions = enriched_functions
         self.base_url = API_BASE_URL
         self.timezone = pytz.timezone('US/Eastern')
-        self.language = self.call_meta ['customer']['language']
+        self.language = self.call_meta['voice']['language']
         #self.call_meta_class = CallMeta(call_sid=call_sid)
         self.translations = self.get_all_translations()
         self.redis_call_manager = RedisCallManager(call_sid=call_sid)
@@ -285,7 +285,6 @@ Always reply in the customer's preferred language once it is known.
 
     @log_execution_time
     def prepare_system_prompt(self):
-        self.language = self.call_meta['customer']['language']
         result = self.prompt_intro()
         result += self.multilingual_support()
         result += self.current_date_and_time()

@@ -116,8 +116,8 @@ class ConversationManager():
 
     def get_conversation_voice(self):
         result={
-            'voice_language' : self.call_meta['business']['voice_language'],
-            'voice_name' : self.call_meta['business']['voice_name']
+            'voice_language' : self.call_meta['voice']['voice_language'],
+            'voice_name' : self.call_meta['voice']['voice_name']
         }
         return result
 

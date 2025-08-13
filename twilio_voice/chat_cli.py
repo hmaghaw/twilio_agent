@@ -13,10 +13,10 @@ def generate_random_string(min_length=5, max_length=15):
 async def run():
     random_string = generate_random_string(min_length=10, max_length=10)
     #call_sid = f"hany_{random_string}"
-    call_sid = f"hany_12340202"
-    business_phone = "+16474905987"
+    call_sid = f"hany_12340218"
+    business_phone = "+14374944591"
     #customer_phone = "+12897072006"
-    customer_phone = "+16476248506"
+    customer_phone = "+16476248516"
     conversation = ConversationManager(call_sid, business_phone, customer_phone)
     voice = conversation.get_conversation_voice()
     response = await conversation.get_ai_response()
