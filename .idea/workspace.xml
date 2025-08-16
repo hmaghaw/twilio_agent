@@ -4,8 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Update the env generator">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Fix voice_language">
       <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
     </list>
@@ -277,15 +276,7 @@
       <workItem from="1755126539877" duration="886000" />
       <workItem from="1755185768029" duration="701000" />
       <workItem from="1755201574008" duration="19000" />
-      <workItem from="1755269734284" duration="5402000" />
-    </task>
-    <task id="LOCAL-00040" summary="Update the code to get confirmation before we proceed">
-      <option name="closed" value="true" />
-      <created>1752430705336</created>
-      <option name="number" value="00040" />
-      <option name="presentableId" value="LOCAL-00040" />
-      <option name="project" value="LOCAL" />
-      <updated>1752430705336</updated>
+      <workItem from="1755269734284" duration="5536000" />
     </task>
     <task id="LOCAL-00041" summary="Clean the code and delete unused code">
       <option name="closed" value="true" />
@@ -671,7 +662,15 @@
       <option name="project" value="LOCAL" />
       <updated>1755357559808</updated>
     </task>
-    <option name="localTasksCounter" value="89" />
+    <task id="LOCAL-00089" summary="Fix voice_language">
+      <option name="closed" value="true" />
+      <created>1755363690805</created>
+      <option name="number" value="00089" />
+      <option name="presentableId" value="LOCAL-00089" />
+      <option name="project" value="LOCAL" />
+      <updated>1755363690805</updated>
+    </task>
+    <option name="localTasksCounter" value="90" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -689,7 +688,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Update the system prompy and the default language of the customer based on the chat language" />
     <MESSAGE value="Fix the issues of auto update call_meta and system prompt based on the conversation" />
     <MESSAGE value="Simplify the calling of the conversation manager" />
     <MESSAGE value="Simplify the calling of the conversation manager in the voice as well" />
@@ -714,7 +712,8 @@
     <MESSAGE value="Pick the voice based on the default of the business line. If the customer does not have a prefered language the default of the line will prevail" />
     <MESSAGE value="Separate ngrok in a separate directory" />
     <MESSAGE value="Update the env generator" />
-    <option name="LAST_COMMIT_MESSAGE" value="Update the env generator" />
+    <MESSAGE value="Fix voice_language" />
+    <option name="LAST_COMMIT_MESSAGE" value="Fix voice_language" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
