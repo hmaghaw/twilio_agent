@@ -276,15 +276,7 @@
       <workItem from="1755126539877" duration="886000" />
       <workItem from="1755185768029" duration="701000" />
       <workItem from="1755201574008" duration="19000" />
-      <workItem from="1755269734284" duration="5536000" />
-    </task>
-    <task id="LOCAL-00041" summary="Clean the code and delete unused code">
-      <option name="closed" value="true" />
-      <created>1752499517872</created>
-      <option name="number" value="00041" />
-      <option name="presentableId" value="LOCAL-00041" />
-      <option name="project" value="LOCAL" />
-      <updated>1752499517872</updated>
+      <workItem from="1755269734284" duration="5805000" />
     </task>
     <task id="LOCAL-00042" summary="Modify the value returning from get_ai_response to be a dictionary&#10;{&quot;role&quot;: role, &quot;content&quot;: result}&#10;This is important in the case of a function call. &#10;because we need to recall the get_ai_response again after the function call">
       <option name="closed" value="true" />
@@ -670,7 +662,15 @@
       <option name="project" value="LOCAL" />
       <updated>1755363690805</updated>
     </task>
-    <option name="localTasksCounter" value="90" />
+    <task id="LOCAL-00090" summary="Fix voice_language">
+      <option name="closed" value="true" />
+      <created>1755363814135</created>
+      <option name="number" value="00090" />
+      <option name="presentableId" value="LOCAL-00090" />
+      <option name="project" value="LOCAL" />
+      <updated>1755363814135</updated>
+    </task>
+    <option name="localTasksCounter" value="91" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

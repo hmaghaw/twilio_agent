@@ -203,6 +203,8 @@ def talk(voice, voice_response, text):
     #voice_response.say(text, language='ar-AE', voice='Polly.Hala-Neural')
     #voice_response.say(text, language='ar-AE', voice='Polly.Hala-Neural')
     logger.info(f"text: {text}")
+    logger.info(f"text: {voice['voice_language']}")
+    logger.info(f"text: {voice['voice_name']}")
     #voice_response.say(text, language='ar-AE', voice='Polly.Zayd-Neural')
     #voice_response.say(text, language='en-GB', voice='Polly.Arthur-Neural')
     #voice_response.say(text, language='en-GB', voice='Polly.Arthur-Neural')
