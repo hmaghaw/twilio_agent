@@ -85,7 +85,7 @@ async def voice(request: Request):
             action='/process_speech',
             method='POST',
             speech_timeout='auto',
-            language=voice['language'],
+            language=voice['language_code'],
             speech_model='experimental_conversations',
             enhanced=True
         )
@@ -134,7 +134,7 @@ async def process_speech(request: Request):
             action='/process_speech',
             method='POST',
             speech_timeout='auto',
-            language=voice['language'],
+            language=voice['voice_language'],
             speech_model='experimental_conversations',
             enhanced=True
         )
@@ -210,7 +210,7 @@ def talk(voice, voice_response, text):
     #voice_response.say(text, language='fr-FR', voice='Polly.Lea-Neural')
     #voice_response.say(text, language='fr-FR', voice='Polly.Remi-Neural')
     #voice_response.say(text, language='zh-CN', voice='Polly.Zhiyu')
-    voice_response.say(text, language=voice['voice_language'], voice=voice['voice_name'])
+    voice_response.say(text, language=voice['language_code'], voice=voice['voice_name'])
 
 if __name__ == "__main__":
     import uvicorn

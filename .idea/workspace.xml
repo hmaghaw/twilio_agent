@@ -4,10 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Separate ngrok in a separate directory">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Update the env generator">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/create_env_file.py" beforeDir="false" afterPath="$PROJECT_DIR$/create_env_file.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -277,15 +277,7 @@
       <workItem from="1755126539877" duration="886000" />
       <workItem from="1755185768029" duration="701000" />
       <workItem from="1755201574008" duration="19000" />
-      <workItem from="1755269734284" duration="3735000" />
-    </task>
-    <task id="LOCAL-00039" summary="Add update customer name">
-      <option name="closed" value="true" />
-      <created>1752427724698</created>
-      <option name="number" value="00039" />
-      <option name="presentableId" value="LOCAL-00039" />
-      <option name="project" value="LOCAL" />
-      <updated>1752427724698</updated>
+      <workItem from="1755269734284" duration="5402000" />
     </task>
     <task id="LOCAL-00040" summary="Update the code to get confirmation before we proceed">
       <option name="closed" value="true" />
@@ -671,7 +663,15 @@
       <option name="project" value="LOCAL" />
       <updated>1755271350114</updated>
     </task>
-    <option name="localTasksCounter" value="88" />
+    <task id="LOCAL-00088" summary="Update the env generator">
+      <option name="closed" value="true" />
+      <created>1755357559808</created>
+      <option name="number" value="00088" />
+      <option name="presentableId" value="LOCAL-00088" />
+      <option name="project" value="LOCAL" />
+      <updated>1755357559808</updated>
+    </task>
+    <option name="localTasksCounter" value="89" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -689,7 +689,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Make prompt in md format" />
     <MESSAGE value="Update the system prompy and the default language of the customer based on the chat language" />
     <MESSAGE value="Fix the issues of auto update call_meta and system prompt based on the conversation" />
     <MESSAGE value="Simplify the calling of the conversation manager" />
@@ -714,7 +713,8 @@
     <MESSAGE value="Connect twilio with the configuration of the voice_response.say(text, language=voice['voice_language'], voice=voice['voice_name'])" />
     <MESSAGE value="Pick the voice based on the default of the business line. If the customer does not have a prefered language the default of the line will prevail" />
     <MESSAGE value="Separate ngrok in a separate directory" />
-    <option name="LAST_COMMIT_MESSAGE" value="Separate ngrok in a separate directory" />
+    <MESSAGE value="Update the env generator" />
+    <option name="LAST_COMMIT_MESSAGE" value="Update the env generator" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
