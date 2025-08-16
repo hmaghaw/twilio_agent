@@ -18,7 +18,7 @@ TWILIO_AUTH_TOKEN=
 
 # ===== Server Configuration =====
 # Base URL for the application
-API_BASE_URL=https://api.halalcooking.ca/api
+API_BASE_URL=https://api.polydial.com/api
 
 
 # Redis Configuration
@@ -54,7 +54,10 @@ NGROK_AUTHTOKEN=
 
 # ===== Server Configuration =====
 # Base URL for the application
+# If testing the locally
 API_BASE_URL=http://localhost:5000/api
+# If testing on prod database
+#API_BASE_URL=https://api.polydial.com/api
 
 # Redis Configuration
 REDIS_HOST=localhost
