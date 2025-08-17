@@ -76,7 +76,7 @@ class CustomerPrompt:
 
     def convert_24_to_12(self, time_24):
         # Parse 24-hour time with seconds
-        t = datetime.strptime(time_24, "%H:%M:%S")
+        t = datetime.strptime(time_24, "%H:%M")
         # Format to 12-hour time without seconds, with AM/PM
         formatted = t.strftime("%I:%M %p")
         formatted = formatted.replace("AM", self.get_translation("AM"))
@@ -95,13 +95,13 @@ class CustomerPrompt:
             str: Formatted string of working hours for each day of the week
         """
         result = ""
-        url = f"{self.base_url}/business/working-hours"
+        url = f"{self.base_url}/business-hours/get"
         payload = {
             "business_id": self.call_meta['business']['business_id']
         }
         response = requests.post(url, json=payload)
         working_hours = response.json()
-        for working_hour in working_hours['working_hours']:
+        for working_hour in working_hours['data']:
             day_of_week = self.get_translation(working_hour['day_of_week'])
             if working_hour['is_closed']:
                 result = result + f"{day_of_week}: {self.get_translation('Closed')}\n"
@@ -286,7 +286,7 @@ Always reply in the customer's preferred language once it is known.
     @log_execution_time
     def prepare_system_prompt(self):
         result = self.prompt_intro()
-        result += self.multilingual_support()
+        #result += self.multilingual_support()
         result += self.current_date_and_time()
         result += self.greet_customer()
         result += self.business_information()

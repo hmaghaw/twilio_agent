@@ -484,7 +484,9 @@ class ConversationManager():
     def save_call_meta_to_db(self, call_sid, meta):
         request_body = {
             "call_sid": call_sid,
-            "meta": meta
+            "meta": meta,
+            "business_id": meta['business']['business_id'],
+            "customer_id": meta['customer']['customer_id']
         }
         url = f"{API_BASE_URL}/call-meta/create"
         try:
