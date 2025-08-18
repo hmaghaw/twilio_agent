@@ -225,8 +225,10 @@ class RedisCallManager:
             voice_data = self.get_business_language_default_voice(business_id, customer_language)
         else:
             voice_data = self.get_voice_by_phone(business_phone=business_phone)
-
-        current_language = voice_data['language_code']
+        if 'language_code' in voice_data:
+            current_language = voice_data['language_code']
+        else: # Safety Net Default to English
+            voice_data = {'language_code': 'en', 'voice_language': 'en-GB', 'voice_name': 'Polly.Amy'}
 
         # Get services
         services_data = self.get_business_services(business_id=business_id, language=current_language)
