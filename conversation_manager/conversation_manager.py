@@ -10,6 +10,8 @@ from .performance_utils import log_execution_time
 import httpx
 from dotenv import load_dotenv
 from openai import OpenAI
+from datetime import datetime
+from zoneinfo import ZoneInfo  # Python 3.9+
 
 # Import the CallMeta class from the twilio_voice package
 #from conversation_manager.call_meta import CallMeta
@@ -136,6 +138,21 @@ class ConversationManager():
         # if 'admin_phone' in res:
         #     return res['admin_phone']
         # return False
+
+    def convert_datetime(self, date_str: str, tz_name: str) -> str:
+        """
+        Convert a GMT date string like 'Mon, 18 Aug 2025 12:04:36 +0000'
+        into a formatted datetime string 'YYYY-MM-DD HH:MM:SS'
+        in the passed timezone (e.g., 'America/Toronto').
+        """
+        # Parse input string as datetime (with UTC offset)
+        dt = datetime.strptime(date_str, "%a, %d %b %Y %H:%M:%S %z")
+
+        # Convert to target timezone
+        dt_local = dt.astimezone(ZoneInfo(tz_name))
+
+        # Return formatted datetime string
+        return dt_local.strftime("%Y-%m-%d %H:%M:%S")
 
     @log_execution_time
     def load_enriched_functions(self, file_name) -> list:
@@ -471,10 +488,13 @@ class ConversationManager():
             # Get a follow-up response from the AI
             response = await self.get_ai_response()
             return response.get("content", "I'm sorry, I couldn't process your request.")
-    def sync_redis_with_db(self, call_status="default", duration=-1):
+    def sync_redis_with_db(self, timestamp, call_status="default", duration=-1, direction="inbound"):
         redis_call_manager = RedisCallManager(self.call_sid)
         self.call_meta['call_duration'] = duration
         self.call_meta['call_status'] = call_status
+        self.call_meta['call_start'] = self.convert_datetime(timestamp, "America/Toronto")
+        self.call_meta['call_end'] = self.convert_datetime(timestamp, "America/Toronto")
+        self.call_meta['direction'] = direction
         self.save_call_meta_to_db(self.call_sid,self.call_meta)
         redis_call_manager.delete_call_meta()
         self.save_conversation_to_db(self.call_sid,self.call_messages)
@@ -486,7 +506,11 @@ class ConversationManager():
             "call_sid": call_sid,
             "meta": meta,
             "business_id": meta['business']['business_id'],
-            "customer_id": meta['customer']['customer_id']
+            "customer_id": meta['customer']['customer_id'],
+            "call_duration": meta['call_duration'],
+            "call_status": meta['call_status'],
+            "call_start": meta['call_start'],
+            "call_end": meta['call_end']
         }
         url = f"{API_BASE_URL}/call-meta/create"
         try:

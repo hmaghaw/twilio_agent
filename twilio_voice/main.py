@@ -45,11 +45,14 @@ async def call_events(request: Request):
         duration = form_data.get("CallDuration", "0")
         business_phone = form_data.get('Called')
         customer_phone = form_data.get('Caller')
+        direction = form_data.get('Direction')
+        timestamp = form_data.get('Timestamp')
+
         logger.info(f"📞 Call ended - SID: {call_sid}, Status: {call_status}, Duration: {duration} sec")
 
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
                                            customer_phone=customer_phone)
-        conversation.sync_redis_with_db(call_status, duration)
+        conversation.sync_redis_with_db(timestamp, call_status, duration, direction)
 
         return PlainTextResponse("OK")
     except Exception as e:
