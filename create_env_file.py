@@ -29,7 +29,7 @@ REDIS_PASSWORD=
 
 # ===== Application Settings =====
 # OpenAI Model Configuration
-OPENAI_MODEL=gpt-4
+OPENAI_MODEL=gpt-4o-mini
 default_max_tokens=150
 DEFAULT_TEMPERATURE=0.7
 # Authentication
@@ -67,7 +67,7 @@ REDIS_PASSWORD=
 
 # ===== Application Settings =====
 # OpenAI Model Configuration
-OPENAI_MODEL=gpt-4
+OPENAI_MODEL=gpt-4o-mini
 default_max_tokens=150
 DEFAULT_TEMPERATURE=0.7
 # Authentication

@@ -241,7 +241,8 @@ class RedisCallManager:
             "business": {
                 "business_id": business_id,
                 "business_phone": business_phone,
-                "business_name": business_data.get('name', '')
+                "business_name": business_data.get('name', ''),
+                "timezone": business_data.get('timezone', ''),
             },
             "services": services_data.get('services', []),
             "customer": {

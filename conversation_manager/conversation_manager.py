@@ -453,9 +453,9 @@ class ConversationManager():
         
         # Add user message to conversation
         self.redis.add_call_conversation(role="user", content=user_input)
-        
+        ai_resp = self.get_ai_response()
         # Get AI response
-        return self.get_ai_response()
+        return ai_resp
 
     async def handle_user_input(self, user_input: str) -> str:
         """

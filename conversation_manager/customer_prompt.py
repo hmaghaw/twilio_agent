@@ -112,10 +112,14 @@ class CustomerPrompt:
         return result
 
     def prompt_intro(self):
-        you_are = self.get_translation("you_are")
-        result = f"{you_are} {self.call_meta['business']['business_name']}."
-        intro = self.get_translation("intro")
-        result += intro
+        #you_are = self.get_translation("you_are")
+        business_name = self.call_meta['business']['business_name']
+        result = (f"You are a friendly phone assistant for {business_name}. Greet callers warmly. "
+                   "Answer questions clearly and briefly. Offer the service name, price, and duration only when asked. "
+                   "Help with bookings by asking what service and time they prefer.\n")
+        # result = f"{you_are} {self.call_meta['business']['business_name']}."
+        # intro = self.get_translation("intro")
+        # result += intro
 
         return result
 
@@ -147,7 +151,8 @@ Always reply in the customer's preferred language once it is known.
         title = self.get_translation("CURRENT DATE & TIME")
         result = f"# {title}\n"
         result += f"## {today}\n"
-        result += self.get_translation("current_date_and_time")
+        #result += self.get_translation("current_date_and_time")+"\n"
+        result += self.get_translation("timezone")+ " " + self.call_meta['business']['timezone']
         #result += f"Use this information to provide time-aware responses, such as suggesting availability later today or referencing specific days (e.g., 'tomorrow', 'Friday afternoon').\n"
         return result
 
@@ -157,16 +162,18 @@ Always reply in the customer's preferred language once it is known.
         result += f"## customer_id: {self.call_meta['customer']['customer_id']}\n"
 
         if self.call_meta['customer']['first_name'] == 'Guest':
-            #result = "Name not yet known.\nOnly ask for the customer's name if they are making a booking.\nWhen the name is provided, call the `update_customer` function as defined in the"
-            result += self.get_translation("unknown_customer")
+            result += "Name not yet known.\nOnly ask for the customer's name if they are making a booking.\nWhen the name is provided, call the `update_customer` function as defined in the"
+            #result += self.get_translation("unknown_customer")
             function_instructions = self.get_translation("FUNCTION INSTRUCTIONS")
             result += f" {function_instructions} \n"
         else:
+
             result += self.get_translation("known_customer")
             result += " "+self.call_meta['customer']['first_name']
             result += " "+self.get_translation("thanks_for_calling")
             result += " "+ self.call_meta['business']['business_name']
-            result += self.get_translation("how_can_i_help") + "\n"
+            result += f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, thanks for calling Luxe Hair Studio! How can I help you today?\n"
+            #result += self.get_translation("how_can_i_help") + "\n"
 
             # result += (
             #     f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, "
