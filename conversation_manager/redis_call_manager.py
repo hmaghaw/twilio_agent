@@ -220,6 +220,7 @@ class RedisCallManager:
         # the current language will be the customer language
         # the voice will be the default voice of the language
         current_language = customer_language
+        customer_language=""
         if customer_language:
             voice_data = self.get_business_language_default_voice(business_id, customer_language)
         else:
@@ -330,11 +331,11 @@ class RedisCallManager:
 
     def get_voice_by_phone(self, business_phone: str) -> Dict:
         """Get business details by phone number."""
-        url = f"{self.base_url}/phone/voice-options"
+        url = f"{self.base_url}/phone/default-voice"
         payload = {"phone_number": business_phone}
         response = requests.post(url, json=payload, headers=self.headers)
         res = response.json()
-        return res[0]
+        return res
 
     def get_business_services(self, business_id: int, language: str) -> Dict:
         """Get services offered by a business."""
