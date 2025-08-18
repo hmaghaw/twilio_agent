@@ -258,6 +258,7 @@ class RedisCallManager:
             },
             "voice": {
                 "language": voice_data.get('language_code'),
+                "language_name": voice_data.get('language_name'),
                 "voice_language": voice_data.get('voice_language'),
                 "voice_name": voice_data.get('voice_name'),
             }

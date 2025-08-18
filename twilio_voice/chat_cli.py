@@ -17,8 +17,8 @@ async def run():
     #call_sid = f"hany_12340220 "
     #business_phone = "+13656155550" # Hany Salon
     #business_phone = "+16474905987" # Heba Quran
-    business_phone = "+16473605789" # Heba Quran
-    #business_phone = "+13655999907" # Heba Quran
+    #business_phone = "+16473605789" # Lawn mower
+    business_phone = "+13655999907" # Lawn mower
     #customer_phone = "+12897072006"
     customer_phone = "+16476248517"
     conversation = ConversationManager(call_sid, business_phone, customer_phone)

@@ -114,9 +114,12 @@ class CustomerPrompt:
     def prompt_intro(self):
         #you_are = self.get_translation("you_are")
         business_name = self.call_meta['business']['business_name']
-        result = (f"You are a friendly phone assistant for {business_name}. Greet callers warmly. "
+        language_name = self.call_meta['voice']['language_name']
+        result = (f"You are a multi lingual friendly phone assistant for {business_name}. Greet callers warmly. "
                    "Answer questions clearly and briefly. Offer the service name, price, and duration only when asked. "
                    "Help with bookings by asking what service and time they prefer.\n")
+
+        result += f"For this call respond in *{language_name}*"
         # result = f"{you_are} {self.call_meta['business']['business_name']}."
         # intro = self.get_translation("intro")
         # result += intro
@@ -172,7 +175,7 @@ Always reply in the customer's preferred language once it is known.
             result += " "+self.call_meta['customer']['first_name']
             result += " "+self.get_translation("thanks_for_calling")
             result += " "+ self.call_meta['business']['business_name']
-            result += f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, thanks for calling Luxe Hair Studio! How can I help you today?\n"
+            result += f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, thanks for calling {self.call_meta['business']['business_name']}! How can I help you today?\n"
             #result += self.get_translation("how_can_i_help") + "\n"
 
             # result += (
@@ -373,7 +376,7 @@ Always reply in the customer's preferred language once it is known.
         if 'status' in res and res['status'] == 'scheduled':
             self.redis_call_manager.update_customer_appointments_call_meta()
             self.update_system_prompt()
-            return "Appointment booked successfully"
+            return "Appointment booked successfully, Is there anything I can do for you?"
         elif 'error' in res:
             return res["error"]
         return "An error occurred while booking the appointment"
