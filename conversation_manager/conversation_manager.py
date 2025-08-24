@@ -53,7 +53,7 @@ class ConversationManager():
         self.supported_languages = ["ar", "en", "fr", "zh"]
         
         # Set auth token if available
-        auth_token = os.getenv('AUTH_TOKEN')
+        auth_token = self.generate_jwt_token()
         if auth_token:
             HEADERS["Authorization"] = f"Bearer {auth_token}"
             
@@ -115,6 +115,25 @@ class ConversationManager():
                 self.redis.update_system_prompt(self.system_prompt)
                 self.call_messages = self.redis.get_call_conversation()
         #self.call_messages = self.initiate_system_prompt()
+
+    def generate_jwt_token(self, validity=8640):  # -8640000
+        import jwt
+        from jwt import ExpiredSignatureError, InvalidTokenError
+        import os
+        import time
+        """Generate JWT token for user"""
+        payload = {
+            'user_id': 999,
+            'email': "hanyelgaml@ideationmax.com",
+            'business_id': 999,
+            'role': "admin",
+            'exp': int(time.time()) + validity,  # expires in 24 hours
+            'iat': int(time.time())
+        }
+        SECRET_KEY = os.getenv('JWT_SECRET_KEY')
+        token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')
+        return token
+
 
     def get_conversation_voice(self):
         result={
@@ -514,7 +533,7 @@ class ConversationManager():
         }
         url = f"{API_BASE_URL}/call-meta/create"
         try:
-            response = requests.post(url, json=request_body, headers=HEADERS, timeout=10)
+            response = requests.post(url, json=request_body, headers=HEADERS)
             response.raise_for_status()
             logger.info(f"✅ Call meta saved successfully for {call_sid}")
             return True

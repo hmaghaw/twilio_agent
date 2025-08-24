@@ -33,7 +33,7 @@ OPENAI_MODEL=gpt-4o-mini
 default_max_tokens=150
 DEFAULT_TEMPERATURE=0.7
 # Authentication
-AUTH_TOKEN=your_auth_token_here
+JWT_SECRET_KEY=
 """
 
 DEV_TEMPLATE = """
@@ -71,7 +71,7 @@ OPENAI_MODEL=gpt-4o-mini
 default_max_tokens=150
 DEFAULT_TEMPERATURE=0.7
 # Authentication
-AUTH_TOKEN=your_auth_token_here
+JWT_SECRET_KEY=
 """
 
 def create_env_from_template(secret_data, environment="production", output_file=".env"):

@@ -18,14 +18,14 @@ load_dotenv(dotenv_path=env_path)
 # Get API base URL from environment variables with fallback
 API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000/api')
 
-HEADERS = {
-    "Content-Type": "application/json"
-    #,"Authorization": ""  # Will be set by set_auth_token
-}
-
 @log_execution_time
 class CustomerPrompt:
     def __init__(self, call_sid, call_meta, enriched_functions):
+        auth_token = self.generate_jwt_token()
+        self.headers = {"Content-Type": "application/json"}
+        if auth_token:
+            self.headers["Authorization"] = f"Bearer {auth_token}"
+
         self.call_sid = call_sid
         self.customer_id = call_meta['customer']['customer_id']
         self.call_meta = call_meta
@@ -36,6 +36,24 @@ class CustomerPrompt:
         #self.call_meta_class = CallMeta(call_sid=call_sid)
         self.translations = self.get_all_translations()
         self.redis_call_manager = RedisCallManager(call_sid=call_sid)
+
+    def generate_jwt_token(self, validity=8640):  # -8640000
+        import jwt
+        from jwt import ExpiredSignatureError, InvalidTokenError
+        import os
+        import time
+        """Generate JWT token for user"""
+        payload = {
+            'user_id': 999,
+            'email': "hanyelgaml@ideationmax.com",
+            'business_id': 999,
+            'role': "admin",
+            'exp': int(time.time()) + validity,  # expires in 24 hours
+            'iat': int(time.time())
+        }
+        SECRET_KEY = os.getenv('JWT_SECRET_KEY')
+        token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')
+        return token
 
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta
@@ -49,7 +67,7 @@ class CustomerPrompt:
             Dict[str, Any]: A dictionary containing all translations
         """
         url = f"{self.base_url}/translations/all"
-        response = requests.get(url)
+        response = requests.get(url,headers=self.headers)
         response.raise_for_status()  # Raise an exception for bad status codes
         return response.json()
 
@@ -99,7 +117,7 @@ class CustomerPrompt:
         payload = {
             "business_id": self.call_meta['business']['business_id']
         }
-        response = requests.post(url, json=payload)
+        response = requests.post(url, json=payload, headers=self.headers)
         working_hours = response.json()
         for working_hour in working_hours['data']:
             day_of_week = self.get_translation(working_hour['day_of_week'])
@@ -370,7 +388,7 @@ Always reply in the customer's preferred language once it is known.
             "service_id": service_id,
             "start_time": start_time
         }
-        response = requests.post(url, json=payload)
+        response = requests.post(url, json=payload, headers=self.headers)
         res = response.json()
         
         if 'status' in res and res['status'] == 'scheduled':
