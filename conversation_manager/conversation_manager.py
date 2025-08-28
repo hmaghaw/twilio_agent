@@ -57,9 +57,7 @@ class ConversationManager():
         self.redis = RedisCallManager(
             call_sid=call_sid,
             business_phone=business_phone,
-            customer_phone=customer_phone,
-            base_url=API_BASE_URL,
-            headers=self.headers
+            customer_phone=customer_phone
         )
         
         # Set up OpenAI API
@@ -413,7 +411,7 @@ class ConversationManager():
                 logger.error("No customer ID found in call metadata")
                 return "Error: No customer information available"
                 
-            url = f"{self.redis.base_url}/customers"
+            url = f"{self.redis.base_url}/api/customers"
             payload = {
                 "customer_id": customer_id,
                 "language": language

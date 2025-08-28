@@ -28,8 +28,7 @@ class RedisCallManager:
     """
     
     def __init__(self, call_sid: str, business_phone: str = None, customer_phone: str = None, 
-                 redis_host: str = None, redis_port: int = None, redis_db: int = None, 
-                 base_url: str = '', headers: Dict = None):
+                 redis_host: str = None, redis_port: int = None, redis_db: int = None):
         """
         Initialize the RedisCallManager with call details and Redis connection settings.
         
@@ -66,10 +65,30 @@ class RedisCallManager:
         
         # Use provided base_url or fall back to environment variable or default
         self.base_url = API_BASE_URL
-        self.headers = headers or {}
+        auth_token = self.generate_jwt_token()
+        self.headers = {"Content-Type": "application/json"}
+        if auth_token:
+            self.headers["Authorization"] = f"Bearer {auth_token}"
 
     # ===== Conversation Management Methods =====
-    
+    def generate_jwt_token(self, validity=8640):  # -8640000
+        import jwt
+        from jwt import ExpiredSignatureError, InvalidTokenError
+        import os
+        import time
+        """Generate JWT token for user"""
+        payload = {
+            'user_id': 999,
+            'email': "hanyelgaml@ideationmax.com",
+            'business_id': 999,
+            'role': "admin",
+            'exp': int(time.time()) + validity,  # expires in 24 hours
+            'iat': int(time.time())
+        }
+        SECRET_KEY = os.getenv('JWT_SECRET_KEY')
+        token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')
+        return token
+
     @log_execution_time
     def add_call_conversation(self, role: str, content: str, 
                             function_name: Optional[str] = None,
@@ -365,7 +384,7 @@ class RedisCallManager:
         }
         response = None  # Pre-define response to avoid UnboundLocalError
         try:
-            response = requests.post(url, json=payload, headers=self.headers, timeout=10)
+            response = requests.post(url, json=payload, headers=self.headers)
             response.raise_for_status()
             return response.json()
         except requests.exceptions.HTTPError as http_err:
