@@ -20,7 +20,7 @@ async def run():
     #business_phone = "+16473605789" # Lawn mower
     business_phone = "+13655999907" # Lawn mower
     #customer_phone = "+12897072006"
-    customer_phone = "+16476248517"
+    customer_phone = "+16476248599"
     conversation = ConversationManager(call_sid, business_phone, customer_phone)
     voice = conversation.get_conversation_voice()
     response = await conversation.get_ai_response()

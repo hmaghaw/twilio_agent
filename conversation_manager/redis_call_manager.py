@@ -205,7 +205,8 @@ class RedisCallManager:
                 voice = {
                     "language_code": language,
                     "voice_language": f"{language}-{item['region_code']}",
-                    "voice_name": item["voice_name"]
+                    "voice_name": item["voice_name"],
+                    "language_name": item["language_name"]
                 }
                 return voice
         return voice
@@ -239,7 +240,6 @@ class RedisCallManager:
         # the current language will be the customer language
         # the voice will be the default voice of the language
         current_language = customer_language
-        customer_language=""
         if customer_language:
             voice_data = self.get_business_language_default_voice(business_id, customer_language)
         else:
