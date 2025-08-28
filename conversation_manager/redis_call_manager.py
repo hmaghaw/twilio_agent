@@ -17,7 +17,7 @@ load_dotenv(dotenv_path=env_path)
 DEFAULT_REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
 DEFAULT_REDIS_PORT = int(os.getenv('REDIS_PORT', '6379'))
 DEFAULT_REDIS_DB = int(os.getenv('REDIS_DB', '0'))
-API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000/api')
+API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
 
 logger = logging.getLogger(__name__)
 
@@ -177,7 +177,7 @@ class RedisCallManager:
 
     def get_business_language_default_voice(self, business_id, language):
         voice =  {}
-        url = f"{self.base_url}/business/language_voices"
+        url = f"{self.base_url}/api/business/language_voices"
         payload = {"business_id": business_id}
         response = requests.post(url, json=payload, headers=self.headers)
         res = response.json()
@@ -311,14 +311,14 @@ class RedisCallManager:
     
     def get_customer_info(self, customer_id: str) -> Dict:
         """Get customer information by ID."""
-        url = f"{self.base_url}/customers/info"
+        url = f"{self.base_url}/api/customers/info"
         payload = {"customer_id": customer_id}
         response = requests.post(url, json=payload, headers=self.headers)
         return response.json()
 
     def upsert_customer(self, customer_phone: str, business_phone: str) -> Dict:
         """Create or update a customer record."""
-        url = f"{self.base_url}/customers/upsert"
+        url = f"{self.base_url}/api/customers/upsert"
         payload = {
             "customer_phone": customer_phone,
             "business_phone": business_phone
@@ -328,14 +328,14 @@ class RedisCallManager:
 
     def get_business_by_phone(self, business_phone: str) -> Dict:
         """Get business details by phone number."""
-        url = f"{self.base_url}/business/by-phone"
+        url = f"{self.base_url}/api/business/by-phone"
         payload = {"business_phone": business_phone}
         response = requests.post(url, json=payload, headers=self.headers)
         return response.json()
 
     def get_voice_by_phone(self, business_phone: str) -> Dict:
         """Get business details by phone number."""
-        url = f"{self.base_url}/phone/default-voice"
+        url = f"{self.base_url}/api/phone/default-voice"
         payload = {"phone_number": business_phone}
         response = requests.post(url, json=payload, headers=self.headers)
         res = response.json()
@@ -343,7 +343,7 @@ class RedisCallManager:
 
     def get_business_services(self, business_id: int, language: str) -> Dict:
         """Get services offered by a business."""
-        url = f"{self.base_url}/services/list"
+        url = f"{self.base_url}/api/services/list"
         payload = {
             "business_id": business_id,
             "language": language,
@@ -355,7 +355,7 @@ class RedisCallManager:
     def get_customer_appointments(self, customer_id: int, business_id: int,
                                   day: str, language: str) -> List[Dict]:
         """Get customer appointments with error handling."""
-        url = f"{self.base_url}/appointments/search"
+        url = f"{self.base_url}/api/appointments/search"
         payload = {
             "business_id": business_id,
             "customer_id": customer_id,

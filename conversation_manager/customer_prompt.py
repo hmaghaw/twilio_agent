@@ -16,7 +16,7 @@ env_path = Path(__file__).parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
 
 # Get API base URL from environment variables with fallback
-API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000/api')
+API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
 
 @log_execution_time
 class CustomerPrompt:
@@ -66,12 +66,12 @@ class CustomerPrompt:
         Returns:
             Dict[str, Any]: A dictionary containing all translations
         """
-        url = f"{self.base_url}/translations/all"
+        url = f"{self.base_url}/api/translations/all"
         response = requests.get(url,headers=self.headers)
         response.raise_for_status()  # Raise an exception for bad status codes
         return response.json()
 
-    @log_execution_time
+    #@log_execution_time
     def get_translation(self, phrase):
         if phrase in self.translations:
             return self.translations[phrase][self.language]
@@ -113,7 +113,7 @@ class CustomerPrompt:
             str: Formatted string of working hours for each day of the week
         """
         result = ""
-        url = f"{self.base_url}/business-hours/get"
+        url = f"{self.base_url}/api/business-hours/get"
         payload = {
             "business_id": self.call_meta['business']['business_id']
         }
@@ -381,7 +381,7 @@ Always reply in the customer's preferred language once it is known.
         customer_id = self.call_meta['customer']['customer_id']
         business_id = self.call_meta['business']['business_id']
         start_time = f"{date}T{time}"
-        url = f"{self.base_url}/appointments"
+        url = f"{self.base_url}/api/appointments"
         payload = {
             "business_id": business_id,
             "customer_id": customer_id,
@@ -401,13 +401,13 @@ Always reply in the customer's preferred language once it is known.
         
     def update_appointment(self, appointment_id: int, date: str, time: str):
         """Update an existing appointment."""
-        url = f"{self.base_url}/appointments"
+        url = f"{self.base_url}/api/appointments"
         payload = {
             "appointment_id": appointment_id,
             "date": date,
             "time": time
         }
-        response = requests.put(url, json=payload)
+        response = requests.put(url, json=payload, headers=self.headers)
         res = response.json()
         
         if 'success' in res:
@@ -418,11 +418,11 @@ Always reply in the customer's preferred language once it is known.
         
     def cancel_appointment(self, appointment_id: int):
         """Cancel an existing appointment."""
-        url = f"{self.base_url}/appointments"
+        url = f"{self.base_url}/api/appointments"
         payload = {
             "appointment_id": appointment_id
         }
-        response = requests.delete(url, json=payload)
+        response = requests.delete(url, json=payload, headers=self.headers)
         res = response.json()
         
         if 'success' in res:
@@ -433,13 +433,13 @@ Always reply in the customer's preferred language once it is known.
         
     def update_customer(self, customer_id: int, first_name: str, last_name: str):
         """Update customer information."""
-        url = f"{self.base_url}/customers"
+        url = f"{self.base_url}/api/customers"
         payload = {
             "customer_id": customer_id,
             "first_name": first_name,
             "last_name": last_name
         }
-        response = requests.put(url, json=payload)
+        response = requests.put(url, json=payload, headers=self.headers)
         res = response.json()
         
         if 'success' in res:
@@ -450,7 +450,7 @@ Always reply in the customer's preferred language once it is known.
 
     def update_customer_language(self, customer_id: int, language: str):
         """Update customer's preferred language."""
-        url = f"{self.base_url}/customers"
+        url = f"{self.base_url}/api/customers"
         payload = {
             "customer_id": customer_id,
             "language": language

@@ -14,7 +14,7 @@ env_path = Path(__file__).parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
 
 # Constants
-API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000/api')
+API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
 
 HEADERS = {
     "Content-Type": "application/json"

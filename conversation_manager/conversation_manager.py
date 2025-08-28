@@ -35,12 +35,7 @@ DEFAULT_MAX_TOKENS = 150
 DEFAULT_TEMPERATURE = 0.7
 DEFAULT_MAX_RETRIES = 3
 DEFAULT_TIMEOUT_SECONDS = 30
-API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000/api')
-HEADERS = {
-    "Content-Type": "application/json"
-    #,"Authorization": ""  # Will be set by set_auth_token
-}
-
+API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
 
 class ConversationManager():
     @log_execution_time
@@ -54,8 +49,9 @@ class ConversationManager():
         
         # Set auth token if available
         auth_token = self.generate_jwt_token()
+        self.headers = {"Content-Type": "application/json"}
         if auth_token:
-            HEADERS["Authorization"] = f"Bearer {auth_token}"
+            self.headers["Authorization"] = f"Bearer {auth_token}"
             
         # Initialize RedisCallManager
         self.redis = RedisCallManager(
@@ -63,7 +59,7 @@ class ConversationManager():
             business_phone=business_phone,
             customer_phone=customer_phone,
             base_url=API_BASE_URL,
-            headers=HEADERS
+            headers=self.headers
         )
         
         # Set up OpenAI API
@@ -146,7 +142,7 @@ class ConversationManager():
     def is_business_admin_phone(self):
         return False
         # """Check if the current phone number is a business admin."""
-        # url = f"{self.base_url}/call-meta/is_business_admin_phone"
+        # url = f"{self.base_url}/api/call-meta/is_business_admin_phone"
         # payload = {
         #     "business_phone": self.business_phone,
         #     "customer_phone": self.customer_phone
@@ -249,12 +245,12 @@ class ConversationManager():
     #     self.call_meta = self.call_meta_redis.get_call_meta()
     #     self.prompt_class.set_call_meta(self.call_meta)
     #     content = self.prompt_class.prepare_system_prompt(self.call_meta['customer']['language'])
-    #     url = f"{API_BASE_URL}/call-conversation/update-system-prompt"
+    #     url = f"{API_BASE_URL}/api/call-conversation/update-system-prompt"
     #     payload = {
     #         "call_sid": self.call_sid,
     #         "content": content
     #     }
-    #     response = requests.post(url, json=payload, headers=HEADERS)
+    #     response = requests.post(url, json=payload, headers=self.headers)
     #     conversation = response.json()
 
     @log_execution_time
@@ -274,7 +270,7 @@ class ConversationManager():
         Returns:
             Dict containing the status of the operation or error message
         """
-        url = f"{self.base_url}/call-conversation/add"
+        url = f"{self.base_url}/api/call-conversation/add"
         if function_name is None:
             payload = {
                 "call_sid": call_sid,
@@ -321,11 +317,11 @@ class ConversationManager():
             - name: Optional function name (for function calls)
             - function_call: Optional function call details
         """
-        url = f"{API_BASE_URL}/call-conversation/list"
+        url = f"{API_BASE_URL}/api/call-conversation/list"
         payload = {
             "call_sid": self.call_sid
         }
-        response = requests.post(url, json=payload, headers=HEADERS)
+        response = requests.post(url, json=payload, headers=self.headers)
         conversation = response.json()
 
         if 'error' in conversation:
@@ -531,9 +527,9 @@ class ConversationManager():
             "call_start": meta['call_start'],
             "call_end": meta['call_end']
         }
-        url = f"{API_BASE_URL}/call-meta/create"
+        url = f"{API_BASE_URL}/api/call-meta/create"
         try:
-            response = requests.post(url, json=request_body, headers=HEADERS)
+            response = requests.post(url, json=request_body, headers=self.headers)
             response.raise_for_status()
             logger.info(f"✅ Call meta saved successfully for {call_sid}")
             return True
@@ -548,9 +544,9 @@ class ConversationManager():
             "call_sid": call_sid,
             "messages": messages
         }
-        url = f"{API_BASE_URL}/call-conversation/save-bulk-messages"
+        url = f"{API_BASE_URL}/api/call-conversation/save-bulk-messages"
         try:
-            response = requests.post(url, json=request_body, headers=HEADERS, timeout=10)
+            response = requests.post(url, json=request_body, headers=self.headers, timeout=10)
             response.raise_for_status()
             logger.info(f"✅ Conversation saved successfully for {call_sid}")
             return True
