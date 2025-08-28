@@ -196,19 +196,17 @@ class RedisCallManager:
 
     def get_business_language_default_voice(self, business_id, language):
         voice =  {}
-        url = f"{self.base_url}/api/business/language_voices"
-        payload = {"business_id": business_id}
+        url = f"{self.base_url}/api/business/language/voice"
+        payload = {"business_id": business_id,
+                   "language_code": language}
         response = requests.post(url, json=payload, headers=self.headers)
         res = response.json()
-        for item in res:
-            if item["language_code"] == language:
-                voice = {
-                    "language_code": language,
-                    "voice_language": f"{language}-{item['region_code']}",
-                    "voice_name": item["voice_name"],
-                    "language_name": item["language_name"]
-                }
-                return voice
+        voice = {
+            "language_code": res['data']['language_code'],
+            "voice_language": res['data']['voice_language'],
+            "voice_name": res['data']['voice_name'],
+            "language_name": res['data']['language_name']
+        }
         return voice
 
     def create_call_meta(self, business_phone: str = None, customer_phone: str = None) -> Dict:
