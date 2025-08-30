@@ -126,7 +126,7 @@ class CustomerPrompt:
             else:
                 open_time = self.convert_24_to_12(working_hour['open_time'])
                 close_time = self.convert_24_to_12(working_hour['close_time'])
-                result = result + f"## {day_of_week}: {open_time} – {close_time}\n"
+                result = result + f"{day_of_week}: {open_time} – {close_time}\n"
         return result
 
     def prompt_intro(self):
@@ -231,7 +231,9 @@ Always reply in the customer's preferred language once it is known.
 
         if self.call_meta['customer']['first_name'] == 'Guest':
             result += "- " + self.get_translation("If booking: 'Great! May I have your name, please?'") + "\n"
-        result += f"- " + self.get_translation("We're open until 7 PM today. Would you like something this afternoon?") + "\n"
+        #result += f"- " + self.get_translation("We're open until 7 PM today. Would you like something this afternoon?") + "\n"
+        result += f"- " + self.get_translation("On Friday, we are open 9 AM to 5 PM.") + "\n"
+        result += f"- " + self.get_translation("On Saturday, we are closed.") + "\n"
         result += f"- " + self.get_translation("When would you like to come in?") + "\n"
         result += f"- " + self.get_translation("Please feel free to call us on our phone:") + self.call_meta['business']['business_phone']+ ".\n"
         return result
@@ -241,6 +243,10 @@ Always reply in the customer's preferred language once it is known.
         result = f"# {title}\n"
         result += self.get_translation("Keep replies short, polite, and helpful.")+"\n"
         result += self.get_translation("If the customer says 'No' after 'Do you need anything else?', call function: hangup_call()")+"\n"
+        result += self.get_translation("Always use the BUSINESS WORKING HOURS section as the single source of truth.")+"\n"
+        result += self.get_translation("Do not infer or assume extra rules.")+"\n"
+        result += self.get_translation("Do not mention appointments or availability when answering working hours. ")+"\n"
+        result += self.get_translation("Do not combine appointment information with working hours unless the customer explicitly asks about their appointment.")+"\n"
 
         return result
 
