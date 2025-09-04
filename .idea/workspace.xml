@@ -4,10 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Select the correct default voice of the business language">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Fix prompt hallucination issue">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -299,15 +297,7 @@
       <workItem from="1756147095236" duration="158000" />
       <workItem from="1756147267695" duration="603000" />
       <workItem from="1756297983970" duration="12000" />
-      <workItem from="1756351080424" duration="30923000" />
-    </task>
-    <task id="LOCAL-00054" summary="prepare the code to accomodate the prompts for business admin">
-      <option name="closed" value="true" />
-      <created>1752627627511</created>
-      <option name="number" value="00054" />
-      <option name="presentableId" value="LOCAL-00054" />
-      <option name="project" value="LOCAL" />
-      <updated>1752627627511</updated>
+      <workItem from="1756351080424" duration="35768000" />
     </task>
     <task id="LOCAL-00055" summary="business_admin_prompt.py">
       <option name="closed" value="true" />
@@ -693,7 +683,15 @@
       <option name="project" value="LOCAL" />
       <updated>1756396951764</updated>
     </task>
-    <option name="localTasksCounter" value="103" />
+    <task id="LOCAL-00103" summary="Fix prompt hallucination issue">
+      <option name="closed" value="true" />
+      <created>1756577101580</created>
+      <option name="number" value="00103" />
+      <option name="presentableId" value="LOCAL-00103" />
+      <option name="project" value="LOCAL" />
+      <updated>1756577101580</updated>
+    </task>
+    <option name="localTasksCounter" value="104" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -711,7 +709,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="optemize performance by making the Get_translation function reads from a dict" />
     <MESSAGE value="Adding the performance_utils.py" />
     <MESSAGE value="Moving the conversation tracking to Redis" />
     <MESSAGE value="moving call meta to Redis" />
@@ -736,7 +733,8 @@
     <MESSAGE value="Make sure that all API's are called with Autherization" />
     <MESSAGE value="Make tha language of the user take precedence of the default language of the line" />
     <MESSAGE value="Select the correct default voice of the business language" />
-    <option name="LAST_COMMIT_MESSAGE" value="Select the correct default voice of the business language" />
+    <MESSAGE value="Fix prompt hallucination issue" />
+    <option name="LAST_COMMIT_MESSAGE" value="Fix prompt hallucination issue" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
