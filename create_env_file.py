@@ -186,7 +186,17 @@ if __name__ == "__main__":
             secret_name = "prod/polydial/keys"
         else:
             secret_name = "dev/polydial/keys"
-        create_env_from_template(secret_name, environment, output_file)
+        
+        # First try to get the secret from AWS
+        try:
+            secret_data = get_secret(secret_name)
+            print(f"✅ Successfully retrieved secrets from AWS")
+        except Exception as e:
+            print(f"⚠️  Could not retrieve secrets from AWS: {e}")
+            print("⚠️  Using empty secrets. Please update the .env file manually.")
+            secret_data = {}
+            
+        create_env_from_template(secret_data, environment, output_file)
     except Exception as e:
         print(f"Error: {e}")
         sys.exit(1)
