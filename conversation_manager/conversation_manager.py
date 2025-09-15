@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo  # Python 3.9+
 #from conversation_manager.call_meta import CallMeta
 from conversation_manager.customer_prompt import CustomerPrompt
 from conversation_manager.redis_call_manager import RedisCallManager
+from . import utils
 from conversation_manager.business_admin_prompt import BusinessAdminPrompt
 # Load environment variables from the root .env file
 env_path = Path(__file__).parent.parent / '.env'
@@ -48,7 +49,7 @@ class ConversationManager():
         self.supported_languages = ["ar", "en", "fr", "zh"]
         
         # Set auth token if available
-        auth_token = self.generate_jwt_token()
+        auth_token = utils.generate_jwt_token()
         self.headers = {"Content-Type": "application/json"}
         if auth_token:
             self.headers["Authorization"] = f"Bearer {auth_token}"
@@ -80,17 +81,8 @@ class ConversationManager():
             )
         )
 
-        if self.is_business_admin_phone():
-            self.call_meta = self.get_call_meta(
-                call_sid=self.call_sid,
-                business_phone=self.business_phone,
-                customer_phone=self.customer_phone,
-                is_business_admin=True
-            )
-            self.enriched_functions = self.load_enriched_functions('business_admin_functions.json')
-            self.functions = self.extract_openai_function_fields()
-            self.prompt_class = BusinessAdminPrompt(self.call_meta)
-            self.system_prompt = self.prompt_class.prepare_system_prompt()
+        if False:
+            pass
         else:
             # Get or create call metadata
             self.call_meta = self.redis.get_call_meta()
@@ -110,47 +102,12 @@ class ConversationManager():
                 self.call_messages = self.redis.get_call_conversation()
         #self.call_messages = self.initiate_system_prompt()
 
-    def generate_jwt_token(self, validity=8640):  # -8640000
-        import jwt
-        from jwt import ExpiredSignatureError, InvalidTokenError
-        import os
-        import time
-        """Generate JWT token for user"""
-        payload = {
-            'user_id': 999,
-            'email': "hanyelgaml@ideationmax.com",
-            'business_id': 999,
-            'role': "admin",
-            'exp': int(time.time()) + validity,  # expires in 24 hours
-            'iat': int(time.time())
-        }
-        SECRET_KEY = os.getenv('JWT_SECRET_KEY')
-        token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')
-        return token
-
-
     def get_conversation_voice(self):
         result={
             'voice_language' : self.call_meta['voice']['voice_language'],
             'voice_name' : self.call_meta['voice']['voice_name']
         }
         return result
-
-    @log_execution_time
-    def is_business_admin_phone(self):
-        return False
-        # """Check if the current phone number is a business admin."""
-        # url = f"{self.base_url}/api/call-meta/is_business_admin_phone"
-        # payload = {
-        #     "business_phone": self.business_phone,
-        #     "customer_phone": self.customer_phone
-        # }
-        # response = requests.post(url, json=payload)
-        # res = response.json()
-        #
-        # if 'admin_phone' in res:
-        #     return res['admin_phone']
-        # return False
 
     def convert_datetime(self, date_str: str, tz_name: str) -> str:
         """
