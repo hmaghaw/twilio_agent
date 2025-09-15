@@ -12,6 +12,7 @@ from .performance_utils import log_execution_time
 from conversation_manager.redis_call_manager import RedisCallManager
 from . import utils
 from .common_functions import CommonFunctions
+from .common_prompt_functions import CommonPromptFunctions
 
 # Load environment variables from the root .env file
 env_path = Path(__file__).parent.parent / '.env'
@@ -37,10 +38,20 @@ class CustomerPrompt:
         self.language = self.call_meta['voice']['language']
         self.translations = self.get_all_translations()
         self.redis_call_manager = RedisCallManager(call_sid=call_sid)
+        
+        # Initialize common functions
         self.common_functions = CommonFunctions(
             base_url=self.base_url,
             headers=self.headers,
             redis_call_manager=self.redis_call_manager
+        )
+        
+        # Initialize common prompt functions
+        self.prompt_functions = CommonPromptFunctions(
+            base_url=self.base_url,
+            headers=self.headers,
+            get_translation=self.get_translation,
+            call_meta=self.call_meta
         )
 
     def set_call_meta(self, call_meta):
@@ -65,31 +76,6 @@ class CustomerPrompt:
             return self.translations[phrase][self.language]
         else:
             return phrase
-
-    @log_execution_time
-    def get_business_working_hours(self):
-        """
-        Retrieve and format the business working hours.
-        
-        Returns:
-            str: Formatted string of working hours for each day of the week
-        """
-        result = ""
-        url = f"{self.base_url}/api/business-hours/get"
-        payload = {
-            "business_id": self.call_meta['business']['business_id']
-        }
-        response = requests.post(url, json=payload, headers=self.headers)
-        working_hours = response.json()
-        for working_hour in working_hours['data']:
-            day_of_week = self.get_translation(working_hour['day_of_week'])
-            if working_hour['is_closed']:
-                result = result + f"{day_of_week}: {self.get_translation('Closed')}\n"
-            else:
-                open_time = utils.convert_24_to_12(working_hour['open_time'], get_translation=self.get_translation)
-                close_time = utils.convert_24_to_12(working_hour['close_time'], get_translation=self.get_translation)
-                result = result + f"{day_of_week}: {open_time} – {close_time}\n"
-        return result
 
     def prompt_intro(self):
         #you_are = self.get_translation("you_are")
@@ -129,19 +115,6 @@ Always reply in the customer's preferred language once it is known.
 
         return result
 
-    def current_date_and_time(self):
-        today = utils.get_today_and_time(
-            timezone_str='US/Eastern',
-            get_translation=self.get_translation
-        )
-        title = self.get_translation("CURRENT DATE & TIME")
-        result = f"# {title}\n"
-        result += f"## {today}\n"
-        #result += self.get_translation("current_date_and_time")+"\n"
-        result += self.get_translation("timezone")+ " " + self.call_meta['business']['timezone']
-        #result += f"Use this information to provide time-aware responses, such as suggesting availability later today or referencing specific days (e.g., 'tomorrow', 'Friday afternoon').\n"
-        return result
-
     def greet_customer(self):
         title = self.get_translation("CUSTOMER INFORMATION")
         result = f"# {title}\n"
@@ -165,20 +138,6 @@ Always reply in the customer's preferred language once it is known.
             #     f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, "
             #     "Thanks for calling Luxe Hair Studio! How can I help you today?\n"
             # )
-        return result
-
-    def business_information(self):
-        title = self.get_translation("BUSINESS INFORMATION")
-        result = f"# {title}\n"
-
-        result += f"## {self.get_translation('Business Name')}: {self.call_meta['business']['business_name']}\n"
-        result += f"## {self.get_translation('Business Phone')}: {self.call_meta['business']['business_phone']}\n"
-        return result
-
-    def business_working_hours(self):
-        title = self.get_translation("BUSINESS WORKING HOURS")
-        result = f"# {title}\n"
-        result += self.get_business_working_hours()
         return result
 
     def services(self):
@@ -286,10 +245,10 @@ Always reply in the customer's preferred language once it is known.
     def prepare_system_prompt(self):
         result = self.prompt_intro()
         #result += self.multilingual_support()
-        result += self.current_date_and_time()
+        result += self.prompt_functions.current_date_and_time()
         result += self.greet_customer()
-        result += self.business_information()
-        result += self.business_working_hours()
+        result += self.prompt_functions.business_information()
+        result += self.prompt_functions.business_working_hours()
         result += self.appointments_for_customer()
         result += self.services() # Covered
         result += self.functions_calling_instructions() #Covered
