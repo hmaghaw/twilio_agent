@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 from .performance_utils import log_execution_time
 from conversation_manager.redis_call_manager import RedisCallManager
 from . import utils
+from .common_functions import CommonFunctions
 
 # Load environment variables from the root .env file
 env_path = Path(__file__).parent.parent / '.env'
@@ -36,6 +37,11 @@ class CustomerPrompt:
         self.language = self.call_meta['voice']['language']
         self.translations = self.get_all_translations()
         self.redis_call_manager = RedisCallManager(call_sid=call_sid)
+        self.common_functions = CommonFunctions(
+            base_url=self.base_url,
+            headers=self.headers,
+            redis_call_manager=self.redis_call_manager
+        )
 
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta
@@ -322,11 +328,11 @@ Always reply in the customer's preferred language once it is known.
         elif func_call.name == "cancel_appointment":
             return self.cancel_appointment(**args)
         elif func_call.name == "update_customer":
-            return self.update_customer(**args)
+            return self.common_functions.update_customer(**args)
         elif func_call.name == "update_customer_language":
-            return self.update_customer_language(**args)
+            return self.common_functions.update_customer_language(**args)
         elif func_call.name == "hangup_call":
-            return self.hangup_call(**args)
+            return self.common_functions.hangup_call(**args)
         else:
             raise ValueError(f"Unknown function: {func_call.name}")
             
@@ -395,39 +401,3 @@ Always reply in the customer's preferred language once it is known.
             self.update_system_prompt()
             return "Appointment cancelled successfully"
         return "An error occurred while cancelling the appointment"
-        
-    def update_customer(self, customer_id: int, first_name: str, last_name: str):
-        """Update customer information."""
-        url = f"{self.base_url}/api/customers"
-        payload = {
-            "customer_id": customer_id,
-            "first_name": first_name,
-            "last_name": last_name
-        }
-        response = requests.put(url, json=payload, headers=self.headers)
-        res = response.json()
-        
-        if 'success' in res:
-            self.redis_call_manager.update_customer_call_meta(first_name=first_name, last_name=last_name)
-            self.update_system_prompt()
-            return "Customer information updated successfully"
-        return "An error occurred while updating customer information"
-
-    def update_customer_language(self, customer_id: int, language: str):
-        """Update customer's preferred language."""
-        url = f"{self.base_url}/api/customers"
-        payload = {
-            "customer_id": customer_id,
-            "language": language
-        }
-        response = requests.put(url, json=payload)
-        res = response.json()
-
-        if 'success' in res:
-            self.redis_call_manager.update_customer_language_call_meta(language=language)
-            self.update_system_prompt()
-            return "update_customer_language"
-        return "An error occurred while updating customer language"
-
-    def hangup_call(self):
-        return "hangup"
