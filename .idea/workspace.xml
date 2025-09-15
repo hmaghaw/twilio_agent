@@ -4,9 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Clean Code">
-      <change afterPath="$PROJECT_DIR$/conversation_manager/common_functions.py" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Extract common prompt functions out of Customer prompt to make them resuable">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/conversation_manager/common_prompt_functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/common_prompt_functions.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -301,23 +301,7 @@
       <workItem from="1756297983970" duration="12000" />
       <workItem from="1756351080424" duration="37584000" />
       <workItem from="1757126805006" duration="16000" />
-      <workItem from="1757907649941" duration="4359000" />
-    </task>
-    <task id="LOCAL-00059" summary="Modify the prompt by adding language support">
-      <option name="closed" value="true" />
-      <created>1753303822943</created>
-      <option name="number" value="00059" />
-      <option name="presentableId" value="LOCAL-00059" />
-      <option name="project" value="LOCAL" />
-      <updated>1753303822943</updated>
-    </task>
-    <task id="LOCAL-00060" summary="Modify the prompt by adding language support">
-      <option name="closed" value="true" />
-      <created>1753307184650</created>
-      <option name="number" value="00060" />
-      <option name="presentableId" value="LOCAL-00060" />
-      <option name="project" value="LOCAL" />
-      <updated>1753307184650</updated>
+      <workItem from="1757907649941" duration="5956000" />
     </task>
     <task id="LOCAL-00061" summary="More strings translated">
       <option name="closed" value="true" />
@@ -695,7 +679,23 @@
       <option name="project" value="LOCAL" />
       <updated>1757937629035</updated>
     </task>
-    <option name="localTasksCounter" value="108" />
+    <task id="LOCAL-00108" summary="Extract common functions out of Customer prompt">
+      <option name="closed" value="true" />
+      <created>1757938435836</created>
+      <option name="number" value="00108" />
+      <option name="presentableId" value="LOCAL-00108" />
+      <option name="project" value="LOCAL" />
+      <updated>1757938435836</updated>
+    </task>
+    <task id="LOCAL-00109" summary="Extract common prompt functions out of Customer prompt to make them resuable">
+      <option name="closed" value="true" />
+      <created>1757938969379</created>
+      <option name="number" value="00109" />
+      <option name="presentableId" value="LOCAL-00109" />
+      <option name="project" value="LOCAL" />
+      <updated>1757938969380</updated>
+    </task>
+    <option name="localTasksCounter" value="110" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -713,8 +713,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Combining all redis operation in to one class" />
-    <MESSAGE value="Write the function to sync call_meta and call_messages with the database" />
     <MESSAGE value="Move all call meta to redis" />
     <MESSAGE value="combine all Environment Variables in one file" />
     <MESSAGE value="Create .env from secrets manager and based on the environment" />
@@ -738,7 +736,9 @@
     <MESSAGE value="Update the secrets from AWS Secrets Manager" />
     <MESSAGE value="Fix the file" />
     <MESSAGE value="Clean Code" />
-    <option name="LAST_COMMIT_MESSAGE" value="Clean Code" />
+    <MESSAGE value="Extract common functions out of Customer prompt" />
+    <MESSAGE value="Extract common prompt functions out of Customer prompt to make them resuable" />
+    <option name="LAST_COMMIT_MESSAGE" value="Extract common prompt functions out of Customer prompt to make them resuable" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -750,17 +750,17 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>384</line>
+          <line>290</line>
           <option name="timeStamp" value="186" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>365</line>
+          <line>271</line>
           <option name="timeStamp" value="187" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>399</line>
+          <line>305</line>
           <option name="timeStamp" value="188" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -795,7 +795,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>297</line>
+          <line>203</line>
           <option name="timeStamp" value="261" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -810,12 +810,12 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>367</line>
+          <line>273</line>
           <option name="timeStamp" value="270" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>324</line>
+          <line>230</line>
           <option name="timeStamp" value="271" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -830,7 +830,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>330</line>
+          <line>236</line>
           <option name="timeStamp" value="276" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -875,7 +875,7 @@
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/windsurf_01$dummy.coverage" NAME="dummy Coverage Results" MODIFIED="1755520226538" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
-    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1757938372732" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1757939791845" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$test_businesses.coverage" NAME="test_businesses Coverage Results" MODIFIED="1749411328028" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests" />
     <SUITE FILE_PATH="coverage/windsurf_01$websocket_server.coverage" NAME="websocket_server Coverage Results" MODIFIED="1753562500023" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/lang_detect_websocket" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />

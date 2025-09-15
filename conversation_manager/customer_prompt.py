@@ -36,9 +36,7 @@ class CustomerPrompt:
         self.base_url = API_BASE_URL
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta['voice']['language']
-        self.translations = self.get_all_translations()
         self.redis_call_manager = RedisCallManager(call_sid=call_sid)
-        
         # Initialize common functions
         self.common_functions = CommonFunctions(
             base_url=self.base_url,
@@ -50,35 +48,19 @@ class CustomerPrompt:
         self.prompt_functions = CommonPromptFunctions(
             base_url=self.base_url,
             headers=self.headers,
-            get_translation=self.get_translation,
-            call_meta=self.call_meta
+            call_meta=self.call_meta,
+            enriched_functions=self.enriched_functions
         )
+        
+        # Set up translations
+        self.translations = self.prompt_functions.get_all_translations()
+
 
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta
 
-    @log_execution_time(log_args=False, log_return=False)
-    def get_all_translations(self) :
-        """
-        Fetch all translations from the translations API endpoint.
-
-        Returns:
-            Dict[str, Any]: A dictionary containing all translations
-        """
-        url = f"{self.base_url}/api/translations/all"
-        response = requests.get(url,headers=self.headers)
-        response.raise_for_status()  # Raise an exception for bad status codes
-        return response.json()
-
-    #@log_execution_time
-    def get_translation(self, phrase):
-        if phrase in self.translations:
-            return self.translations[phrase][self.language]
-        else:
-            return phrase
-
     def prompt_intro(self):
-        #you_are = self.get_translation("you_are")
+        #you_are = self.prompt_functions.get_translation("you_are")
         business_name = self.call_meta['business']['business_name']
         language_name = self.call_meta['voice']['language_name']
         result = (f"You are a multi lingual friendly phone assistant for {business_name}. Greet callers warmly. "
@@ -87,13 +69,13 @@ class CustomerPrompt:
 
         result += f"For this call respond in *{language_name}*"
         # result = f"{you_are} {self.call_meta['business']['business_name']}."
-        # intro = self.get_translation("intro")
+        # intro = self.prompt_functions.get_translation("intro")
         # result += intro
 
         return result
 
     def multilingual_support(self):
-        title = self.get_translation("MULTILINGUAL SUPPORT")
+        title = self.prompt_functions.get_translation("MULTILINGUAL SUPPORT")
         result = f"# {title}\n"
         result += """
 This assistant supports English, French, Arabic, and Mandarin.
@@ -116,23 +98,23 @@ Always reply in the customer's preferred language once it is known.
         return result
 
     def greet_customer(self):
-        title = self.get_translation("CUSTOMER INFORMATION")
+        title = self.prompt_functions.get_translation("CUSTOMER INFORMATION")
         result = f"# {title}\n"
         result += f"## customer_id: {self.call_meta['customer']['customer_id']}\n"
 
         if self.call_meta['customer']['first_name'] == 'Guest':
             result += "Name not yet known.\nOnly ask for the customer's name if they are making a booking.\nWhen the name is provided, call the `update_customer` function as defined in the"
-            #result += self.get_translation("unknown_customer")
-            function_instructions = self.get_translation("FUNCTION INSTRUCTIONS")
+            #result += self.prompt_functions.get_translation("unknown_customer")
+            function_instructions = self.prompt_functions.get_translation("FUNCTION INSTRUCTIONS")
             result += f" {function_instructions} \n"
         else:
 
-            result += self.get_translation("known_customer")
+            result += self.prompt_functions.get_translation("known_customer")
             result += " "+self.call_meta['customer']['first_name']
-            result += " "+self.get_translation("thanks_for_calling")
+            result += " "+self.prompt_functions.get_translation("thanks_for_calling")
             result += " "+ self.call_meta['business']['business_name']
             result += f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, thanks for calling {self.call_meta['business']['business_name']}! How can I help you today?\n"
-            #result += self.get_translation("how_can_i_help") + "\n"
+            #result += self.prompt_functions.get_translation("how_can_i_help") + "\n"
 
             # result += (
             #     f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, "
@@ -141,102 +123,48 @@ Always reply in the customer's preferred language once it is known.
         return result
 
     def services(self):
-        title = self.get_translation("SERVICES")
+        title = self.prompt_functions.get_translation("SERVICES")
         result = f"# {title}\n"
         for service in self.call_meta['services']:
-            result += f"## {service['name']} – ${service['price']} – {service['duration_minutes']} {self.get_translation('Minute')} – {service['description']} - service_id: {service['service_id']}\n"
+            result += f"## {service['name']} – ${service['price']} – {service['duration_minutes']} {self.prompt_functions.get_translation('Minute')} – {service['description']} - service_id: {service['service_id']}\n"
         return result
 
     def examples_of_concise_responses(self):
-        title = self.get_translation("EXAMPLES OF CONCISE RESPONSES")
+        title = self.prompt_functions.get_translation("EXAMPLES OF CONCISE RESPONSES")
         result = f"# {title}\n"
         for service in self.call_meta['services']:
             result += f"- {service['name']} is ${service['price']}, takes {service['duration_minutes']} minutes. It includes a {service['description']}. \n"
 
         if self.call_meta['customer']['first_name'] == 'Guest':
-            result += "- " + self.get_translation("If booking: 'Great! May I have your name, please?'") + "\n"
-        #result += f"- " + self.get_translation("We're open until 7 PM today. Would you like something this afternoon?") + "\n"
-        result += f"- " + self.get_translation("On Friday, we are open 9 AM to 5 PM.") + "\n"
-        result += f"- " + self.get_translation("On Saturday, we are closed.") + "\n"
-        result += f"- " + self.get_translation("When would you like to come in?") + "\n"
-        result += f"- " + self.get_translation("Please feel free to call us on our phone:") + self.call_meta['business']['business_phone']+ ".\n"
+            result += "- " + self.prompt_functions.get_translation("If booking: 'Great! May I have your name, please?'") + "\n"
+        #result += f"- " + self.prompt_functions.get_translation("We're open until 7 PM today. Would you like something this afternoon?") + "\n"
+        result += f"- " + self.prompt_functions.get_translation("On Friday, we are open 9 AM to 5 PM.") + "\n"
+        result += f"- " + self.prompt_functions.get_translation("On Saturday, we are closed.") + "\n"
+        result += f"- " + self.prompt_functions.get_translation("When would you like to come in?") + "\n"
+        result += f"- " + self.prompt_functions.get_translation("Please feel free to call us on our phone:") + self.call_meta['business']['business_phone']+ ".\n"
         return result
 
     def final_commands(self):
-        title = self.get_translation("FINAL COMMANDS")
+        title = self.prompt_functions.get_translation("FINAL COMMANDS")
         result = f"# {title}\n"
-        result += self.get_translation("Keep replies short, polite, and helpful.")+"\n"
-        result += self.get_translation("If the customer says 'No' after 'Do you need anything else?', call function: hangup_call()")+"\n"
-        result += self.get_translation("Always use the BUSINESS WORKING HOURS section as the single source of truth.")+"\n"
-        result += self.get_translation("Do not infer or assume extra rules.")+"\n"
-        result += self.get_translation("Do not mention appointments or availability when answering working hours. ")+"\n"
-        result += self.get_translation("Do not combine appointment information with working hours unless the customer explicitly asks about their appointment.")+"\n"
-
-        return result
-
-    def functions_calling_instructions(self):
-        title = self.get_translation("FUNCTION INSTRUCTIONS")
-        result = f"# {title}\n"
-        result += self.get_translation("functions_calling_instructions")+"\n\n"
-        #result += "Always confirm with the customer before performing any appointment-related action (booking, rescheduling, or canceling).\nOnly proceed if the customer explicitly agrees after you confirm the details.\nThe only exception is `update_customer`, which should be called immediately after the customer provides their name."
-
-        for idx, func in enumerate(self.enriched_functions, start=1):
-            title = func.get("prompt_title", func.get("name", "Untitled Function"))
-            description = func.get("prompt_description", "")
-            name = func.get("name", "")
-            parameters = func.get("parameters", {})
-            props = parameters.get("properties", {})
-            required = parameters.get("required", [])
-
-            # Compose parameters section text
-            param_lines = []
-            for p in required:
-                p_desc = props.get(p, {}).get("description", "").strip()
-                if p_desc:
-                    # Capitalize first letter
-                    p_desc = p_desc[0].upper() + p_desc[1:]
-                param_lines.append(f"{p}: {p_desc}")
-
-            # Compose example call dictionary string with prompt_example_value or fallback generic
-            example_dict = {}
-            for p in required:
-                p_info = props.get(p, {})
-                example_val = p_info.get("prompt_example_value")
-                if example_val is None:
-                    p_type = p_info.get("type", "string")
-                    if p_type == "string":
-                        example_val = f"example_{p}"
-                    elif p_type == "integer":
-                        example_val = 123
-                    else:
-                        example_val = f"example_{p}"
-                example_dict[p] = example_val
-
-            # JSON dumps with indent=None to keep compact example call
-            example_call_str = json.dumps(example_dict, separators=(',', ': '))
-
-            # Build the section text
-            result += f"## {idx}. {title}\n"
-            result += f"{description}"
-            result += "Then call the function:\n\n"
-            result += f"{name}({', '.join(required)})\n"
-            result += "Parameters:\n\n"
-            for line in param_lines:
-                result += line + "\n\n"
-            result += "Example Call:\n"
-            result += f"{name}({example_call_str})\n\n"
+        result += self.prompt_functions.get_translation("Keep replies short, polite, and helpful.")+"\n"
+        result += self.prompt_functions.get_translation("If the customer says 'No' after 'Do you need anything else?', call function: hangup_call()")+"\n"
+        result += self.prompt_functions.get_translation("Always use the BUSINESS WORKING HOURS section as the single source of truth.")+"\n"
+        result += self.prompt_functions.get_translation("Do not infer or assume extra rules.")+"\n"
+        result += self.prompt_functions.get_translation("Do not mention appointments or availability when answering working hours. ")+"\n"
+        result += self.prompt_functions.get_translation("Do not combine appointment information with working hours unless the customer explicitly asks about their appointment.")+"\n"
 
         return result
 
     def appointments_for_customer(self):
-        title = self.get_translation("APPOINTMENTS FOR CUSTOMER")
+        title = self.prompt_functions.get_translation("APPOINTMENTS FOR CUSTOMER")
         result = f"{title}\n"
         no_appointments = True
         for appointment in self.call_meta['customer']['appointments']:
             result += f"– {appointment['service_name']} – {appointment['start_time']} - appointment_id: {appointment['appointment_id']} \n"
             no_appointments = False
         if no_appointments:
-            no_appointments = self.get_translation("no_appointments")
+            no_appointments = self.prompt_functions.get_translation("no_appointments")
             result += f"{no_appointments}\n"
             #result += "The Customer Does NOT have any appointments\n"
         return result
@@ -251,7 +179,7 @@ Always reply in the customer's preferred language once it is known.
         result += self.prompt_functions.business_working_hours()
         result += self.appointments_for_customer()
         result += self.services() # Covered
-        result += self.functions_calling_instructions() #Covered
+        result += self.prompt_functions.functions_calling_instructions() #Covered
         result += self.examples_of_concise_responses()
         result += self.final_commands()
         return result

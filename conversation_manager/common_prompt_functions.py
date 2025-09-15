@@ -1,5 +1,6 @@
 import requests
-from typing import Callable, Dict, Any
+import json
+from typing import Callable, Dict, Any, List
 
 class CommonPromptFunctions:
     """
@@ -7,21 +8,57 @@ class CommonPromptFunctions:
     This helps in reducing code duplication and centralizing common functionality.
     """
 
-    def __init__(self, base_url: str, headers: Dict[str, str], get_translation: Callable[[str], str], call_meta: Dict[str, Any]):
+    def __init__(self, base_url: str, headers: Dict[str, str], call_meta: Dict[str, Any],
+                 enriched_functions: List[Dict] = None):
         """
         Initialize the CommonPromptFunctions class.
 
         Args:
             base_url: The base URL for API requests
             headers: Dictionary of HTTP headers to be used for requests
-            get_translation: Function to translate text to the appropriate language
             call_meta: Dictionary containing call metadata including business and customer information
+            enriched_functions: List of function definitions with their metadata
         """
         self.base_url = base_url
         self.headers = headers
-        self.get_translation = get_translation
         self.call_meta = call_meta
         self.timezone = 'US/Eastern'
+        self.enriched_functions = enriched_functions or []
+        self._translations = None
+        self.language = self.call_meta['voice']['language']
+
+    def get_all_translations(self) -> Dict[str, Any]:
+        """
+        Fetch all translations from the translations API endpoint.
+        Caches the result to avoid repeated API calls.
+
+        Returns:
+            Dict[str, Any]: A dictionary containing all translations
+        """
+        if self._translations is None:
+            url = f"{self.base_url}/api/translations/all"
+            response = requests.get(url, headers=self.headers)
+            response.raise_for_status()
+            self._translations = response.json()
+        return self._translations
+
+    def get_translation(self, phrase: str) -> str:
+        """
+        Get translation for a given phrase in the current language.
+        
+        Args:
+            phrase: The phrase to translate
+            
+        Returns:
+            str: The translated phrase or the original phrase if no translation found
+        """
+        if not hasattr(self, 'language'):
+            self.language = self.call_meta['voice']['language']
+            
+        translations = self.get_all_translations()
+        if phrase in translations:
+            return translations[phrase].get(self.language, phrase)
+        return phrase
 
     def current_date_and_time(self) -> str:
         """
@@ -90,4 +127,58 @@ class CommonPromptFunctions:
         title = self.get_translation("BUSINESS WORKING HOURS")
         result = f"# {title}\n"
         result += self.get_business_working_hours()
+        return result
+
+    def functions_calling_instructions(self):
+        title = self.get_translation("FUNCTION INSTRUCTIONS")
+        result = f"# {title}\n"
+        result += self.get_translation("functions_calling_instructions")+"\n\n"
+        #result += "Always confirm with the customer before performing any appointment-related action (booking, rescheduling, or canceling).\nOnly proceed if the customer explicitly agrees after you confirm the details.\nThe only exception is `update_customer`, which should be called immediately after the customer provides their name."
+
+        for idx, func in enumerate(self.enriched_functions, start=1):
+            title = func.get("prompt_title", func.get("name", "Untitled Function"))
+            description = func.get("prompt_description", "")
+            name = func.get("name", "")
+            parameters = func.get("parameters", {})
+            props = parameters.get("properties", {})
+            required = parameters.get("required", [])
+
+            # Compose parameters section text
+            param_lines = []
+            for p in required:
+                p_desc = props.get(p, {}).get("description", "").strip()
+                if p_desc:
+                    # Capitalize first letter
+                    p_desc = p_desc[0].upper() + p_desc[1:]
+                param_lines.append(f"{p}: {p_desc}")
+
+            # Compose example call dictionary string with prompt_example_value or fallback generic
+            example_dict = {}
+            for p in required:
+                p_info = props.get(p, {})
+                example_val = p_info.get("prompt_example_value")
+                if example_val is None:
+                    p_type = p_info.get("type", "string")
+                    if p_type == "string":
+                        example_val = f"example_{p}"
+                    elif p_type == "integer":
+                        example_val = 123
+                    else:
+                        example_val = f"example_{p}"
+                example_dict[p] = example_val
+
+            # JSON dumps with indent=None to keep compact example call
+            example_call_str = json.dumps(example_dict, separators=(',', ': '))
+
+            # Build the section text
+            result += f"## {idx}. {title}\n"
+            result += f"{description}"
+            result += "Then call the function:\n\n"
+            result += f"{name}({', '.join(required)})\n"
+            result += "Parameters:\n\n"
+            for line in param_lines:
+                result += line + "\n\n"
+            result += "Example Call:\n"
+            result += f"{name}({example_call_str})\n\n"
+
         return result
