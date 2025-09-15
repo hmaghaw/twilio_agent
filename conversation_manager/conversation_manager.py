@@ -109,21 +109,6 @@ class ConversationManager():
         }
         return result
 
-    def convert_datetime(self, date_str: str, tz_name: str) -> str:
-        """
-        Convert a GMT date string like 'Mon, 18 Aug 2025 12:04:36 +0000'
-        into a formatted datetime string 'YYYY-MM-DD HH:MM:SS'
-        in the passed timezone (e.g., 'America/Toronto').
-        """
-        # Parse input string as datetime (with UTC offset)
-        dt = datetime.strptime(date_str, "%a, %d %b %Y %H:%M:%S %z")
-
-        # Convert to target timezone
-        dt_local = dt.astimezone(ZoneInfo(tz_name))
-
-        # Return formatted datetime string
-        return dt_local.strftime("%Y-%m-%d %H:%M:%S")
-
     @log_execution_time
     def load_enriched_functions(self, file_name) -> list:
         """Load function definitions from JSON config file and return only OpenAI-compliant fields."""
@@ -463,8 +448,8 @@ class ConversationManager():
         redis_call_manager = RedisCallManager(self.call_sid)
         self.call_meta['call_duration'] = duration
         self.call_meta['call_status'] = call_status
-        self.call_meta['call_start'] = self.convert_datetime(timestamp, "America/Toronto")
-        self.call_meta['call_end'] = self.convert_datetime(timestamp, "America/Toronto")
+        self.call_meta['call_start'] = utils.convert_datetime(timestamp, "America/Toronto")
+        self.call_meta['call_end'] = utils.convert_datetime(timestamp, "America/Toronto")
         self.call_meta['direction'] = direction
         self.save_call_meta_to_db(self.call_sid,self.call_meta)
         redis_call_manager.delete_call_meta()

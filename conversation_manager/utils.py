@@ -3,6 +3,7 @@ import time
 from datetime import datetime
 import jwt
 import pytz
+from zoneinfo import ZoneInfo  # Python 3.9+
 
 def generate_jwt_token(validity=8640):
     """Generate JWT token for user"""
@@ -71,3 +72,18 @@ def convert_24_to_12(time_24, get_translation=None):
     if formatted.startswith('0'):
         formatted = formatted[1:]
     return formatted
+
+def convert_datetime(date_str: str, tz_name: str) -> str:
+    """
+    Convert a GMT date string like 'Mon, 18 Aug 2025 12:04:36 +0000'
+    into a formatted datetime string 'YYYY-MM-DD HH:MM:SS'
+    in the passed timezone (e.g., 'America/Toronto').
+    """
+    # Parse input string as datetime (with UTC offset)
+    dt = datetime.strptime(date_str, "%a, %d %b %Y %H:%M:%S %z")
+
+    # Convert to target timezone
+    dt_local = dt.astimezone(ZoneInfo(tz_name))
+
+    # Return formatted datetime string
+    return dt_local.strftime("%Y-%m-%d %H:%M:%S")
