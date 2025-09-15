@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo  # Python 3.9+
 from conversation_manager.prompt_general import GeneralPrompt
 from conversation_manager.redis_call_manager import RedisCallManager
 from . import utils
-from conversation_manager.business_admin_prompt import BusinessAdminPrompt
+
 # Load environment variables from the root .env file
 env_path = Path(__file__).parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
