@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo  # Python 3.9+
 
 # Import the CallMeta class from the twilio_voice package
 #from conversation_manager.call_meta import CallMeta
-from conversation_manager.customer_prompt import CustomerPrompt
+from conversation_manager.customer_prompt import GeneralPrompt
 from conversation_manager.redis_call_manager import RedisCallManager
 from . import utils
 from conversation_manager.business_admin_prompt import BusinessAdminPrompt
@@ -89,7 +89,7 @@ class ConversationManager():
             self.enriched_functions = self.load_enriched_functions('customer_functions.json')
             self.functions = self.extract_openai_function_fields()
             # Initialize CustomerPrompt
-            self.prompt_class = CustomerPrompt(call_sid, self.call_meta, self.enriched_functions)
+            self.prompt_class = GeneralPrompt(call_sid, self.call_meta, self.enriched_functions)
             self.call_messages = self.redis.get_call_conversation()
             if not self.call_messages:
                 self.system_prompt = self.prompt_class.prepare_system_prompt()

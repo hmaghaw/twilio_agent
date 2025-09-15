@@ -22,7 +22,7 @@ load_dotenv(dotenv_path=env_path)
 API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
 
 @log_execution_time
-class CustomerPrompt:
+class GeneralPrompt:
     def __init__(self, call_sid, call_meta, enriched_functions):
         auth_token = utils.generate_jwt_token()
         self.headers = {"Content-Type": "application/json"}
@@ -47,7 +47,7 @@ class CustomerPrompt:
         # Initialize common prompt functions
         self.prompt_functions = CommonPromptFunctions(
             base_url=self.base_url,
-            headers=self.headers,  
+            headers=self.headers,
             call_meta=self.call_meta,
             enriched_functions=self.enriched_functions
         )
