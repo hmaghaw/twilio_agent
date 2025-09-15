@@ -4,8 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Fix prompt hallucination issue">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Fix the file">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/customer_prompt.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -33,7 +35,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="redis-conversation-store" />
+        <entry key="$PROJECT_DIR$" value="master" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -91,7 +93,7 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.lookFeel",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
     "vue.rearranger.settings.migration": "true"
   },
   "keyToStringList": {
@@ -115,7 +117,7 @@
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.main">
+  <component name="RunManager" selected="Python.chat_cli">
     <configuration name="chat_cli" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
@@ -229,8 +231,8 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Python.main" />
         <item itemvalue="Python.chat_cli" />
+        <item itemvalue="Python.main" />
         <item itemvalue="Docker.ngrok.ngrok: Compose Deployment" />
         <item itemvalue="Python.create_env_file" />
         <item itemvalue="Python.dummy" />
@@ -297,23 +299,9 @@
       <workItem from="1756147095236" duration="158000" />
       <workItem from="1756147267695" duration="603000" />
       <workItem from="1756297983970" duration="12000" />
-      <workItem from="1756351080424" duration="35768000" />
-    </task>
-    <task id="LOCAL-00055" summary="business_admin_prompt.py">
-      <option name="closed" value="true" />
-      <created>1752697384578</created>
-      <option name="number" value="00055" />
-      <option name="presentableId" value="LOCAL-00055" />
-      <option name="project" value="LOCAL" />
-      <updated>1752697384578</updated>
-    </task>
-    <task id="LOCAL-00056" summary="Update the customer_functions.json so it includes all the extra fields needed to automaticall generate the Functions Instructions in the prompt. There is a function that extracts only the needed files for openai">
-      <option name="closed" value="true" />
-      <created>1753198314921</created>
-      <option name="number" value="00056" />
-      <option name="presentableId" value="LOCAL-00056" />
-      <option name="project" value="LOCAL" />
-      <updated>1753198314921</updated>
+      <workItem from="1756351080424" duration="37584000" />
+      <workItem from="1757126805006" duration="16000" />
+      <workItem from="1757907649941" duration="2940000" />
     </task>
     <task id="LOCAL-00057" summary="Make function calling instructions based on the enriched functions.json">
       <option name="closed" value="true" />
@@ -691,7 +679,23 @@
       <option name="project" value="LOCAL" />
       <updated>1756577101580</updated>
     </task>
-    <option name="localTasksCounter" value="104" />
+    <task id="LOCAL-00104" summary="Update the secrets from AWS Secrets Manager">
+      <option name="closed" value="true" />
+      <created>1757013936329</created>
+      <option name="number" value="00104" />
+      <option name="presentableId" value="LOCAL-00104" />
+      <option name="project" value="LOCAL" />
+      <updated>1757013936329</updated>
+    </task>
+    <task id="LOCAL-00105" summary="Fix the file">
+      <option name="closed" value="true" />
+      <created>1757014286986</created>
+      <option name="number" value="00105" />
+      <option name="presentableId" value="LOCAL-00105" />
+      <option name="project" value="LOCAL" />
+      <updated>1757014286986</updated>
+    </task>
+    <option name="localTasksCounter" value="106" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -709,8 +713,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Adding the performance_utils.py" />
-    <MESSAGE value="Moving the conversation tracking to Redis" />
     <MESSAGE value="moving call meta to Redis" />
     <MESSAGE value="Combining all redis operation in to one class" />
     <MESSAGE value="Write the function to sync call_meta and call_messages with the database" />
@@ -734,7 +736,9 @@
     <MESSAGE value="Make tha language of the user take precedence of the default language of the line" />
     <MESSAGE value="Select the correct default voice of the business language" />
     <MESSAGE value="Fix prompt hallucination issue" />
-    <option name="LAST_COMMIT_MESSAGE" value="Fix prompt hallucination issue" />
+    <MESSAGE value="Update the secrets from AWS Secrets Manager" />
+    <MESSAGE value="Fix the file" />
+    <option name="LAST_COMMIT_MESSAGE" value="Fix the file" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -746,17 +750,17 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>419</line>
+          <line>401</line>
           <option name="timeStamp" value="186" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>400</line>
+          <line>382</line>
           <option name="timeStamp" value="187" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>434</line>
+          <line>416</line>
           <option name="timeStamp" value="188" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -791,7 +795,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>332</line>
+          <line>314</line>
           <option name="timeStamp" value="261" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -806,12 +810,12 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>402</line>
+          <line>384</line>
           <option name="timeStamp" value="270" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>359</line>
+          <line>341</line>
           <option name="timeStamp" value="271" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -826,12 +830,12 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>447</line>
+          <line>429</line>
           <option name="timeStamp" value="275" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/customer_prompt.py</url>
-          <line>365</line>
+          <line>347</line>
           <option name="timeStamp" value="276" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">

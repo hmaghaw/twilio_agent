@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 
 from .performance_utils import log_execution_time
 from conversation_manager.redis_call_manager import RedisCallManager
+from . import utils
 
 # Load environment variables from the root .env file
 env_path = Path(__file__).parent.parent / '.env'
@@ -21,7 +22,7 @@ API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
 @log_execution_time
 class CustomerPrompt:
     def __init__(self, call_sid, call_meta, enriched_functions):
-        auth_token = self.generate_jwt_token()
+        auth_token = utils.generate_jwt_token()
         self.headers = {"Content-Type": "application/json"}
         if auth_token:
             self.headers["Authorization"] = f"Bearer {auth_token}"
@@ -33,27 +34,8 @@ class CustomerPrompt:
         self.base_url = API_BASE_URL
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta['voice']['language']
-        #self.call_meta_class = CallMeta(call_sid=call_sid)
         self.translations = self.get_all_translations()
         self.redis_call_manager = RedisCallManager(call_sid=call_sid)
-
-    def generate_jwt_token(self, validity=8640):  # -8640000
-        import jwt
-        from jwt import ExpiredSignatureError, InvalidTokenError
-        import os
-        import time
-        """Generate JWT token for user"""
-        payload = {
-            'user_id': 999,
-            'email': "hanyelgaml@ideationmax.com",
-            'business_id': 999,
-            'role': "admin",
-            'exp': int(time.time()) + validity,  # expires in 24 hours
-            'iat': int(time.time())
-        }
-        SECRET_KEY = os.getenv('JWT_SECRET_KEY')
-        token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')
-        return token
 
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta
