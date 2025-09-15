@@ -1,7 +1,15 @@
 import requests
 import json
-from typing import Callable, Dict, Any, List
+import os
+import logging
 
+from typing import Callable, Dict, Any, List
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 class CommonPromptFunctions:
     """
     A class containing common prompt-related functions that can be used across different prompt classes.

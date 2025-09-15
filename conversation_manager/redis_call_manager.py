@@ -257,6 +257,7 @@ class RedisCallManager:
             "call_status": "",
             "business": {
                 "business_id": business_id,
+                "business_type":business_data.get('business_type','general'),
                 "business_phone": business_phone,
                 "business_name": business_data.get('name', ''),
                 "timezone": business_data.get('timezone', ''),

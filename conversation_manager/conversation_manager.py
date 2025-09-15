@@ -80,27 +80,23 @@ class ConversationManager():
                 limits=httpx.Limits(max_keepalive_connections=5, max_connections=10)
             )
         )
-
-        if False:
-            pass
-        else:
+        self.call_meta = self.redis.get_call_meta()
+        if not self.call_meta:
+            self.call_meta = self.redis.create_call_meta()
+        business_type = self.call_meta['business']['business_type']
+        if business_type == "general":
             # Get or create call metadata
-            self.call_meta = self.redis.get_call_meta()
-            if not self.call_meta:
-                self.call_meta = self.redis.create_call_meta()
-                
             self.enriched_functions = self.load_enriched_functions('customer_functions.json')
             self.functions = self.extract_openai_function_fields()
-            
             # Initialize CustomerPrompt
             self.prompt_class = CustomerPrompt(call_sid, self.call_meta, self.enriched_functions)
             self.call_messages = self.redis.get_call_conversation()
-            
             if not self.call_messages:
                 self.system_prompt = self.prompt_class.prepare_system_prompt()
                 self.redis.update_system_prompt(self.system_prompt)
                 self.call_messages = self.redis.get_call_conversation()
-        #self.call_messages = self.initiate_system_prompt()
+        elif business_type == "restaurant":
+            pass
 
     def get_conversation_voice(self):
         result={
@@ -108,6 +104,8 @@ class ConversationManager():
             'voice_name' : self.call_meta['voice']['voice_name']
         }
         return result
+
+
 
     @log_execution_time
     def load_enriched_functions(self, file_name) -> list:

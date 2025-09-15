@@ -47,7 +47,7 @@ class CustomerPrompt:
         # Initialize common prompt functions
         self.prompt_functions = CommonPromptFunctions(
             base_url=self.base_url,
-            headers=self.headers,
+            headers=self.headers,  
             call_meta=self.call_meta,
             enriched_functions=self.enriched_functions
         )
