@@ -60,32 +60,6 @@ class CustomerPrompt:
         else:
             return phrase
 
-    def get_today_and_time(self):
-        now = datetime.now(self.timezone)
-
-        day_of_week = self.get_translation(now.strftime('%A'))
-        month = self.get_translation(now.strftime('%B'))
-        day = now.day
-        year = now.year
-        hour_12 = int(now.strftime('%I'))  # integer hour without leading zero
-        minute = now.strftime('%M')
-        am_pm = self.get_translation(now.strftime('%p'))
-
-        output = f"{day_of_week}, {year}-{month}-{day} , {hour_12}:{minute} {am_pm}"
-        return output
-
-    def convert_24_to_12(self, time_24):
-        # Parse 24-hour time with seconds
-        t = datetime.strptime(time_24, "%H:%M")
-        # Format to 12-hour time without seconds, with AM/PM
-        formatted = t.strftime("%I:%M %p")
-        formatted = formatted.replace("AM", self.get_translation("AM"))
-        formatted = formatted.replace("PM", self.get_translation("PM"))
-        # Remove leading zero from hour on Windows
-        if formatted.startswith('0'):
-            formatted = formatted[1:]
-        return formatted
-
     @log_execution_time
     def get_business_working_hours(self):
         """
@@ -106,8 +80,8 @@ class CustomerPrompt:
             if working_hour['is_closed']:
                 result = result + f"{day_of_week}: {self.get_translation('Closed')}\n"
             else:
-                open_time = self.convert_24_to_12(working_hour['open_time'])
-                close_time = self.convert_24_to_12(working_hour['close_time'])
+                open_time = utils.convert_24_to_12(working_hour['open_time'], get_translation=self.get_translation)
+                close_time = utils.convert_24_to_12(working_hour['close_time'], get_translation=self.get_translation)
                 result = result + f"{day_of_week}: {open_time} – {close_time}\n"
         return result
 
@@ -150,7 +124,10 @@ Always reply in the customer's preferred language once it is known.
         return result
 
     def current_date_and_time(self):
-        today = self.get_today_and_time()
+        today = utils.get_today_and_time(
+            timezone_str='US/Eastern',
+            get_translation=self.get_translation
+        )
         title = self.get_translation("CURRENT DATE & TIME")
         result = f"# {title}\n"
         result += f"## {today}\n"
