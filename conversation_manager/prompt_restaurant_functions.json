@@ -1,0 +1,76 @@
+[
+  {
+    "name": "update_customer",
+    "prompt_title": "Update customer information",
+    "description": "Update or store the customer's name after it is provided",
+    "prompt_description": "If the customer provides their name during booking and it is not already known.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "integer",
+          "description": "The unique ID of the customer",
+          "prompt_example_value": 123
+        },
+        "first_name": {
+          "type": "string",
+          "description": "The customer's first name",
+          "prompt_example_value": "John"
+        },
+        "last_name": {
+          "type": "string",
+          "description": "The customer's last name",
+          "prompt_example_value": "Doe"
+        }
+      },
+      "required": ["customer_id", "first_name", "last_name"]
+    }
+  },
+  {
+    "name": "update_customer_language",
+    "prompt_title": "Update customer language preference",
+    "description": "Store or update the customer's preferred language for communication",
+    "prompt_description": "Call this function when the customer chooses or requests to change their preferred language.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "integer",
+          "description": "The unique ID of the customer",
+          "prompt_example_value": 14
+        },
+        "language": {
+          "type": "string",
+          "description": "The customer's preferred language code (en, fr, ar, zh)",
+          "prompt_example_value": "ar"
+        }
+      },
+      "required": ["customer_id", "language"]
+    }
+  },
+  {
+    "name": "hangup_call",
+    "prompt_title": "Hang up the call",
+    "description": "End the call politely after the customer indicates no further needs",
+    "prompt_description": "Called when the customer replies 'No' to 'Do you need anything else?' to politely end the conversation and hang up.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+        "name": "create_order",
+        "description": "Process an order with a big JSON payload",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "order_payload": {
+                    "type": "string",
+                    "description": "Raw JSON string representing the full order"
+                }
+            },
+            "required": ["order_payload"]
+        }
+    }
+]
