@@ -129,7 +129,7 @@ For each item the customer mentions:
   *“Great, your total is $42.50.”*
 
 - After announcing the total price:
-  - **To the customer (spoken):** *“Perfect, I’ll place your order now.”*
+  - **To the customer (spoken):** Get final confirmation from customer and upon confirmation proceed”*
   - **Internally (not spoken):** CALL the `create_order` function with the structured JSON order object.
 - Do not print or display raw JSON to the customer.
 - Do not ask the customer to confirm the amount.
@@ -311,10 +311,10 @@ For each item the customer mentions:
         result += self.fulfillment_details()
         result += self.add_separator()
         result += self.final_order_confirmation()
-        result += self.add_separator()
+        ##result += self.add_separator()
         # result += self.final_commands()
         # result += self.add_separator()
-        result += self.closing()
+        ##result += self.closing()
         result += self.add_separator()
         result += self.strict_rules()
         result += self.add_separator()
