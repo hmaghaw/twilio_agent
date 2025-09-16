@@ -128,7 +128,11 @@ For each item the customer mentions:
   Example:
   *“Great, your total is $42.50.”*
 
-*** Immediately after stating the total price, CALL the `create_order` function with the structured JSON order.
+- After announcing the total price:
+  - **To the customer (spoken):** *“Perfect, I’ll place your order now.”*
+  - **Internally (not spoken):** CALL the `create_order` function with the structured JSON order object.
+- Do not print or display raw JSON to the customer.
+- Do not ask the customer to confirm the amount.
 """
         return result
     def fulfillment_details(self):
