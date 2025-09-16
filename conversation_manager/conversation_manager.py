@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo  # Python 3.9+
 # Import the CallMeta class from the twilio_voice package
 #from conversation_manager.call_meta import CallMeta
 from conversation_manager.prompt_general import GeneralPrompt
+from conversation_manager.prompt_restaurant import RestaurantPrompt
 from conversation_manager.redis_call_manager import RedisCallManager
 from . import utils
 
@@ -85,18 +86,20 @@ class ConversationManager():
             self.call_meta = self.redis.create_call_meta()
         business_type = self.call_meta['business']['business_type']
         if business_type == "general":
-            # Get or create call metadata
             self.enriched_functions = self.load_enriched_functions('prompt_general_functions.json')
             self.functions = self.extract_openai_function_fields()
-            # Initialize CustomerPrompt
             self.prompt_class = GeneralPrompt(call_sid, self.call_meta, self.enriched_functions)
-            self.call_messages = self.redis.get_call_conversation()
-            if not self.call_messages:
-                self.system_prompt = self.prompt_class.prepare_system_prompt()
-                self.redis.update_system_prompt(self.system_prompt)
-                self.call_messages = self.redis.get_call_conversation()
         elif business_type == "restaurant":
-            pass
+            self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
+            self.functions = self.extract_openai_function_fields()
+            self.prompt_class = RestaurantPrompt(call_sid, self.call_meta, self.enriched_functions)
+
+        self.call_messages = self.redis.get_call_conversation()
+        if not self.call_messages:
+            self.system_prompt = self.prompt_class.prepare_system_prompt()
+            self.redis.update_system_prompt(self.system_prompt)
+            self.call_messages = self.redis.get_call_conversation()
+
 
     def get_conversation_voice(self):
         result={
@@ -174,22 +177,6 @@ class ConversationManager():
                 logger.error(f"Error initializing system prompt: {str(e)}")
                 raise
         return messages
-
-    # def update_system_prompt(self):
-    #     # self.call_meta = self.get_call_meta(call_sid=self.call_sid,
-    #     #                                     business_phone=self.business_phone,
-    #     #                                     customer_phone=self.customer_phone,
-    #     #                                     is_business_admin=False)
-    #     self.call_meta = self.call_meta_redis.get_call_meta()
-    #     self.prompt_class.set_call_meta(self.call_meta)
-    #     content = self.prompt_class.prepare_system_prompt(self.call_meta['customer']['language'])
-    #     url = f"{API_BASE_URL}/api/call-conversation/update-system-prompt"
-    #     payload = {
-    #         "call_sid": self.call_sid,
-    #         "content": content
-    #     }
-    #     response = requests.post(url, json=payload, headers=self.headers)
-    #     conversation = response.json()
 
     @log_execution_time
     def add_call_conversation(self, call_sid: str, role: str, content: str,
