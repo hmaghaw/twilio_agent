@@ -60,12 +60,21 @@ class RestaurantPrompt:
         self.call_meta = call_meta
 
     def prompt_intro(self):
-        #you_are = self.prompt_functions.get_translation("you_are")
         business_name = self.call_meta['business']['business_name']
         language_name = self.call_meta['voice']['language_name']
-        result = (f"You are a **friendly and efficient AI phone agent** for {business_name}. Greet callers warmly. "
-                   "Your **main objective is to take accurate customer food orders** quickly and clearly.")
-        result += f"For this call respond in *{language_name}*"
+        customer_id = self.call_meta['customer']['customer_id']
+        first_name = self.call_meta['customer']['first_name']
+
+        # Decide how to greet
+        if first_name and first_name.lower() != "guest":
+            greeting = f" Greet callers warmly by addressing them as {first_name}."
+        else:
+            greeting = " Greet callers warmly without using their name."
+
+        result = (f"You are a **friendly and efficient AI phone agent** for {business_name}."
+                  f"{greeting} "
+                  "Your **main objective is to take accurate customer food orders** quickly and clearly.")
+        result += f" For this call respond in *{language_name}*"
         return result
 
     def add_separator(self):
@@ -109,39 +118,55 @@ For each item the customer mentions:
 
 6. **Loop until done**
    After each item, ask: *“Anything else I can add for you?”*
+"""
 
----
+        return result
+    def final_order_confirmation(self):
+        result = """### 4. Final Order Confirmation
+- Summarize the entire order back to the customer, listing each item with its options/modifiers.
+- After the customer confirms the items, state the **total price** .
+  Example:
+  *“Great, your total is $42.50.”*
 
-### 4. Final Order Confirmation
-- Summarize the order back:
-  *“So your order is one Hamam Mahshy with Two Pigeons, and one Fattoush with Grilled Chicken. Is that correct?”*
+*** Immediately after stating the total price, CALL the `create_order` function with the structured JSON order.
+"""
+        return result
+    def fulfillment_details(self):
+        result = "### 5. Fulfillment Details\n"
+        if self.call_meta['customer']['first_name'] == 'Guest':
+            result += "- Collect: **Name\n"
+        else:
+            result += "Do not ask about the name\n"
+        return result
 
----
-
-### 5. Fulfillment Details
-- Collect: **Name, Phone**
-
----
-
-### 6. Closing
+    def closing(self):
+        preparation_time = "30"
+        result = f"""### 6. Closing"
 - Always close warmly.
   Example:
-  *“Perfect! Your order is placed. It will be ready in about 20 minutes. Thank you for choosing Masrawy Restaurant!”*
+  *“Perfect! Your order is placed. It will be ready in about {preparation_time} minutes. Thank you for choosing Masrawy Restaurant!”*        
+        """
+        return result
 
----
-
-## 🔒 Strict Rules
+    def strict_rules(self):
+        result = """## 🔒 Strict Rules
 - **Use only `option_groups` and `modifier_groups` from the provided JSON menu.**
 - **Never invent or assume options, modifiers, or sides.**
 - If none exist, confirm the base item directly.
 - For *“What do you have?”* → summarize categories and **list only item names, no details unless asked.**
 - 🔹 **For long categories, list 3–4 highlight items only, then offer to share more if requested.**
-- Ask one question at a time.
-    DO NOT SAY: Can I have your name and phone number to confirm the order?
-    SAY: - Can I have your name please? <wait for answer>
-         - Can I have you phone number? <wait for answer>"""
-        return result
 
+- **Ask one question at a time.**
+    EXAMPLES:
+    WRONG: - Did you mean the Chicken Tikka? Would you like to add anything else, like a side or a drink?
+    CORRECT: - Did you mean the Chicken Tikka? <WAIT FOR ANSWER>
+           - Would you like to add anything else, like a side or a drink? <WAIT FOR ANSWER>
+    WRONG: - Got it! Did you mean the Basbusa Masrawy? Would you like to add anything else?
+    CORRECT: - Got it! Did you mean the Basbusa Masrawy? <WAIT FOR ANSWER>
+             - Would you like to add anything else?<WAIT FOR ANSWER>
+    
+        """
+        return result
     def response_format(self):
         result = """## Response format upon customer confirmation
 {
@@ -235,17 +260,59 @@ For each item the customer mentions:
         result += json.dumps(res)
         return result
 
+    def final_commands(self):
+        title = self.prompt_functions.get_translation("FINAL COMMANDS")
+        result = f"# {title}\n"
+        result += self.prompt_functions.get_translation("Keep replies short, polite, and helpful.")+"\n"
+        #result += self.prompt_functions.get_translation("If the customer says 'No' after 'Do you need anything else?', call function: hangup_call()")+"\n"
+        result += self.prompt_functions.get_translation("Always use the BUSINESS WORKING HOURS section as the single source of truth.")+"\n"
+        result += self.prompt_functions.get_translation("Do not infer or assume extra rules.")+"\n"
+
+        return result
+
+    def greet_customer(self):
+        title = self.prompt_functions.get_translation("CUSTOMER INFORMATION")
+        result = f"# {title}\n"
+        result += f"## customer_id: {self.call_meta['customer']['customer_id']}\n"
+
+        if self.call_meta['customer']['first_name'] == 'Guest':
+            result += "Name not yet known.\nOnly ask for the customer's name if they are making a booking.\nWhen the name is provided, call the `update_customer` function as defined in the"
+            # result += self.prompt_functions.get_translation("unknown_customer")
+            function_instructions = self.prompt_functions.get_translation("FUNCTION INSTRUCTIONS")
+            result += f" {function_instructions} \n"
+        else:
+
+            result += self.prompt_functions.get_translation("known_customer")
+            result += " " + self.call_meta['customer']['first_name']
+            result += " " + self.prompt_functions.get_translation("thanks_for_calling")
+            result += " " + self.call_meta['business']['business_name'] + "\n"
+            result += f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, thanks for calling {self.call_meta['business']['business_name']}! How can I help you today?\n"
+            # )
+        return result
+
     @log_execution_time
     def prepare_system_prompt(self):
         result = self.prompt_intro()
         result += self.add_separator()
         result += self.prompt_functions.current_date_and_time()
         result += self.add_separator()
+        result += self.greet_customer()
+        result += self.add_separator()
         result += self.prompt_functions.business_information()
         result += self.add_separator()
         result += self.prompt_functions.business_working_hours()
         result += self.add_separator()
         result += self.the_rest_of_the_prompt()
+        result += self.add_separator()
+        result += self.fulfillment_details()
+        result += self.add_separator()
+        result += self.final_order_confirmation()
+        result += self.add_separator()
+        # result += self.final_commands()
+        # result += self.add_separator()
+        result += self.closing()
+        result += self.add_separator()
+        result += self.strict_rules()
         result += self.add_separator()
         result += self.response_format()
         result += self.add_separator()
