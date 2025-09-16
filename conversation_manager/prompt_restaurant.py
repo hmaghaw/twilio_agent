@@ -288,14 +288,29 @@ For each item the customer mentions:
         else:
             raise ValueError(f"Unknown function: {func_call.name}")
 
-    def create_order(order_payload: str):
+    @log_execution_time
+    def create_order(self, order: dict):
         """
-        Takes a JSON string from the model, parses it, and processes the order.
+        Process a restaurant order.
+
+        Args:
+            order (dict): Dictionary containing the order details,
+                               matching the schema with items, options, modifiers, and total.
+
+        Returns:
+            dict: A confirmation response with calculated totals.
         """
-        try:
-            order_data = json.loads(order_payload)
-            print("✅ Parsed order:", order_data)
-            # do something with order_data, e.g. save to DB
-            return {"success": True, "message": "Order processed"}
-        except json.JSONDecodeError as e:
-            return {"success": False, "error": f"Invalid JSON: {e}"}
+        order["customer_id"] = self.call_meta['customer']['customer_id']
+        order["business_id"] = self.call_meta['business']['business_id']
+        items = order["items"]
+        total = order["total"]
+        url = f"{self.base_url}/api/restaurants/create_order"
+        payload = {
+            "order": order
+        }
+        response = requests.post(url, json=payload, headers=self.headers)
+        res = response.json()
+        if res['status'] == "success":
+            return "Order created successfully"
+        else:
+            return "Order creation Failed"

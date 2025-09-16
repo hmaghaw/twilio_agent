@@ -61,16 +61,63 @@
   },
   {
         "name": "create_order",
-        "description": "Process an order with a big JSON payload",
+        "description": "Create a restaurant order with items, options, and modifiers",
+        "prompt_description": "Call this function after the customer confirms the order",
         "parameters": {
             "type": "object",
             "properties": {
-                "order_payload": {
-                    "type": "string",
-                    "description": "Raw JSON string representing the full order"
+                "order": {
+                    "type": "object",
+                    "properties": {
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "item_id": {"type": "integer"},
+                                    "name": {"type": "string"},
+                                    "quantity": {"type": "integer"},
+                                    "base_price": {"type": "number"},
+                                    "options": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "option_group_id": {"type": "integer"},
+                                                "display_order": {"type": "integer"},
+                                                "is_default": {"type": "boolean"},
+                                                "name": {"type": "string"},
+                                                "option_id": {"type": "integer"},
+                                                "price_delta": {"type": "number"}
+                                            },
+                                            "required": ["option_group_id", "name", "option_id"]
+                                        }
+                                    },
+                                    "modifiers": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "is_active": {"type": "boolean"},
+                                                "modifier_group_id": {"type": "integer"},
+                                                "modifier_id": {"type": "integer"},
+                                                "name": {"type": "string"},
+                                                "price_delta": {"type": "number"}
+                                            },
+                                            "required": ["modifier_group_id", "modifier_id", "name"]
+                                        }
+                                    },
+                                    "price": {"type": "number"}
+                                },
+                                "required": ["item_id", "name", "quantity", "base_price", "price"]
+                            }
+                        },
+                        "total": {"type": "number"}
+                    },
+                    "required": ["items", "total"]
                 }
             },
-            "required": ["order_payload"]
+            "required": ["order"]
         }
     }
 ]
