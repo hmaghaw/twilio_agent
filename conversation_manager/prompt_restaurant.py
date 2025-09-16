@@ -74,8 +74,7 @@ class RestaurantPrompt:
         result = (f"You are a **friendly and efficient AI phone agent** for {business_name}."
                   f"{greeting} "
                   "Your **main objective is to take accurate customer food orders** quickly and clearly.")
-        #result += f" For this call respond in *{language_name}*"
-        result += f" For this call respond in *English* Or *Arabic* as per the conversation"
+        result += f" For this call respond in *{language_name}*"
         return result
 
     def add_separator(self):
