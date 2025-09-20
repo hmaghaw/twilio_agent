@@ -3,12 +3,13 @@ import redis
 import json
 import requests
 import logging
+import time
 from typing import Dict, List, Optional
 from datetime import date
 from dotenv import load_dotenv
 from pathlib import Path
 from .performance_utils import log_execution_time
-
+from . import utils
 # Load environment variables from the root .env file
 env_path = Path(__file__).parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -17,7 +18,7 @@ load_dotenv(dotenv_path=env_path)
 DEFAULT_REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
 DEFAULT_REDIS_PORT = int(os.getenv('REDIS_PORT', '6379'))
 DEFAULT_REDIS_DB = int(os.getenv('REDIS_DB', '0'))
-API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
+API_BASE_URL = os.getenv('API_BASE_URL')
 
 logger = logging.getLogger(__name__)
 
@@ -65,29 +66,12 @@ class RedisCallManager:
         
         # Use provided base_url or fall back to environment variable or default
         self.base_url = API_BASE_URL
-        auth_token = self.generate_jwt_token()
+        auth_token = utils.generate_jwt_token()
         self.headers = {"Content-Type": "application/json"}
         if auth_token:
             self.headers["Authorization"] = f"Bearer {auth_token}"
 
-    # ===== Conversation Management Methods =====
-    def generate_jwt_token(self, validity=8640):  # -8640000
-        import jwt
-        from jwt import ExpiredSignatureError, InvalidTokenError
-        import os
-        import time
-        """Generate JWT token for user"""
-        payload = {
-            'user_id': 999,
-            'email': "hanyelgaml@ideationmax.com",
-            'business_id': 999,
-            'role': "admin",
-            'exp': int(time.time()) + validity,  # expires in 24 hours
-            'iat': int(time.time())
-        }
-        SECRET_KEY = os.getenv('JWT_SECRET_KEY')
-        token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')
-        return token
+
 
     @log_execution_time
     def add_call_conversation(self, role: str, content: str, 
@@ -348,8 +332,84 @@ class RedisCallManager:
         """Get business details by phone number."""
         url = f"{self.base_url}/api/business/by-phone"
         payload = {"business_phone": business_phone}
-        response = requests.post(url, json=payload, headers=self.headers)
-        return response.json()
+        
+        # Add request timeout and retry logic
+        max_retries = 3
+        timeout_seconds = 10  # Increased timeout
+        
+        for attempt in range(max_retries):
+            try:
+                logger.info(f"Attempt {attempt + 1}/{max_retries} - Fetching business details for {business_phone}")
+                
+                # Add debug logging for headers (without sensitive info)
+                safe_headers = {k: v for k, v in self.headers.items() if k.lower() != 'authorization'}
+                logger.debug(f"Request headers: {safe_headers}")
+                logger.debug(f"Request payload: {payload}")
+                
+                # Make the request with timeout
+                response = requests.post(
+                    url, 
+                    json=payload, 
+                    headers=self.headers,
+                    timeout=timeout_seconds
+                )
+                
+                # Log response status and headers
+                logger.debug(f"Response status: {response.status_code}")
+                logger.debug(f"Response headers: {dict(response.headers)}")
+                
+                response.raise_for_status()
+                return response.json()
+                
+            except requests.exceptions.Timeout:
+                logger.warning(f"Request timed out after {timeout_seconds} seconds (attempt {attempt + 1}/{max_retries})")
+                if attempt == max_retries - 1:  # Last attempt
+                    raise Exception("Request timed out after multiple retries. Please check your network connection.")
+                
+            except requests.exceptions.HTTPError as http_err:
+                error_msg = f"HTTP error: {http_err}"
+                if hasattr(http_err, 'response') and http_err.response is not None:
+                    error_msg += f"\nResponse: {http_err.response.text}"
+                    error_msg += f"\nStatus Code: {http_err.response.status_code}"
+                    logger.error(error_msg)
+                    
+                    if http_err.response.status_code == 401:
+                        # Log more details about the auth issue
+                        logger.error("Authentication failed. Please verify:")
+                        logger.error("1. JWT_SECRET_KEY in .env is correct")
+                        logger.error("2. The token is being properly included in the Authorization header")
+                        logger.error(f"3. The API endpoint is correct: {url}")
+                        
+                        # Print the actual token for debugging (be careful with this in production)
+                        auth_header = self.headers.get('Authorization', '')
+                        if auth_header.startswith('Bearer '):
+                            logger.debug(f"JWT Token: {auth_header[7:]}")
+                        
+                        raise Exception("Authentication failed. Please check your API credentials and ensure the JWT token is valid.")
+                    
+                    # For other HTTP errors, include the status code in the error message
+                    raise Exception(f"HTTP error {http_err.response.status_code}: {http_err}")
+                
+                raise Exception(f"Failed to get business details: {http_err}")
+                
+            except requests.exceptions.RequestException as req_err:
+                logger.error(f"Request failed: {req_err}")
+                if attempt == max_retries - 1:  # Last attempt
+                    raise Exception(f"Failed to connect to the server: {req_err}")
+                
+            except Exception as e:
+                logger.error(f"Unexpected error: {str(e)}")
+                if attempt == max_retries - 1:  # Last attempt
+                    raise Exception(f"An unexpected error occurred: {str(e)}")
+            
+            # Wait before retrying (exponential backoff)
+            if attempt < max_retries - 1:
+                wait_time = (2 ** attempt)  # Exponential backoff: 1s, 2s, 4s, etc.
+                logger.info(f"Retrying in {wait_time} seconds...")
+                time.sleep(wait_time)
+        
+        # This should theoretically never be reached due to the raises above
+        raise Exception("Failed to get business details after multiple attempts")
 
     def get_voice_by_phone(self, business_phone: str) -> Dict:
         """Get business details by phone number."""
