@@ -90,7 +90,8 @@ async def voice(request: Request):
             speech_timeout='auto',
             language=voice['voice_language'],
             speech_model='experimental_conversations',
-            enhanced=True
+            enhanced=True,
+            bargeIn=True  # 👈 this is what allows interruption
         )
         voice_response.append(gather)
         voice_response.redirect('/voice')
@@ -106,54 +107,66 @@ async def voice(request: Request):
 async def process_speech(request: Request):
     """Process the user's speech and respond"""
     try:
-        voice_response = VoiceResponse()
         form_data = await request.form()
         call_sid = form_data.get('CallSid', 'default')
         business_phone = form_data.get('Called')
         customer_phone = form_data.get('Caller')
         user_input = form_data.get('SpeechResult', '').strip()
-        
+
+        voice_response = VoiceResponse()
+
         if not user_input:
             voice_response.redirect('/voice')
             return Response(content=str(voice_response), media_type='text/xml')
-        
+
         # Initialize conversation manager
-        conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
+        conversation = ConversationManager(
+            call_sid=call_sid,
+            business_phone=business_phone,
+            customer_phone=customer_phone
+        )
         voice = conversation.get_conversation_voice()
         ai_response = await conversation.handle_user_input(user_input)
+
         if ai_response == 'Hangup':
             hangup_message = await conversation.get_ai_response()
+            # ⬇️ say directly without gather since we're ending
             talk(voice, voice_response, hangup_message['content'])
             voice_response.hangup()
-        elif ai_response == 'update_customer_language':
-            message = await conversation.get_ai_response()
-            voice = conversation.get_conversation_voice()
-            talk(voice, voice_response, message['content'])
         else:
-            talk(voice, voice_response, ai_response)
-        # Set up next input
+            # ⬇️ put Gather around the prompt so bargeIn works
+            gather = Gather(
+                input='speech',
+                action='/process_speech',
+                method='POST',
+                speech_timeout='auto',
+                language=voice['voice_language'],
+                speech_model='experimental_conversations',
+                enhanced=True,
+                bargeIn=True
+            )
+
+            # instead of talk(voice, voice_response, ai_response)
+            # make talk write into the gather
+            talk(voice, gather, ai_response)
+
+            voice_response.append(gather)
+
+        return Response(content=str(voice_response), media_type='text/xml')
+
+    except Exception as e:
+        logger.error(f"Error in process_speech endpoint: {str(e)}", exc_info=True)
+        error_response = VoiceResponse()
         gather = Gather(
             input='speech',
             action='/process_speech',
             method='POST',
             speech_timeout='auto',
-            language=voice['voice_language'],
-            speech_model='experimental_conversations',
-            enhanced=True
+            language="en-US",  # fallback
+            bargeIn=True
         )
-        voice_response.append(gather)
-        
-        # If no response, end the call
-        # hangup_message = "Thank you for calling. Goodbye!"
-        # talk(voice, voice_response, hangup_message)
-
-        
-        return Response(content=str(voice_response), media_type='text/xml')
-    except Exception as e:
-        logger.error(f"Error in process_speech endpoint: {str(e)}", exc_info=True)
-        error_response = VoiceResponse()
-        # error_response.say("I'm sorry, something went wrong. Please try again later.")
-        talk(voice, error_response, "I'm sorry, something went wrong. Please try again later.")
+        talk({}, gather, "I'm sorry, something went wrong. Please try again later.")
+        error_response.append(gather)
         return Response(content=str(error_response), media_type='text/xml')
 
 @app.post("/sms", response_class=PlainTextResponse)
@@ -219,4 +232,4 @@ def talk(voice, voice_response, text):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000)
