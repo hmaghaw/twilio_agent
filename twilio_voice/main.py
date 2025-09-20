@@ -61,47 +61,48 @@ async def call_events(request: Request):
 
 @app.post("/voice", response_class=PlainTextResponse)
 async def voice(request: Request):
-    """Handle incoming voice calls"""
+    """Handle incoming voice calls (entry point)"""
     try:
-        voice_response = VoiceResponse()
         form_data = await request.form()
-        call_sid = form_data.get('CallSid', 'default')
-        business_phone = form_data.get('Called')
-        customer_phone = form_data.get('Caller')
+        call_sid = form_data.get("CallSid", "default")
+        business_phone = form_data.get("Called")
+        customer_phone = form_data.get("Caller")
 
-        # Get call metadata and initialize conversation manager
-        conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone, customer_phone=customer_phone)
-        voice = conversation.get_conversation_voice()
-        ai_response= await conversation.get_ai_response()
+        voice_response = VoiceResponse()
 
-        #voice_response.say(ai_response['content'])
-        talk(voice, voice_response, ai_response['content'])
-        # Check for speech input from the user
-        if 'SpeechResult' in form_data:
-            user_input = form_data['SpeechResult']
-            if user_input.strip():
-                ai_response = await conversation.handle_user_input(user_input)
-                talk(voice, voice_response, ai_response)
-        # Set up next input
-        gather = Gather(
-            input='speech',
-            action='/process_speech',
-            method='POST',
-            speech_timeout='auto',
-            language=voice['voice_language'],
-            speech_model='experimental_conversations',
-            enhanced=True,
-            bargeIn=True  # 👈 this is what allows interruption
+        # Initialize conversation
+        conversation = ConversationManager(
+            call_sid=call_sid,
+            business_phone=business_phone,
+            customer_phone=customer_phone
         )
+        voice = conversation.get_conversation_voice()
+        ai_response = await conversation.get_ai_response()
+
+        # Gather for first prompt with bargeIn
+        gather = Gather(
+            input="speech",
+            action="/process_speech",
+            method="POST",
+            timeout=3,
+            speech_timeout=2,
+            bargeIn=True,
+            language=voice["voice_language"],
+            speech_model="experimental_conversations",
+            enhanced=True
+        )
+        # Put Say *inside* Gather so it can be interrupted
+        talk(voice, gather, ai_response["content"])
         voice_response.append(gather)
-        voice_response.redirect('/voice')
-        
-        return Response(content=str(voice_response), media_type='text/xml')
+
+        return Response(content=str(voice_response), media_type="text/xml")
+
     except Exception as e:
         logger.error(f"Error in voice endpoint: {str(e)}", exc_info=True)
         error_response = VoiceResponse()
         error_response.say("I'm sorry, something went wrong. Please try again later.")
-        return Response(content=str(error_response), media_type='text/xml')
+        return Response(content=str(error_response), media_type="text/xml")
+
 
 @app.post("/process_speech", response_class=PlainTextResponse)
 async def process_speech(request: Request):
@@ -115,9 +116,22 @@ async def process_speech(request: Request):
 
         voice_response = VoiceResponse()
 
+        # 🛡️ Safety net: handle silence / no speech
         if not user_input:
-            voice_response.redirect('/voice')
-            return Response(content=str(voice_response), media_type='text/xml')
+            gather = Gather(
+                input="speech",
+                action="/process_speech",
+                method="POST",
+                timeout=3,
+                speech_timeout=2,
+                bargeIn=True,
+                language="en-US",  # fallback
+                speech_model="experimental_conversations",
+                enhanced=True
+            )
+            gather.say("Sorry, I didn’t catch that. Could you please repeat?")
+            voice_response.append(gather)
+            return Response(content=str(voice_response), media_type="text/xml")
 
         # Initialize conversation manager
         conversation = ConversationManager(
@@ -128,46 +142,43 @@ async def process_speech(request: Request):
         voice = conversation.get_conversation_voice()
         ai_response = await conversation.handle_user_input(user_input)
 
-        if ai_response == 'Hangup':
+        if ai_response == "Hangup":
             hangup_message = await conversation.get_ai_response()
-            # ⬇️ say directly without gather since we're ending
-            talk(voice, voice_response, hangup_message['content'])
+            talk(voice, voice_response, hangup_message["content"])
             voice_response.hangup()
         else:
-            # ⬇️ put Gather around the prompt so bargeIn works
             gather = Gather(
-                input='speech',
-                action='/process_speech',
-                method='POST',
-                speech_timeout='auto',
-                language=voice['voice_language'],
-                speech_model='experimental_conversations',
-                enhanced=True,
-                bargeIn=True
+                input="speech",
+                action="/process_speech",
+                method="POST",
+                timeout=3,
+                speech_timeout=2,
+                bargeIn=True,
+                language=voice["voice_language"],
+                speech_model="experimental_conversations",
+                enhanced=True
             )
-
-            # instead of talk(voice, voice_response, ai_response)
-            # make talk write into the gather
             talk(voice, gather, ai_response)
-
             voice_response.append(gather)
 
-        return Response(content=str(voice_response), media_type='text/xml')
+        return Response(content=str(voice_response), media_type="text/xml")
 
     except Exception as e:
         logger.error(f"Error in process_speech endpoint: {str(e)}", exc_info=True)
         error_response = VoiceResponse()
         gather = Gather(
-            input='speech',
-            action='/process_speech',
-            method='POST',
-            speech_timeout='auto',
-            language="en-US",  # fallback
-            bargeIn=True
+            input="speech",
+            action="/process_speech",
+            method="POST",
+            timeout=3,
+            speech_timeout=2,
+            bargeIn=True,
+            language="en-US"  # fallback
         )
-        talk({}, gather, "I'm sorry, something went wrong. Please try again later.")
+        gather.say("I'm sorry, something went wrong. Please try again later.")
         error_response.append(gather)
-        return Response(content=str(error_response), media_type='text/xml')
+        return Response(content=str(error_response), media_type="text/xml")
+
 
 @app.post("/sms", response_class=PlainTextResponse)
 async def sms(request: Request):
