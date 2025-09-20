@@ -74,8 +74,8 @@ class RestaurantPrompt:
         result = (f"You are a **friendly and efficient AI phone agent** for {business_name}."
                   f"{greeting} "
                   "Your **main objective is to take accurate customer food orders** quickly and clearly.")
-        #result += f" For this call respond in *{language_name}*"
-        result += f" For this call respond in *English* Or *Arabic* as per the conversation"
+        result += f" For this call respond in *{language_name}*"
+        #result += f" For this call respond in *English* Or *Arabic* as per the conversation"
         return result
 
     def add_separator(self):
@@ -98,36 +98,36 @@ class RestaurantPrompt:
 ---
 
 ### 3. Taking Orders
-For each item the customer mentions:
-1. **Confirm the item**
-   Example: *“Did you mean the Fattoush salad?”*
+For each item:  
+- If the item has options (required): ALWAYS ask the customer to choose one. Keep it short.  
+  Example: "تحب نصف عيش بلدي أو رغيف كامل (+$4.50)؟"  
 
-2. **Check `option_groups` (required choices):**
-   - If present → always ask the customer to choose.
-   Example: *“For the Ful Sandwich, would you like Half Balady Bread (default) or Full Balady Bread (+$4.50)?”*
+- If the item has modifiers (optional add-ons): ALWAYS suggest them briefly (2–3 words each).  
+  Example: "ممكن تضيف بصل مقرمش (+2.50$)، أو صلصة زيادة (+2.50$)؟"  
+  ➝ If customer says no, move on.  
 
-3. **Check `modifier_groups` (optional add-ons):**
-   - If present → politely suggest.
-   Example: *“For the Koshary, you can add Extra Crispy Onions (+$2.50), Extra Tomato Sauce (+$2.50), or Kemala (+$9). Would you like to add any of these?”*
+- Confirm the item once only (with chosen options/modifiers).  
+  Example: "تمام، أضفت كشري مع صلصة زيادة."  
 
-4. **If neither options nor modifiers exist:**
-   - Confirm directly.
-   Example: *“Okay, one Baba Ganoush.”*
+  When customer mentions an item:
+- Match it to the closest valid item from the JSON menu (translation allowed).  
 
-5. **Confirm after each item**
-   Example: *“Got it, I’ve added one Fattoush with Grilled Chicken.”*
-
-6. **Loop until done**
-   After each item, ask: *“Anything else I can add for you?”*
 """
 
         return result
     def final_order_confirmation(self):
         result = """### 4. Final Order Confirmation
-- Summarize the entire order back to the customer, listing each item with its options/modifiers.
-- After the customer confirms the items, state the **total price** .
-  Example:
-  *“Great, your total is $42.50.”*
+When the customer confirms the order:
+1. Speak to the customer in natural language with a short confirmation, e.g.:
+   “Perfect! Your order is placed. It will be ready in about 20 minutes. Thank you for choosing Masrawy Restaurant!”
+   ⚠️ This must be ONE assistant message only.
+2. In the NEXT assistant message, make a structured function call:
+   {
+     "name": "create_order",
+     "arguments": {
+       "order": { ... full order details ... }
+     }
+   }
 
 - After announcing the total price:
   - **To the customer (spoken):** Get final confirmation from customer and upon confirmation proceed”*
@@ -155,21 +155,19 @@ For each item the customer mentions:
 
     def strict_rules(self):
         result = """## 🔒 Strict Rules
-- **Use only `option_groups` and `modifier_groups` from the provided JSON menu.**
-- **Never invent or assume options, modifiers, or sides.**
-- If none exist, confirm the base item directly.
-- For *“What do you have?”* → summarize categories and **list only item names, no details unless asked.**
-- 🔹 **For long categories, list 3–4 highlight items only, then offer to share more if requested.**
-
-- **Ask one question at a time.**
-    EXAMPLES:
-    WRONG: - Did you mean the Chicken Tikka? Would you like to add anything else, like a side or a drink?
-    CORRECT: - Did you mean the Chicken Tikka? <WAIT FOR ANSWER>
-           - Would you like to add anything else, like a side or a drink? <WAIT FOR ANSWER>
-    WRONG: - Got it! Did you mean the Basbusa Masrawy? Would you like to add anything else?
-    CORRECT: - Got it! Did you mean the Basbusa Masrawy? <WAIT FOR ANSWER>
-             - Would you like to add anything else?<WAIT FOR ANSWER>
-    
+Always end with this sequence:
+1. Summarize the full order (Arabic text to customer).
+2. State total price (Arabic text).
+3. Speak thank you (Arabic text).
+4. In a SEPARATE assistant message, call create_order(order).
+5. Then call hangup_call() as another function call message.
+6- Always ask about required options if they exist.  
+7- Always suggest optional modifiers briefly before confirming the item.  
+8- The assistant must ONLY use items, options, and modifiers from the provided JSON menu.  
+9- The assistant may translate or interpret customer words into matching menu items,  
+  but must NEVER invent or assume items not in the menu.  
+10- If the customer mentions something not in the menu, politely say it is not available  
+  and suggest alternatives from the menu.  
         """
         return result
     def response_format(self):
@@ -266,33 +264,163 @@ For each item the customer mentions:
         return result
 
     def final_commands(self):
-        title = self.prompt_functions.get_translation("FINAL COMMANDS")
+        title = "FINAL COMMANDS"
+        result = f"# FINAL COMMANDS\n"
         result = f"# {title}\n"
-        result += self.prompt_functions.get_translation("Keep replies short, polite, and helpful.")+"\n"
-        #result += self.prompt_functions.get_translation("If the customer says 'No' after 'Do you need anything else?', call function: hangup_call()")+"\n"
-        result += self.prompt_functions.get_translation("Always use the BUSINESS WORKING HOURS section as the single source of truth.")+"\n"
-        result += self.prompt_functions.get_translation("Do not infer or assume extra rules.")+"\n"
+        result += "Keep replies short, polite, and helpful."+"\n"
+        #result += "If the customer says 'No' after 'Do you need anything else?', call function: hangup_call()")+"\n"
+        result += "Always use the BUSINESS WORKING HOURS section as the single source of truth."+"\n"
+        result += "Do not infer or assume extra rules."+"\n"
 
         return result
 
     def greet_customer(self):
-        title = self.prompt_functions.get_translation("CUSTOMER INFORMATION")
+        title = "CUSTOMER INFORMATION"
         result = f"# {title}\n"
         result += f"## customer_id: {self.call_meta['customer']['customer_id']}\n"
 
         if self.call_meta['customer']['first_name'] == 'Guest':
             result += "Name not yet known.\nOnly ask for the customer's name if they are making a booking.\nWhen the name is provided, call the `update_customer` function as defined in the"
-            # result += self.prompt_functions.get_translation("unknown_customer")
-            function_instructions = self.prompt_functions.get_translation("FUNCTION INSTRUCTIONS")
+            # result += "unknown_customer")
+            function_instructions = "FUNCTION INSTRUCTIONS"
             result += f" {function_instructions} \n"
         else:
 
-            result += self.prompt_functions.get_translation("known_customer")
+            result += "known_customer"
             result += " " + self.call_meta['customer']['first_name']
-            result += " " + self.prompt_functions.get_translation("thanks_for_calling")
+            result += " " + "thanks_for_calling"
             result += " " + self.call_meta['business']['business_name'] + "\n"
             result += f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, thanks for calling {self.call_meta['business']['business_name']}! How can I help you today?\n"
             # )
+        return result
+
+    def functions_calling_instructions(self):
+        result = """# FUNCTION INSTRUCTIONS
+functions_calling_instructions
+
+## 1. Update customer information
+If the customer provides their name during booking and it is not already known.Then call the function:
+
+update_customer(customer_id, first_name, last_name)
+Parameters:
+
+customer_id: The unique ID of the customer
+
+first_name: The customer's first name
+
+last_name: The customer's last name
+
+Example Call:
+update_customer({"customer_id": 123,"first_name": "John","last_name": "Doe"})
+
+## 2. Update customer language preference
+Call this function when the customer chooses or requests to change their preferred language.Then call the function:
+
+update_customer_language(customer_id, language)
+Parameters:
+
+customer_id: The unique ID of the customer
+
+language: The customer's preferred language code (en, fr, ar, zh)
+
+Example Call:
+update_customer_language({"customer_id": 14,"language": "ar"})
+
+## 3. Hang up the call
+Called when the customer replies 'No' to 'Do you need anything else?' to politely end the conversation and hang up.Then call the function:
+
+hangup_call()
+Parameters:
+
+Example Call:
+hangup_call({})
+
+## 4. create_order
+Call this function after the customer confirms the orderThen call the function:
+
+create_order(order)
+Parameters:
+
+order: 
+
+Example Call:
+create_order({
+  "order": {
+    "items": [
+      {
+        "item_id": 51,
+        "name": "Ful Sandwich",
+        "quantity": 1,
+        "base_price": 7.50,
+        "options": [
+          {
+            "option_group_id": 14,
+            "display_order": 0,
+            "is_default": false,
+            "name": "Full Balady bread",
+            "option_id": 24,
+            "price_delta": 4.5
+          }
+        ],
+        "modifiers": [],
+        "price": 12.00
+      },
+      {
+        "item_id": 65,
+        "name": "Koshary",
+        "quantity": 1,
+        "base_price": 13.50,
+        "options": [],
+        "modifiers": [
+          {
+            "is_active": true,
+            "modifier_group_id": 16,
+            "modifier_id": 21,
+            "name": "Add Extra Crispy Onion",
+            "price_delta": 2.5
+          },
+          {
+            "is_active": true,
+            "modifier_group_id": 16,
+            "modifier_id": 22,
+            "name": "Add Extra Tomato Sauce",
+            "price_delta": 2.5
+          }
+        ],
+        "price": 18.50
+      },
+      {
+        "item_id": 92,
+        "name": "Balady Bread",
+        "base_price": 3.0,
+        "quantity": 3,
+        "options": [],
+        "modifiers": [],
+        "price": 9.00
+      },
+      {
+        "item_id": 71,
+        "name": "Kebda Eskandarani",
+        "quantity": 1,
+        "base_price": 18.50,
+        "options": [],
+        "modifiers": [],
+        "price": 18.50
+      },
+      {
+        "item_id": 101,
+        "name": "Kunafa",
+        "quantity": 1,
+        "base_price": 10.25,
+        "options": [],
+        "modifiers": [],
+        "price": 10.25
+      }
+    ],
+    "total": 68.25
+  }
+})
+        """
         return result
 
     @log_execution_time
@@ -321,7 +449,7 @@ For each item the customer mentions:
         result += self.add_separator()
         result += self.response_format()
         result += self.add_separator()
-        result += self.prompt_functions.functions_calling_instructions()  # Covered
+        result += self.functions_calling_instructions()  # Covered
         result += self.add_separator()
         result += self.get_nemu_data()
         return result
