@@ -4,6 +4,7 @@ import os
 import logging
 
 from typing import Callable, Dict, Any, List
+from . import utils
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -28,7 +29,12 @@ class CommonPromptFunctions:
             enriched_functions: List of function definitions with their metadata
         """
         self.base_url = base_url
-        self.headers = headers
+        auth_token = utils.generate_jwt_token()
+        self.headers = {"Content-Type": "application/json"}
+        if auth_token:
+            self.headers["Authorization"] = f"Bearer {auth_token}"
+
+        #self.headers = headers
         self.call_meta = call_meta
         self.timezone = 'US/Eastern'
         self.enriched_functions = enriched_functions or []
@@ -42,13 +48,50 @@ class CommonPromptFunctions:
 
         Returns:
             Dict[str, Any]: A dictionary containing all translations
+            
+        Raises:
+            Exception: If there's an error fetching translations or with authentication
         """
-        if self._translations is None:
+        if self._translations is not None:
+            return self._translations
+            
+        try:
+            # Generate fresh token for this request
+            auth_token = utils.generate_jwt_token()
+            if not auth_token:
+                raise Exception("Failed to generate authentication token")
+                
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {auth_token}"
+            }
+            
             url = f"{self.base_url}/api/translations/all"
-            response = requests.get(url, headers=self.headers)
-            response.raise_for_status()
+            logger.info(f"Fetching translations from {url}")
+            
+            response = requests.get(url, headers=headers, timeout=10)
+            response.raise_for_status()  # This will raise HTTPError for bad responses
+            
             self._translations = response.json()
-        return self._translations
+            logger.debug("Successfully fetched translations")
+            return self._translations
+            
+        except requests.exceptions.HTTPError as http_err:
+            error_msg = f"HTTP error while fetching translations: {http_err}"
+            if response.status_code == 401:
+                error_msg = "Authentication failed. Please check your API credentials."
+            logger.error(f"{error_msg}. Response: {response.text}")
+            raise Exception(error_msg)
+            
+        except requests.exceptions.RequestException as req_err:
+            error_msg = f"Request error while fetching translations: {req_err}"
+            logger.error(error_msg)
+            raise Exception(error_msg)
+            
+        except Exception as e:
+            error_msg = f"Unexpected error while fetching translations: {str(e)}"
+            logger.error(error_msg)
+            raise Exception(error_msg)
 
     def get_translation(self, phrase: str) -> str:
         """
