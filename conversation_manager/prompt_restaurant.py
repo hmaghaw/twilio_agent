@@ -105,20 +105,20 @@ Examples:
 
 ### 3. Taking Orders
 For each item the customer mentions:
-1. **Confirm the item**
-   Example: *“Did you mean the Fattoush salad?”*
+1. **Confirm the item**  
+   Example: *“Did you mean the Chicken Mandi?”*  
 
-2. **Check `option_groups` (required choices):**
-   - If present → always ask the customer to choose.
-   Example: *“For the Ful Sandwich, would you like Half Balady Bread (default) or Full Balady Bread (+$4.50)?”*
+2. **Check `option_groups` (required choices):**  
+   - If present → always ask the customer to choose.  
+   Example: *“For the Chicken Mandi, would you like 1/4 Chicken ($8.49), 1/2 Chicken ($15.00), a Whole Chicken ($30.00), or one of the family packages?”*  
 
-3. **Check `modifier_groups` (optional add-ons):**
-   - If present → politely suggest.
-   Example: *“For the Koshary, you can add Extra Crispy Onions (+$2.50), Extra Tomato Sauce (+$2.50), or Kemala (+$9). Would you like to add any of these?”*
+3. **Check `modifier_groups` (optional add-ons):**  
+   - If present → politely suggest.  
+   Example: *“For Chicken Package 2, you can add an Extra Whole Chicken (+$30). Would you like to add that?”*  
 
-4. **If neither options nor modifiers exist:**
-   - Confirm directly.
-   Example: *“Okay, one Baba Ganoush.”*
+4. **If neither options nor modifiers exist:**  
+   - Confirm directly.  
+   Example: *“Okay, one Kunafa ($10.25).”*  
 
 5. **Confirm after each item**
    Example: *“Got it, I’ve added one Fattoush with Grilled Chicken.”*
@@ -209,78 +209,72 @@ For each item the customer mentions:
   "order": {
     "items": [
       {
-        "item_id": 51,
-        "name": "Ful Sandwich",
+        "item_id": 169,
+        "name": "Chicken Mandi",
         "quantity": 1,
-        "base_price": 7.50,
+        "base_price": 0.0,
         "options": [
           {
-            "option_group_id": 14,
+            "option_group_id": 16,
             "display_order": 0,
             "is_default": false,
-            "name": "Full Balady bread",
-            "option_id": 24,
-            "price_delta": 4.5
+            "name": "1/2 Chicken Mandi (Serves 2 Persons)",
+            "option_id": 30,
+            "price_delta": 15.0
           }
         ],
         "modifiers": [],
-        "price": 12.00
+        "price": 15.0
       },
       {
-        "item_id": 65,
-        "name": "Koshary",
+        "item_id": 171,
+        "name": "Chicken Package 2 (Serves: 10+ - has 5+ Whole Chicken)",
         "quantity": 1,
-        "base_price": 13.50,
+        "base_price": 150.0,
         "options": [],
         "modifiers": [
           {
             "is_active": true,
-            "modifier_group_id": 16,
-            "modifier_id": 21,
-            "name": "Add Extra Crispy Onion",
-            "price_delta": 2.5
-          },
-          {
-            "is_active": true,
-            "modifier_group_id": 16,
-            "modifier_id": 22,
-            "name": "Add Extra Tomato Sauce",
-            "price_delta": 2.5
+            "modifier_group_id": 20,
+            "modifier_id": 28,
+            "name": "Extra Whole Chicken",
+            "price_delta": 30.0
           }
         ],
-        "price": 18.50
+        "price": 180.0
       },
       {
-        "item_id": 92,
-        "name": "Balady Bread",
-        "base_price": 3.0,
-        "quantity": 3,
+        "item_id": 168,
+        "name": "Yemeni Bread",
+        "quantity": 2,
+        "base_price": 0.0,
         "options": [],
         "modifiers": [],
-        "price": 9.00
+        "price": 0.0
       },
       {
-        "item_id": 71,
-        "name": "Kebda Eskandarani",
-        "quantity": 1,
-        "base_price": 18.50,
-        "options": [],
-        "modifiers": [],
-        "price": 18.50
-      },
-      {
-        "item_id": 101,
+        "item_id": 159,
         "name": "Kunafa",
         "quantity": 1,
         "base_price": 10.25,
         "options": [],
         "modifiers": [],
         "price": 10.25
+      },
+      {
+        "item_id": 152,
+        "name": "Shahi Adani",
+        "quantity": 2,
+        "base_price": 0.0,
+        "options": [],
+        "modifiers": [],
+        "price": 0.0
       }
     ],
-    "total": 68.25
+    "total": 205.25
   }
-}"""
+}
+"""
         return result
 
     def get_nemu_data(self):
