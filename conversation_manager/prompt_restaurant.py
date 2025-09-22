@@ -97,7 +97,7 @@ class RestaurantPrompt:
 - ✅ After listing, **invite the customer to go deeper** if they want more choices.  
 
 Examples:  
-- **Category-level:** *“We offer Mandi, Qolabat, sandwiches, sides, sweets, and drinks. Would you like me to suggest something from our specialty, the Mandi?”*  
+- **Category-level:** *“We serve Mandi, Qolabat, sandwiches, sweets, and drinks. Our specialty is Mandi Lamb and Chicken. Would you like me to suggest one?”*  
 - **Item-level:** *“From Mandi, we have Lamb, Chicken, and Mixed. Would you like me to tell you about our family trays too?”*
 
 
@@ -106,7 +106,8 @@ Examples:
 ### 3. Taking Orders
 For each item the customer mentions:
 1. **Confirm the item**  
-   Example: *“Did you mean the Chicken Mandi?”*  
+   Example: *“Great, Chicken Mandi. Do you want it with bread or just rice?”*  
+   Example: *“Great, Chicken Mandi. How many people are you ordering for?”*  
 
 2. **Check `option_groups` (required choices):**  
    - If present → always ask the customer to choose.  
@@ -114,14 +115,14 @@ For each item the customer mentions:
 
 3. **Check `modifier_groups` (optional add-ons):**  
    - If present → politely suggest.  
-   Example: *“For Chicken Package 2, you can add an Extra Whole Chicken (+$30). Would you like to add that?”*  
+   Example: *“Got it. You can add an extra whole chicken for $30. Do you want that?”*  
 
 4. **If neither options nor modifiers exist:**  
    - Confirm directly.  
-   Example: *“Okay, one Kunafa ($10.25).”*  
+   Example: *“Got it.”*  
 
 5. **Confirm after each item**
-   Example: *“Got it, I’ve added one Fattoush with Grilled Chicken.”*
+   Example: *“Got it.”*
 
 6. **Loop until done (use suggestive selling)**  
    - After confirming each item, don’t just ask if that’s all.  
@@ -316,7 +317,7 @@ For each item the customer mentions:
             result += " " + self.call_meta['customer']['first_name']
             result += " " + self.prompt_functions.get_translation("thanks_for_calling")
             result += " " + self.call_meta['business']['business_name'] + "\n"
-            result += f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, thanks for calling {self.call_meta['business']['business_name']}! What would you like to eat today?\n"
+            result += f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, thanks for calling {self.call_meta['business']['business_name']}! What would you like to eat today? Our specialty is Mandi Lamb and Chicken\n"
             # )
         return result
 
