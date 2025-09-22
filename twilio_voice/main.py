@@ -79,14 +79,13 @@ async def voice(request: Request):
         voice = conversation.get_conversation_voice()
         ai_response = await conversation.get_ai_response()
 
-        # Gather for first prompt with bargeIn
+        # Gather for first prompt
         gather = Gather(
             input="speech",
             action="/process_speech",
             method="POST",
             timeout=3,
             speech_timeout=2,
-            bargeIn=True,
             language=voice["voice_language"],
             speech_model="experimental_conversations",
             enhanced=True
@@ -124,7 +123,6 @@ async def process_speech(request: Request):
                 method="POST",
                 timeout=3,
                 speech_timeout=2,
-                bargeIn=True,
                 language="en-US",  # fallback
                 speech_model="experimental_conversations",
                 enhanced=True
@@ -153,7 +151,6 @@ async def process_speech(request: Request):
                 method="POST",
                 timeout=3,
                 speech_timeout=2,
-                bargeIn=True,
                 language=voice["voice_language"],
                 speech_model="experimental_conversations",
                 enhanced=True
@@ -172,7 +169,6 @@ async def process_speech(request: Request):
             method="POST",
             timeout=3,
             speech_timeout=2,
-            bargeIn=True,
             language="en-US"  # fallback
         )
         gather.say("I'm sorry, something went wrong. Please try again later.")
