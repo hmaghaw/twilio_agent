@@ -11,9 +11,10 @@ from twilio.twiml.messaging_response import MessagingResponse
 from twilio.rest import Client
 from dotenv import load_dotenv
 from conversation_manager.conversation_manager import ConversationManager
-#from conversation_manager.call_meta import CallMeta
+# from conversation_manager.call_meta import CallMeta
 import random
 import string
+
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -26,13 +27,15 @@ app = FastAPI()
 
 # Initialize Twilio client
 twilio_client = Client(
-    os.getenv('TWILIO_ACCOUNT_SID'), 
+    os.getenv('TWILIO_ACCOUNT_SID'),
     os.getenv('TWILIO_AUTH_TOKEN')
 )
+
 
 @app.get("/")
 async def home():
     return {"message": "Twilio Voice Bot is running"}
+
 
 # ✅ NEW ENDPOINT — handles call end/hangup
 @app.post("/call-events", response_class=PlainTextResponse)
@@ -59,121 +62,105 @@ async def call_events(request: Request):
         logger.error(f"❌ Error in /call-events: {str(e)}", exc_info=True)
         return PlainTextResponse("Error", status_code=500)
 
+
 @app.post("/voice", response_class=PlainTextResponse)
 async def voice(request: Request):
-    """Handle incoming voice calls (entry point)"""
+    """Handle incoming voice calls"""
     try:
-        form_data = await request.form()
-        call_sid = form_data.get("CallSid", "default")
-        business_phone = form_data.get("Called")
-        customer_phone = form_data.get("Caller")
-
         voice_response = VoiceResponse()
+        form_data = await request.form()
+        call_sid = form_data.get('CallSid', 'default')
+        business_phone = form_data.get('Called')
+        customer_phone = form_data.get('Caller')
 
-        # Initialize conversation
-        conversation = ConversationManager(
-            call_sid=call_sid,
-            business_phone=business_phone,
-            customer_phone=customer_phone
-        )
+        # Get call metadata and initialize conversation manager
+        conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
+                                           customer_phone=customer_phone)
         voice = conversation.get_conversation_voice()
         ai_response = await conversation.get_ai_response()
 
-        # Gather for first prompt
+        # voice_response.say(ai_response['content'])
+        talk(voice, voice_response, ai_response['content'])
+        # Check for speech input from the user
+        if 'SpeechResult' in form_data:
+            user_input = form_data['SpeechResult']
+            if user_input.strip():
+                ai_response = await conversation.handle_user_input(user_input)
+                talk(voice, voice_response, ai_response)
+        # Set up next input
         gather = Gather(
-            input="speech",
-            action="/process_speech",
-            method="POST",
-            timeout=3,
-            speech_timeout=2,
-            language=voice["voice_language"],
-            speech_model="experimental_conversations",
+            input='speech',
+            action='/process_speech',
+            method='POST',
+            speech_timeout='auto',
+            language=voice['voice_language'],
+            speech_model='experimental_conversations',
             enhanced=True
         )
-        # Put Say *inside* Gather so it can be interrupted
-        talk(voice, gather, ai_response["content"])
         voice_response.append(gather)
+        voice_response.redirect('/voice')
 
-        return Response(content=str(voice_response), media_type="text/xml")
-
+        return Response(content=str(voice_response), media_type='text/xml')
     except Exception as e:
         logger.error(f"Error in voice endpoint: {str(e)}", exc_info=True)
         error_response = VoiceResponse()
         error_response.say("I'm sorry, something went wrong. Please try again later.")
-        return Response(content=str(error_response), media_type="text/xml")
+        return Response(content=str(error_response), media_type='text/xml')
 
 
 @app.post("/process_speech", response_class=PlainTextResponse)
 async def process_speech(request: Request):
     """Process the user's speech and respond"""
     try:
+        voice_response = VoiceResponse()
         form_data = await request.form()
         call_sid = form_data.get('CallSid', 'default')
         business_phone = form_data.get('Called')
         customer_phone = form_data.get('Caller')
         user_input = form_data.get('SpeechResult', '').strip()
 
-        voice_response = VoiceResponse()
-
-        # 🛡️ Safety net: handle silence / no speech
         if not user_input:
-            gather = Gather(
-                input="speech",
-                action="/process_speech",
-                method="POST",
-                timeout=3,
-                speech_timeout=2,
-                language="en-US",  # fallback
-                speech_model="experimental_conversations",
-                enhanced=True
-            )
-            gather.say("Sorry, I didn’t catch that. Could you please repeat?")
-            voice_response.append(gather)
-            return Response(content=str(voice_response), media_type="text/xml")
+            voice_response.redirect('/voice')
+            return Response(content=str(voice_response), media_type='text/xml')
 
         # Initialize conversation manager
-        conversation = ConversationManager(
-            call_sid=call_sid,
-            business_phone=business_phone,
-            customer_phone=customer_phone
-        )
+        conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
+                                           customer_phone=customer_phone)
         voice = conversation.get_conversation_voice()
         ai_response = await conversation.handle_user_input(user_input)
-
-        if ai_response == "Hangup":
+        if ai_response == 'Hangup':
             hangup_message = await conversation.get_ai_response()
-            talk(voice, voice_response, hangup_message["content"])
+            talk(voice, voice_response, hangup_message['content'])
             voice_response.hangup()
+        elif ai_response == 'update_customer_language':
+            message = await conversation.get_ai_response()
+            voice = conversation.get_conversation_voice()
+            talk(voice, voice_response, message['content'])
         else:
-            gather = Gather(
-                input="speech",
-                action="/process_speech",
-                method="POST",
-                timeout=3,
-                speech_timeout=2,
-                language=voice["voice_language"],
-                speech_model="experimental_conversations",
-                enhanced=True
-            )
-            talk(voice, gather, ai_response)
-            voice_response.append(gather)
+            talk(voice, voice_response, ai_response)
+        # Set up next input
+        gather = Gather(
+            input='speech',
+            action='/process_speech',
+            method='POST',
+            speech_timeout='auto',
+            language=voice['voice_language'],
+            speech_model='experimental_conversations',
+            enhanced=True
+        )
+        voice_response.append(gather)
 
-        return Response(content=str(voice_response), media_type="text/xml")
+        # If no response, end the call
+        # hangup_message = "Thank you for calling. Goodbye!"
+        # talk(voice, voice_response, hangup_message)
 
+        return Response(content=str(voice_response), media_type='text/xml')
     except Exception as e:
         logger.error(f"Error in process_speech endpoint: {str(e)}", exc_info=True)
         error_response = VoiceResponse()
-        gather = Gather(
-            input="speech",
-            action="/process_speech",
-            method="POST",
-            timeout=3,
-            speech_timeout=2,
-            language="en-US"  # fallback
-        )
-        gather.say("I'm sorry, something went wrong. Please try again later.")
-        error_response.append(gather)
-        return Response(content=str(error_response), media_type="text/xml")
+        # error_response.say("I'm sorry, something went wrong. Please try again later.")
+        talk(voice, error_response, "I'm sorry, something went wrong. Please try again later.")
+        return Response(content=str(error_response), media_type='text/xml')
 
 
 @app.post("/sms", response_class=PlainTextResponse)
@@ -195,14 +182,15 @@ async def sms(request: Request):
         #                                        customer_phone=customer_phone)
         #     message_sid = call_meta.get_sms_sid(business_phone=business_phone, customer_phone=customer_phone,
         #                                         expiry_minutes=10)
-        message_sid=0
+        message_sid = 0
         # Get SMS metadata and initialize conversation manager
-        conversation = ConversationManager(call_sid=message_sid, business_phone=business_phone, customer_phone=customer_phone)
+        conversation = ConversationManager(call_sid=message_sid, business_phone=business_phone,
+                                           customer_phone=customer_phone)
         call_messages = conversation.get_call_conversation()
         if len(call_messages) == 1:
             ai_response = await conversation.get_ai_response()
             sms_response.message(ai_response['content'])
-            #return Response(content=str(sms_response), media_type='text/xml')
+            # return Response(content=str(sms_response), media_type='text/xml')
         else:
             # Process user input if present
             if message_body:
@@ -216,27 +204,31 @@ async def sms(request: Request):
         error_response.message("Sorry, something went wrong. Please try again later.")
         return Response(content=str(error_response), media_type='text/xml')
 
+
 def generate_random_string(min_length=5, max_length=15):
     length = random.randint(min_length, max_length)
     characters = string.ascii_letters + string.digits
     return ''.join(random.choices(characters, k=length))
 
+
 def talk(voice, voice_response, text):
-    #voice_response.say("السلام عليكم ورحمة الله وبركاته",language='ar-SA', voice='Polly.Zeina')
-    #voice_response.say(text, language='ar-AE', voice='Polly.Hala-Neural')
-    #voice_response.say(text, language='ar-AE', voice='Polly.Hala-Neural')
+    # voice_response.say("السلام عليكم ورحمة الله وبركاته",language='ar-SA', voice='Polly.Zeina')
+    # voice_response.say(text, language='ar-AE', voice='Polly.Hala-Neural')
+    # voice_response.say(text, language='ar-AE', voice='Polly.Hala-Neural')
     logger.info(f"text: {text}")
     logger.info(f"text: {voice['voice_language']}")
     logger.info(f"text: {voice['voice_name']}")
-    #voice_response.say(text, language='ar-AE', voice='Polly.Zayd-Neural')
-    #voice_response.say(text, language='en-GB', voice='Polly.Arthur-Neural')
-    #voice_response.say(text, language='en-GB', voice='Polly.Arthur-Neural')
-    #voice_response.say(text, language='en-GB', voice='Polly.Amy-Neural')
-    #voice_response.say(text, language='fr-FR', voice='Polly.Lea-Neural')
-    #voice_response.say(text, language='fr-FR', voice='Polly.Remi-Neural')
-    #voice_response.say(text, language='zh-CN', voice='Polly.Zhiyu')
+    # voice_response.say(text, language='ar-AE', voice='Polly.Zayd-Neural')
+    # voice_response.say(text, language='en-GB', voice='Polly.Arthur-Neural')
+    # voice_response.say(text, language='en-GB', voice='Polly.Arthur-Neural')
+    # voice_response.say(text, language='en-GB', voice='Polly.Amy-Neural')
+    # voice_response.say(text, language='fr-FR', voice='Polly.Lea-Neural')
+    # voice_response.say(text, language='fr-FR', voice='Polly.Remi-Neural')
+    # voice_response.say(text, language='zh-CN', voice='Polly.Zhiyu')
     voice_response.say(text, language=voice['voice_language'], voice=voice['voice_name'])
+
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000)
+
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
