@@ -32,9 +32,9 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Get configuration from environment variables with fallbacks
-DEFAULT_MODEL_NAME = "gpt-4o-mini"
-DEFAULT_MAX_TOKENS = 150
-DEFAULT_TEMPERATURE = 0.7
+DEFAULT_MODEL_NAME = os.getenv("DEFAULT_MODEL_NAME", "gpt-4o-mini")
+DEFAULT_MAX_TOKENS = os.getenv("DEFAULT_MAX_TOKENS", "auto")
+DEFAULT_TEMPERATURE = float(os.getenv("DEFAULT_TEMPERATURE", 0.7))
 DEFAULT_MAX_RETRIES = 3
 DEFAULT_TIMEOUT_SECONDS = 30
 API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
