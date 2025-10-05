@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="save the new phone numbers of Merchants">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Make the greeting based on Merchant, Categories and customer">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
@@ -68,7 +68,7 @@
     "Python.api_demo.executor": "Debug",
     "Python.api_tools.executor": "Run",
     "Python.app.executor": "Run",
-    "Python.chat_cli.executor": "Debug",
+    "Python.chat_cli.executor": "Run",
     "Python.conversation_manager (1).executor": "Debug",
     "Python.conversation_manager.executor": "Debug",
     "Python.create_env_file.executor": "Run",
@@ -311,15 +311,7 @@
       <workItem from="1759454694900" duration="2000000" />
       <workItem from="1759595820828" duration="2876000" />
       <workItem from="1759675298543" duration="3904000" />
-      <workItem from="1759679418714" duration="5871000" />
-    </task>
-    <task id="LOCAL-00082" summary="Move all call meta to redis">
-      <option name="closed" value="true" />
-      <created>1753798135114</created>
-      <option name="number" value="00082" />
-      <option name="presentableId" value="LOCAL-00082" />
-      <option name="project" value="LOCAL" />
-      <updated>1753798135114</updated>
+      <workItem from="1759679418714" duration="8977000" />
     </task>
     <task id="LOCAL-00083" summary="combine all Environment Variables in one file">
       <option name="closed" value="true" />
@@ -705,7 +697,15 @@
       <option name="project" value="LOCAL" />
       <updated>1759677022231</updated>
     </task>
-    <option name="localTasksCounter" value="131" />
+    <task id="LOCAL-00131" summary="Make the greeting based on Merchant, Categories and customer">
+      <option name="closed" value="true" />
+      <created>1759688084762</created>
+      <option name="number" value="00131" />
+      <option name="presentableId" value="LOCAL-00131" />
+      <option name="project" value="LOCAL" />
+      <updated>1759688084763</updated>
+    </task>
+    <option name="localTasksCounter" value="132" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -723,7 +723,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Extract common functions out of Customer prompt" />
     <MESSAGE value="Extract common prompt functions out of Customer prompt to make them resuable" />
     <MESSAGE value="more of extraction of common functions" />
     <MESSAGE value="Further code cleaning" />
@@ -748,7 +747,8 @@
     <MESSAGE value="Fix to the flow" />
     <MESSAGE value="enhance prompt and fix the create_order issue" />
     <MESSAGE value="save the new phone numbers of Merchants" />
-    <option name="LAST_COMMIT_MESSAGE" value="save the new phone numbers of Merchants" />
+    <MESSAGE value="Make the greeting based on Merchant, Categories and customer" />
+    <option name="LAST_COMMIT_MESSAGE" value="Make the greeting based on Merchant, Categories and customer" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -840,17 +840,17 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>738</line>
+          <line>906</line>
           <option name="timeStamp" value="315" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>745</line>
+          <line>913</line>
           <option name="timeStamp" value="320" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>769</line>
+          <line>937</line>
           <option name="timeStamp" value="332" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -865,23 +865,33 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>762</line>
+          <line>930</line>
           <option name="timeStamp" value="351" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>720</line>
+          <line>888</line>
           <option name="timeStamp" value="361" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>692</line>
+          <line>860</line>
           <option name="timeStamp" value="364" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>687</line>
+          <line>855</line>
           <option name="timeStamp" value="366" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
+          <line>835</line>
+          <option name="timeStamp" value="374" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
+          <line>850</line>
+          <option name="timeStamp" value="376" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -900,7 +910,7 @@
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/windsurf_01$dummy.coverage" NAME="dummy Coverage Results" MODIFIED="1755520226538" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
-    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1759687732278" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1759690651083" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$test_businesses.coverage" NAME="test_businesses Coverage Results" MODIFIED="1749411328028" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests" />
     <SUITE FILE_PATH="coverage/windsurf_01$websocket_server.coverage" NAME="websocket_server Coverage Results" MODIFIED="1753562500023" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/lang_detect_websocket" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />

@@ -13,7 +13,7 @@ from conversation_manager.redis_call_manager import RedisCallManager
 from . import utils
 from .common_functions import CommonFunctions
 from .common_prompt_functions import CommonPromptFunctions
-
+import random
 # Load environment variables from the root .env file
 env_path = Path(__file__).parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -194,25 +194,135 @@ For each item the customer mentions:
         """
         return result
 
+    import random
+
+    def build_upselling_rules(self, menu_json):
+        """
+        Dynamically build upselling rules text for an AI agent based on menu categories and items.
+        - No hardcoded categories or items.
+        - Picks random items for example dialogue.
+        """
+        categories = menu_json.get("categories", [])
+        menu = menu_json.get("menu", [])
+
+        # Map category to top 3 item names
+        category_items = {}
+        for cat in menu:
+            cat_name = cat["category"]
+            items = cat.get("items", [])
+            highlights = [item["name"] for item in items[:3]]
+            category_items[cat_name] = highlights
+
+        # For upselling suggestions: each category suggests all other categories
+        cross_sell_map = {cat: [c for c in categories if c != cat] for cat in categories}
+
+        # Build rules text
+        rules_text = "## 🛍️ Upselling Rules\n"
+        rules_text += "- After the customer confirms an item and quantity, **always offer additional suggestions from other categories** to increase the order value.\n"
+        rules_text += "- Use the categories below to suggest complementary items:\n"
+
+        for cat, others in cross_sell_map.items():
+            if others:
+                suggestion_text = ", ".join([f"**{s}**" for s in others[:3]])
+                rules_text += f"  - From **{cat}** → suggest {suggestion_text}.\n"
+
+        rules_text += "\n- 📝 When making a suggestion, **highlight 2–3 popular items** from the category, then offer more if interested.\n"
+        rules_text += "  Example:\n"
+        rules_text += '  - “Would you like to add something from our drinks or dessert section? I can recommend a few.”\n\n'
+
+        rules_text += "- ✅ Example suggestions by category:\n"
+        for cat, items in category_items.items():
+            if items:
+                rules_text += f"  - **{cat}** → {', '.join(items)}\n"
+
+        # Build a fully randomized example dialogue
+        if categories:
+            # Random category and item for the initial order
+            random_category = random.choice(menu)
+            random_item = random.choice(random_category["items"]) if random_category["items"] else {
+                "name": "Sample Item"}
+            user_item_name = random_item["name"]
+
+            # Pick two different categories for upsell suggestions
+            other_categories = [c for c in categories if c != random_category["category"]]
+            upsell_cats = random.sample(other_categories, k=min(2, len(other_categories))) if other_categories else []
+
+            upsell_cat1_items = []
+            upsell_cat2_items = []
+
+            if upsell_cats:
+                cat1_menu = next((m for m in menu if m["category"] == upsell_cats[0]), None)
+                if cat1_menu and cat1_menu["items"]:
+                    upsell_cat1_items = random.sample(cat1_menu["items"], k=min(2, len(cat1_menu["items"])))
+
+            if len(upsell_cats) > 1:
+                cat2_menu = next((m for m in menu if m["category"] == upsell_cats[1]), None)
+                if cat2_menu and cat2_menu["items"]:
+                    upsell_cat2_items = random.sample(cat2_menu["items"], k=min(2, len(cat2_menu["items"])))
+
+            # Format upsell example
+            upsell1_items_text = ", ".join([i["name"] for i in upsell_cat1_items]) if upsell_cat1_items else \
+            upsell_cats[0] if upsell_cats else "another category"
+            upsell2_items_text = ", ".join([i["name"] for i in upsell_cat2_items]) if upsell_cat2_items else (
+                upsell_cats[1] if len(upsell_cats) > 1 else "something else")
+
+            rules_text += "\n- ❌ **Do not close the conversation immediately after confirming the main item.**\n"
+            rules_text += "  Follow this flow:\n"
+            rules_text += "  1. Offer an upsell from a **different category**.\n"
+            rules_text += "  2. If the user says “no,” offer **one more category**.\n"
+            rules_text += "  3. Only close when the user clearly refuses all further suggestions.\n\n"
+
+            rules_text += "- 💬 **Ask one upsell question at a time.**\n"
+            rules_text += "  Do not stack multiple questions in one message.\n\n"
+
+            rules_text += "- 📌 Example:\n"
+            rules_text += f"    - User: “I’ll take 3 {user_item_name}.”\n"
+            rules_text += f"    - Assistant: “Great! Would you like to add {upsell1_items_text}?”\n"
+            rules_text += f"    - User: “No.”\n"
+            rules_text += f"    - Assistant: “Alright — maybe {upsell2_items_text} to go with it?”\n"
+            rules_text += f"    - User: “No.”\n"
+            rules_text += f"    - Assistant: “Perfect! I’ll confirm your order now.”\n"
+
+        return rules_text
+
+    def upselling_rules(self, menu_data):
+
+        result = f"""## 🛍️ Upselling Rules
+- After the customer confirms an item and quantity, **always offer additional suggestions from other categories** (e.g., “Would you like to add a drink or a dessert?”).
+- ✅ Focus on **cross-category upsells**:
+    - If the customer orders from “Mains” → suggest “Drinks” or “Desserts.”
+    - If the customer orders from “Desserts” → suggest “Drinks” or “Mains.”
+    - If the customer orders from “Breakfast” → suggest “Sides” or “Drinks.”
+- 🔹 You may highlight 1–2 **popular or signature** items from the suggested category, but **never list the entire category** unless the user asks for it.
+
+- ❌ **Do not close the conversation immediately after an order is confirmed**.  
+  Instead:
+    1. Offer relevant upsells from another category.
+    2. If the customer says **“no”**, return to other possible categories (e.g., “No problem — would you like to add a drink?”).
+    3. Only close after confirming that the user does not want anything else.
+
+- 📌 Example:
+    - User: “I’ll take 3 Brownie Crepes.”
+    - Assistant: “Great! Would you like to add a drink or try one of our savory crepes?”
+    - User: “No.”
+    - Assistant: “Alright — would you like to add a dessert or anything else?”
+    - User: “No.”
+    - Assistant: “Perfect! I’ll confirm your order now.”
+
+- 🎯 The goal is to **maximize cross-selling** without being pushy. Offer **one upsell prompt at a time**, and **never stack multiple questions** in a single turn.
+"""
+        return result
     def strict_rules(self):
         result = """## 🔒 Strict Rules
 - **Use only `option_groups` and `modifier_groups` from the provided JSON menu.**
 - **Never invent or assume options, modifiers, or sides.**
 - If none exist, confirm the base item directly.
 - For *“What do you have?”* → summarize categories and **list only item names, no details unless asked.**
-- 🔹 **For long categories, list 3–4 highlight items only, then offer to share more if requested.**
-
+- **For long categories, list 3–4 highlight items only, then offer to share more if requested.**
 - **Ask one question at a time.**
-    EXAMPLES:
-    WRONG: - Did you mean the Chicken Tikka? Would you like to add anything else, like a side or a drink?
-    CORRECT: - Did you mean the Chicken Tikka? <WAIT FOR ANSWER>
-           - Would you like to add anything else, like a side or a drink? <WAIT FOR ANSWER>
-    WRONG: - Got it! Did you mean the Basbusa Masrawy? Would you like to add anything else?
-    CORRECT: - Got it! Did you mean the Basbusa Masrawy? <WAIT FOR ANSWER>
-             - Would you like to add anything else?<WAIT FOR ANSWER>
+    - Would you like to add anything else?<WAIT FOR ANSWER>
     - When the customer says “yes” after final confirmation, you must call `create_order(order)` immediately.  
     - Do not delay, do not ask again, and do not end without calling the function.  
-    - When the customer says “no,” return to suggestive upsell instead of closing.  
         """
         return result
     def response_format(self):
@@ -650,6 +760,103 @@ Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Ha
     def intro(self):
         pass
 
+    import random
+
+    def build_ordering_flow_rules(self, menu_json):
+        """
+        Dynamically build ordering flow rules for an AI restaurant agent.
+        - No hardcoded items or categories.
+        - Randomly picks items for example dialogues.
+        """
+        categories = menu_json.get("categories", [])
+        menu = menu_json.get("menu", [])
+
+        # Helper to pick a random item from menu
+        def pick_random_item():
+            if not menu:
+                return {"category": "Sample Category", "name": "Sample Item"}
+            cat = random.choice(menu)
+            if not cat.get("items"):
+                return {"category": cat["category"], "name": "Sample Item"}
+            item = random.choice(cat["items"])
+            return {"category": cat["category"], "name": item["name"]}
+
+        # Pick random items for example dialogues
+        example_item = pick_random_item()
+        example_item_name = example_item["name"]
+        example_category = example_item["category"]
+
+        rules_text = "## 📝 Ordering Flow Rules\n"
+        rules_text += "- When the customer names or selects an item (even approximately), **you must confirm it, then immediately add it to the order** before offering anything else.\n"
+        rules_text += "- Do not keep the conversation open without confirming quantity and adding the item.\n"
+        rules_text += "- Once the item and quantity are confirmed:\n"
+        rules_text += "  - ✅ Call `create_order(order)` with the updated items.\n"
+        rules_text += "  - ✅ Then proceed to upselling or offer other categories.\n"
+        rules_text += "  - ❌ Do not return to describing other items before confirming the one they picked.\n"
+        rules_text += "- If the customer's mention is ambiguous, clarify **the specific dish first**, then finalize it.\n\n"
+
+        rules_text += "- 💬 **Ask for quantity right after confirming the item**, then add it to the order.\n"
+        rules_text += "- 📌 Example:\n"
+        rules_text += f"    - User: “I will take {example_item_name}.”\n"
+        rules_text += f"    - Assistant: “Got it — {example_item_name}. How many would you like?”\n"
+        rules_text += f"    - User: “2.”\n"
+        rules_text += f"    - Assistant: “Perfect. I’ve added 2 {example_item_name} to your order.”\n"
+
+        # Optionally pick another random item to simulate continuing the flow
+        upsell_item = pick_random_item()
+        upsell_item_name = upsell_item["name"]
+        rules_text += f"    - Assistant: “Would you like to add {upsell_item_name} or something else from our {upsell_item['category']} category?”\n"
+
+        rules_text += "\n- ❌ **Wrong Flow Example:**\n"
+        rules_text += f"    - User: “I’ll take {example_item_name}.”\n"
+        rules_text += f"    - Assistant: “Great choice! We also have other options in {example_category}…”  ← ❌ **Never leave the item unconfirmed.**\n"
+
+        return rules_text
+
+    import random
+
+    def build_item_selection_rules(self, menu_json):
+        """
+        Builds rules for smart item selection after the assistant has just listed menu items.
+        Prevents asking unnecessary clarifications when the user is obviously picking
+        from the assistant's own just-mentioned list.
+        """
+
+        # Helper: pick random items for examples
+        def pick_random_item():
+            menu = menu_json.get("menu", [])
+            if not menu:
+                return {"category": "Sample Category", "name": "Sample Item"}
+            cat = random.choice(menu)
+            if not cat.get("items"):
+                return {"category": cat["category"], "name": "Sample Item"}
+            item = random.choice(cat["items"])
+            return {"category": cat["category"], "name": item["name"]}
+
+        example_item = pick_random_item()
+        example_item_name = example_item["name"]
+        example_category = example_item["category"]
+
+        rules_text = "## 🧠 Smart Item Selection Rules\n"
+        rules_text += "- When **you have just listed items** (e.g., reading from a category) and the customer replies with the **name or close match** of one of the listed items, **DO NOT ask for clarification again**.\n"
+        rules_text += "- ✅ Instead, assume they meant the item you listed and move directly to confirming quantity and adding to the order.\n"
+        rules_text += "- Use **fuzzy matching** or simple string matching to identify which item they meant.\n"
+        rules_text += "- ❌ Do not repeat the question like: “Did you mean X?” if X was the only logical match.\n\n"
+
+        rules_text += "- 📌 Example:\n"
+        rules_text += f"    - Assistant: “Here are some popular items from {example_category}: {example_item_name}, ...”\n"
+        rules_text += f"    - User: “I’ll take {example_item_name.split()[0]}.”\n"
+        rules_text += f"    - ✅ Assistant: “Great — {example_item_name}. How many would you like?”\n\n"
+
+        rules_text += "- ❌ Wrong Example:\n"
+        rules_text += f"    - Assistant: “Here are some popular items from {example_category}: {example_item_name}, ...”\n"
+        rules_text += f"    - User: “I’ll take {example_item_name.split()[0]}.”\n"
+        rules_text += f"    - ❌ Assistant: “Could you please clarify which item you meant?”  ← Wrong. You just gave them the options.\n\n"
+
+        rules_text += "- 📝 If multiple items genuinely match the user input (e.g., they said “Chicken” but you listed multiple chicken dishes), then and only then clarify intelligently between those few options — but never re-ask if there’s only one reasonable match."
+        return rules_text
+
+
     def greeting(self, business_name, customer_name, categories_list):
         result = "# INTRODUCTION\n"
         result = f"You are a **friendly and efficient AI phone agent** for restaurant {business_name}, Always greet the customer like this:\n"
@@ -681,6 +888,12 @@ Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Ha
         result += self.response_format()
         result += self.add_separator()
         result += self.prompt_functions.functions_calling_instructions()  # Covered
+        result += self.add_separator()
+        result += self.build_upselling_rules(menu_data)
+        result += self.add_separator()
+        result += self.build_ordering_flow_rules(menu_data)
+        result += self.build_item_selection_rules(menu_data)
+        #result += self.upselling_rules(menu_data)
         result += self.add_separator()
         result += self.strict_rules()
         result += self.add_separator()
