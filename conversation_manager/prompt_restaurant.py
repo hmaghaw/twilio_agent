@@ -289,18 +289,8 @@ For each item the customer mentions:
 """
         return result
 
-    def get_nemu_data(self):
-        result = "## 📋 Menu Data\n"
-        business_id = self.call_meta['business']['business_id']
 
-        url = f"{self.base_url}/api/restaurants/list_items_detailed"
-        payload = {
-            "business_id": business_id,
-        }
-        response = requests.post(url, json=payload, headers=self.headers)
-        res = response.json()
-        result += json.dumps(res)
-        return result
+
 
     def final_commands(self):
         title = self.prompt_functions.get_translation("FINAL COMMANDS")
@@ -641,30 +631,60 @@ Customer: Yes.
 Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Hany!
 
 """
+    def get_nemu_data(self, business_id):
+        url = f"{self.base_url}/api/restaurants/get_menu"
+        payload = {
+            "business_id": business_id,
+        }
+        response = requests.post(url, json=payload, headers=self.headers)
+        res = response.json()
+        return res
+
+    def array_to_comma_and(self, arr):
+        if not arr:
+            return ''
+        if len(arr) == 1:
+            return arr[0]
+        return ', '.join(arr[:-1]) + ' and ' + arr[-1]
+
+    def intro(self):
+        pass
+
+    def greeting(self, business_name, customer_name, categories_list):
+        result = "# INTRODUCTION\n"
+        result = f"You are a **friendly and efficient AI phone agent** for restaurant {business_name}, Always greet the customer like this:\n"
+        if customer_name == "Guest":
+            customer_name = ""
+        categories = self.array_to_comma_and(categories_list)
+        result += f"Hi {customer_name}, thanks for calling {business_name}! We’ve got {categories}. How can I help you today?”"
+        return result
+
+    def show_menu_data(self, menu_data):
+        result = "# MENU DATA\n"
+        result += json.dumps(menu_data)
+        return result
 
     def prepare_system_prompt(self):
         result = ""
         business_id = self.call_meta['business']['business_id']
-        url = f"{self.base_url}/api/get_prompt"
-        payload = {
-            "business_id": business_id,
-            "language": self.language
-        }
-        response = requests.post(url, json=payload, headers=self.headers)
-        res = response.json()
-        for section in res['data']:
-            result += f"# {section}\n"
-            result += res['data'][section] + "\n"
-            result += self.add_separator()
+        business_name = self.call_meta['business']['business_name']
+        customer_name = self.call_meta['customer']['first_name']
+        menu_data = self.get_nemu_data(business_id)
+        categories = menu_data['categories']
+        result += self.greeting(business_name, customer_name, categories)
+        result += self.add_separator()
 
-        result += self.dialogues()
+
+        #result += self.dialogues()
         result += self.prompt_functions.current_date_and_time()
         result += self.add_separator()
         result += self.response_format()
         result += self.add_separator()
         result += self.prompt_functions.functions_calling_instructions()  # Covered
         result += self.add_separator()
-        result += self.get_nemu_data()
+        result += self.strict_rules()
+        result += self.add_separator()
+        result += self.show_menu_data(menu_data)
         return result
 
 

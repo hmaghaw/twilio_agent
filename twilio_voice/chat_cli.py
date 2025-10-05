@@ -15,9 +15,9 @@ async def run():
     random_string = generate_random_string(min_length=10, max_length=10)
     call_sid = f"hany_{random_string}"
     #call_sid = f"hany_123450001"
-    business_phone = "+17055355550" # Afghan Grill
+    #business_phone = "+17055355550" # Afghan Grill
     #business_phone = "+13656155550" # Afghan Palace
-    #business_phone = "+18077003543" # Nora Cakes
+    business_phone = "+18077003543" # Nora Cakes
     #business_phone = "+13655999907" # Afgan test prod
     #business_phone = "+14374944591" # Munasaba
     #business_phone = "+16474905987" # Masrawy
