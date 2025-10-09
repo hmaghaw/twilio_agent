@@ -92,10 +92,9 @@ async def voice(request: Request):
             input='speech',
             action='/process_speech',
             method='POST',
-            speech_timeout='2',
+            speech_timeout='auto',
             language=voice['voice_language'],
-            speech_model='phone_call',
-            hints=' Belgian Waffles, Coffee, Crepe, Ice Cream Sunday, Mocktails, Pancakes, Tea',
+            speech_model='experimental_conversations',
             enhanced=True
         )
         voice_response.append(gather)
@@ -144,10 +143,9 @@ async def process_speech(request: Request):
             input='speech',
             action='/process_speech',
             method='POST',
-            speech_timeout='2',
+            speech_timeout='auto',
             language=voice['voice_language'],
-            speech_model='phone_call',
-            hints=' Belgian Waffles, Coffee, Crepe, Ice Cream Sunday, Mocktails, Pancakes, Tea',
+            speech_model='experimental_conversations',
             enhanced=True
         )
         voice_response.append(gather)
