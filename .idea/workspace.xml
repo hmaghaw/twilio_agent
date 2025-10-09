@@ -4,9 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Fix the DEFAULT_MAX_TOKENS Env Var">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ngrok/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/ngrok/docker-compose.yml" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Fix timeout issue that case call to drop">
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -307,15 +305,7 @@
       <workItem from="1759595820828" duration="2876000" />
       <workItem from="1759675298543" duration="3904000" />
       <workItem from="1759679418714" duration="13878000" />
-      <workItem from="1760031037407" duration="2760000" />
-    </task>
-    <task id="LOCAL-00085" summary="Connect twilio with the configuration of the voice_response.say(text, language=voice['voice_language'], voice=voice['voice_name'])">
-      <option name="closed" value="true" />
-      <created>1754949894131</created>
-      <option name="number" value="00085" />
-      <option name="presentableId" value="LOCAL-00085" />
-      <option name="project" value="LOCAL" />
-      <updated>1754949894131</updated>
+      <workItem from="1760031037407" duration="3093000" />
     </task>
     <task id="LOCAL-00086" summary="Pick the voice based on the default of the business line. If the customer does not have a prefered language the default of the line will prevail">
       <option name="closed" value="true" />
@@ -701,7 +691,15 @@
       <option name="project" value="LOCAL" />
       <updated>1760023368840</updated>
     </task>
-    <option name="localTasksCounter" value="134" />
+    <task id="LOCAL-00134" summary="Fix timeout issue that case call to drop">
+      <option name="closed" value="true" />
+      <created>1760033875169</created>
+      <option name="number" value="00134" />
+      <option name="presentableId" value="LOCAL-00134" />
+      <option name="project" value="LOCAL" />
+      <updated>1760033875170</updated>
+    </task>
+    <option name="localTasksCounter" value="135" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -719,7 +717,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Further code cleaning" />
     <MESSAGE value="move convert_datetime to utils.py" />
     <MESSAGE value="Decide the prompt by the business_type" />
     <MESSAGE value="Rename CustomerPrompt to GeneralPrompt" />
@@ -744,7 +741,8 @@
     <MESSAGE value="Make the greeting based on Merchant, Categories and customer" />
     <MESSAGE value="Make the rules per mechants" />
     <MESSAGE value="Fix the DEFAULT_MAX_TOKENS Env Var" />
-    <option name="LAST_COMMIT_MESSAGE" value="Fix the DEFAULT_MAX_TOKENS Env Var" />
+    <MESSAGE value="Fix timeout issue that case call to drop" />
+    <option name="LAST_COMMIT_MESSAGE" value="Fix timeout issue that case call to drop" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
