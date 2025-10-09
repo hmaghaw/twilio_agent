@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 # Get configuration from environment variables with fallbacks
 DEFAULT_MODEL_NAME = os.getenv("DEFAULT_MODEL_NAME", "gpt-4o-mini")
-DEFAULT_MAX_TOKENS = os.getenv("DEFAULT_MAX_TOKENS", "auto")
+DEFAULT_MAX_TOKENS = os.getenv("DEFAULT_MAX_TOKENS", 12800)
 DEFAULT_TEMPERATURE = float(os.getenv("DEFAULT_TEMPERATURE", 0.7))
 DEFAULT_MAX_RETRIES = 3
 DEFAULT_TIMEOUT_SECONDS = 30

@@ -30,7 +30,7 @@ REDIS_PASSWORD=
 # ===== Application Settings =====
 # OpenAI Model Configuration
 OPENAI_MODEL=gpt-4o-mini
-default_max_tokens=150
+DEFAULT_MAX_TOKENS=12800
 DEFAULT_TEMPERATURE=0.7
 # Authentication
 JWT_SECRET_KEY=
@@ -68,7 +68,7 @@ REDIS_PASSWORD=
 # ===== Application Settings =====
 # OpenAI Model Configuration
 OPENAI_MODEL=gpt-4o-mini
-default_max_tokens=150
+DEFAULT_MAX_TOKENS=12800
 DEFAULT_TEMPERATURE=0.7
 # Authentication
 JWT_SECRET_KEY=
