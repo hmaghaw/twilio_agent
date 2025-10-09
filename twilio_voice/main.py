@@ -95,6 +95,7 @@ async def voice(request: Request):
             speech_timeout='2',
             language=voice['voice_language'],
             speech_model='phone_call',
+            hints=' Belgian Waffles, Coffee, Crepe, Ice Cream Sunday, Mocktails, Pancakes, Tea',
             enhanced=True
         )
         voice_response.append(gather)
@@ -146,6 +147,7 @@ async def process_speech(request: Request):
             speech_timeout='2',
             language=voice['voice_language'],
             speech_model='phone_call',
+            hints=' Belgian Waffles, Coffee, Crepe, Ice Cream Sunday, Mocktails, Pancakes, Tea',
             enhanced=True
         )
         voice_response.append(gather)
