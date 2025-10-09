@@ -94,7 +94,7 @@ async def voice(request: Request):
             method='POST',
             speech_timeout='2',
             language=voice['voice_language'],
-            speech_model='experimental_conversations',
+            speech_model='phone_call',
             enhanced=True
         )
         voice_response.append(gather)
@@ -145,7 +145,7 @@ async def process_speech(request: Request):
             method='POST',
             speech_timeout='2',
             language=voice['voice_language'],
-            speech_model='experimental_conversations',
+            speech_model='phone_call',
             enhanced=True
         )
         voice_response.append(gather)
