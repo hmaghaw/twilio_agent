@@ -228,8 +228,8 @@ For each item the customer mentions:
                 rules_text += f"  - From **{cat}** → suggest {suggestion_text}.\n"
 
         rules_text += "\n- 📝 When making a suggestion, **highlight 2–3 popular items** from the category, then offer more if interested.\n"
-        rules_text += "  Example:\n"
-        rules_text += '  - “Would you like to add something from our drinks or dessert section? I can recommend a few.”\n\n'
+        # rules_text += "  Example:\n"
+        # rules_text += '  - “Would you like to add something from our drinks or dessert section? I can recommend a few.”\n\n'
 
         rules_text += "- ✅ Example suggestions by category:\n"
         for cat, items in category_items.items():
@@ -752,11 +752,8 @@ Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Ha
         return res
 
     def array_to_comma_and(self, arr):
-        if not arr:
-            return ''
-        if len(arr) == 1:
-            return arr[0]
-        return ', '.join(arr[:-1]) + ' and ' + arr[-1]
+        featured = random.sample(arr, 3)
+        return ', '.join(featured[:]) + ' and more!'
 
     def intro(self):
         pass
@@ -883,6 +880,34 @@ Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Ha
         response = ", ".join(result)
         return response
 
+    def category_navagation(self):
+        result = "# CATEGORY NAGAGATION\n"
+        result += """
+When the caller asks "what else do you have?", "what do you serve?", or anything similar, respond in a friendly, conversational tone that sounds natural on the phone. 
+
+1. Keep it short — no more than 2–3 categories in a single response.
+2. Randomly rotate or vary which categories you mention from the full menu list to keep responses fresh.
+3. Always end with a simple guiding question to invite the next step.
+
+Use this progressive reveal pattern:
+
+**First mention:**
+"We’ve got {3 random categories} and more. Would you like to hear about desserts or drinks?"
+
+**If the caller asks again:**
+"Sure! We also serve {3 other categories}. Anything in particular you’re craving?"
+
+**If the caller asks yet again:**
+"We’ve got a full variety — Waffles, Crepes, Coffee, Ice Cream, Pancakes, Mocktails, and Tea. Which would you like to explore first?"
+
+Maintain a tone that’s:
+- Friendly, confident, and concise
+- Focused on helping the caller choose
+- Natural when spoken aloud (avoid lists longer than 4 items)
+
+Example rotation pool:
+["Belgian Waffles", "Coffee", "Crepe", "Ice Cream Sunday", "Mocktails", "Pancakes", "Tea"]"""
+        return result
     def prepare_system_prompt(self):
         result = ""
         business_id = self.call_meta['business']['business_id']
@@ -892,6 +917,7 @@ Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Ha
         categories = menu_data['categories']
         result += self.greeting(business_name, customer_name, categories)
         result += self.add_separator()
+        result += self.category_navagation()
         #result += self.dialogues()
         result += self.prompt_functions.current_date_and_time()
         result += self.add_separator()
