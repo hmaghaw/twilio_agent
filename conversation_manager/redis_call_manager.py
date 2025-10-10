@@ -71,7 +71,37 @@ class RedisCallManager:
         if auth_token:
             self.headers["Authorization"] = f"Bearer {auth_token}"
 
+    # -----------------------------
+    # BASIC VALUE ACCESSORS
+    # -----------------------------
+    def set_value(self, key: str, value, ex: int = None):
+        """
+        Store a Python object in Redis (auto-serialized as JSON).
+        ex: optional expiration in seconds (e.g., 21600 = 6 hours)
+        """
+        try:
+            # Convert Python object to JSON string before storing
+            serialized = json.dumps(value)
+            self.redis.set(name=key, value=serialized, ex=ex)
+        except Exception as e:
+            print(f"[RedisCallManager] set_value error for key={key}: {e}")
 
+    def get_value(self, key: str):
+        """
+        Retrieve a Python object from Redis (auto-deserialized from JSON).
+        Returns None if key does not exist or JSON is invalid.
+        """
+        try:
+            data = self.redis.get(name=key)
+            if data is None:
+                return None
+            return json.loads(data)
+        except json.JSONDecodeError:
+            # Handle non-JSON plain string values gracefully
+            return data
+        except Exception as e:
+            print(f"[RedisCallManager] get_value error for key={key}: {e}")
+            return None
 
     @log_execution_time
     def add_call_conversation(self, role: str, content: str, 

@@ -54,7 +54,7 @@ class RestaurantPrompt:
         )
 
         # Set up translations
-        self.translations = self.prompt_functions.get_all_translations()
+        #self.translations = self.prompt_functions.get_all_translations()
 
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta

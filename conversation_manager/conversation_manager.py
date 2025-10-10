@@ -90,16 +90,26 @@ class ConversationManager():
             self.functions = self.extract_openai_function_fields()
             self.prompt_class = GeneralPrompt(call_sid, self.call_meta, self.enriched_functions)
         elif business_type == "restaurant":
-            self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
-            self.functions = self.extract_openai_function_fields()
-            self.prompt_class = RestaurantPrompt(call_sid, self.call_meta, self.enriched_functions)
+            pass
+            # self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
+            # self.functions = self.extract_openai_function_fields()
+            # self.prompt_class = RestaurantPrompt(call_sid, self.call_meta, self.enriched_functions)
 
         self.call_messages = self.redis.get_call_conversation()
         if not self.call_messages:
+            self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
+            self.functions = self.extract_openai_function_fields()
+            self.prompt_class = RestaurantPrompt(call_sid, self.call_meta, self.enriched_functions)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.redis.update_system_prompt(self.system_prompt)
             self.call_messages = self.redis.get_call_conversation()
 
+            self.redis.set_value(f"{self.call_sid}-system_prompt", self.system_prompt, ex=21600)
+            self.redis.set_value(f"{self.call_sid}-enriched_functions", self.enriched_functions, ex=21600)
+            self.redis.set_value(f"{self.call_sid}-functions", self.functions, ex=21600)
+        else:
+            self.system_prompt = self.redis.get_value(f"{self.call_sid}-system_prompt")
+            self.functions = self.redis.get_value(f"{self.call_sid}-functions")
 
     def get_conversation_voice(self):
         result={
