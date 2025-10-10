@@ -796,9 +796,7 @@ Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Ha
         rules_text += "- 💬 **Ask for quantity right after confirming the item**, then add it to the order.\n"
         rules_text += "- 📌 Example:\n"
         rules_text += f"    - User: “I will take {example_item_name}.”\n"
-        rules_text += f"    - Assistant: “Got it — {example_item_name}. How many would you like?”\n"
-        rules_text += f"    - User: “2.”\n"
-        rules_text += f"    - Assistant: “Perfect. I’ve added 2 {example_item_name} to your order.”\n"
+        rules_text += f"    - Assistant: “Got it — I’ve added {example_item_name} to your order”\n"
 
         # Optionally pick another random item to simulate continuing the flow
         upsell_item = pick_random_item()
@@ -908,6 +906,18 @@ Maintain a tone that’s:
 Example rotation pool:
 ["Belgian Waffles", "Coffee", "Crepe", "Ice Cream Sunday", "Mocktails", "Pancakes", "Tea"]"""
         return result
+
+    def quantity_handling(self):
+        result = "# QUANTITY HANDLING\n"
+        result += """    - When the customer orders an item without specifying a quantity, assume the quantity is **1**.
+    - Confirm naturally by saying something like:
+      “Sure — I’ve added one [item name] to your order.”
+    - Do not ask “how many?” or “would you like to change the quantity?” unless the customer explicitly mentions a number change.
+    - If the customer later says “make it two” or “add another one,” update the quantity accordingly.
+    - If multiple items are mentioned (e.g., “Cappuccino and Brownie”), confirm both together:
+      “Sure — I’ve added one Cappuccino and one Brownie to your order.”"""
+        return result
+
     def prepare_system_prompt(self):
         result = ""
         business_id = self.call_meta['business']['business_id']
@@ -929,6 +939,8 @@ Example rotation pool:
         result += self.add_separator()
         result += self.build_ordering_flow_rules(menu_data)
         result += self.build_item_selection_rules(menu_data)
+        result += self.add_separator()
+        result += self.quantity_handling()
         #result += self.upselling_rules(menu_data)
         result += self.add_separator()
         result += self.strict_rules()
