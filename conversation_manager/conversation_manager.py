@@ -102,6 +102,7 @@ class ConversationManager():
             self.prompt_class = RestaurantPrompt(call_sid, self.call_meta, self.enriched_functions)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.hints = self.prompt_class.prepare_hints()
+
             self.redis.update_system_prompt(self.system_prompt)
             self.call_messages = self.redis.get_call_conversation()
 

@@ -1000,6 +1000,63 @@ Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Ha
         response = requests.post(url, json=payload, headers=self.headers)
         res = response.json()
         if res['status'] == "success":
+            message_body = self.prepare_order_for_sms(order)
+            msg = self.send_confirmation_sms(message_body)
             return "Order created successfully"
         else:
             return "Order creation Failed"
+
+    def prepare_order_for_sms(self, order):
+        """
+        Prepare a formatted SMS text confirming the customer's order.
+
+        Args:
+            order (dict): Contains items and total.
+            business_name (str): Restaurant or business name.
+            business_address (str): Business address.
+            business_phone (str, optional): Business phone number.
+
+        Returns:
+            str: Formatted SMS message.
+        """
+        # Header with business info
+        business_name = self.call_meta['business']['business_name']
+        business_address = self.call_meta['business']['business_address']
+        business_branch_phone = self.call_meta['business']['branch_phone_number']
+
+        result = f"Thank you for your order from {business_name} 🍽️\n📍 {business_address}\n"
+        if business_branch_phone:
+            result += f"📞 {business_branch_phone}\n\n"
+        else:
+            result += "\n"
+
+        # Order summary
+        result += "Order summary:\n"
+        for item in order.get("items", []):
+            quantity = item.get("quantity", 1)
+            name = item.get("name", "Item")
+            price = item.get("price", 0.0)
+            result += f"- {quantity}× {name} – ${price:.2f}\n"
+
+        total = order.get("total", 0.0)
+        result += f"Total: ${total:.2f}\n\n"
+
+        # Pickup message
+        result += "Your order is ready for pickup.\nPlease come by at your earliest convenience.\nWe look forward to seeing you!"
+
+        return result
+
+    def send_confirmation_sms(self, body):
+        from twilio.rest import Client
+        customer_phone = self.call_meta['customer']['customer_phone']
+        business_phone = self.call_meta['business']['business_phone']
+
+        twilio_client = Client(
+            os.getenv('TWILIO_ACCOUNT_SID'),
+            os.getenv('TWILIO_AUTH_TOKEN')
+        )
+        message = twilio_client.messages.create(
+            body=body,
+            from_=business_phone,  # Your Twilio phone number
+            to=customer_phone  # The recipient's phone number
+        )

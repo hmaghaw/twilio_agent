@@ -274,6 +274,8 @@ class RedisCallManager:
                 "business_type":business_data.get('business_type','general'),
                 "business_phone": business_phone,
                 "business_name": business_data.get('name', ''),
+                "business_address": business_data.get('address', ''),
+                "branch_phone_number": business_data.get('branch_phone_number', ''),
                 "timezone": business_data.get('timezone', ''),
             },
             "services": services_data.get('services', []),
