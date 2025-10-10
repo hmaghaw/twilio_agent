@@ -30,7 +30,7 @@ twilio_client = Client(
     os.getenv('TWILIO_ACCOUNT_SID'),
     os.getenv('TWILIO_AUTH_TOKEN')
 )
-
+#HINTS = "Earl Grey, Peppermint, Green Tea, Orange Pecko, London Fog, Chocolate Chip, Fruit Covered, Berry Twist, Rosaria, Brazillian Lemonade, Peach Breeze, Mango Sunrise, Fudge Brownie, Caramel & Salted Nuts, Banana Strawberry Split, Hazelnut Iced Macchiato, Caramel Iced Macchiato, Iced Macchiato, Latte Macchiato, Flat White, Cappuccino, Americano, Black Coffee, Espresso Macchiato, Espresso, Nutella Classic, Pistachio, Brownie Topped, Full of Fruit, Lotus, Oreo, Strawberry Banana, Bueno, Tea, Pancakes, Mocktails, Ice Cream Sunday, Coffee, Belgian Waffles, Crepe"
 
 @app.get("/")
 async def home():
@@ -76,6 +76,7 @@ async def voice(request: Request):
         # Get call metadata and initialize conversation manager
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
                                            customer_phone=customer_phone)
+        hints = conversation.hints
         voice = conversation.get_conversation_voice()
         ai_response = await conversation.get_ai_response()
 
@@ -85,6 +86,7 @@ async def voice(request: Request):
         if 'SpeechResult' in form_data:
             user_input = form_data['SpeechResult']
             if user_input.strip():
+                print(user_input)
                 ai_response = await conversation.handle_user_input(user_input)
                 talk(voice, voice_response, ai_response)
         # Set up next input
@@ -94,7 +96,8 @@ async def voice(request: Request):
             method='POST',
             speech_timeout='auto',
             language=voice['voice_language'],
-            speech_model='experimental_conversations',
+            speech_model='phone_call',
+            hints=hints,
             enhanced=True
         )
         voice_response.append(gather)
@@ -122,10 +125,11 @@ async def process_speech(request: Request):
         if not user_input:
             voice_response.redirect('/voice')
             return Response(content=str(voice_response), media_type='text/xml')
-
+        print(user_input)
         # Initialize conversation manager
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
                                            customer_phone=customer_phone)
+        hints = conversation.hints
         voice = conversation.get_conversation_voice()
         ai_response = await conversation.handle_user_input(user_input)
         if ai_response == 'Hangup':
@@ -145,7 +149,8 @@ async def process_speech(request: Request):
             method='POST',
             speech_timeout='auto',
             language=voice['voice_language'],
-            speech_model='experimental_conversations',
+            speech_model='phone_call',
+            hints=hints,
             enhanced=True
         )
         voice_response.append(gather)
@@ -212,19 +217,9 @@ def generate_random_string(min_length=5, max_length=15):
 
 
 def talk(voice, voice_response, text):
-    # voice_response.say("السلام عليكم ورحمة الله وبركاته",language='ar-SA', voice='Polly.Zeina')
-    # voice_response.say(text, language='ar-AE', voice='Polly.Hala-Neural')
-    # voice_response.say(text, language='ar-AE', voice='Polly.Hala-Neural')
     logger.info(f"text: {text}")
     logger.info(f"text: {voice['voice_language']}")
     logger.info(f"text: {voice['voice_name']}")
-    # voice_response.say(text, language='ar-AE', voice='Polly.Zayd-Neural')
-    # voice_response.say(text, language='en-GB', voice='Polly.Arthur-Neural')
-    # voice_response.say(text, language='en-GB', voice='Polly.Arthur-Neural')
-    # voice_response.say(text, language='en-GB', voice='Polly.Amy-Neural')
-    # voice_response.say(text, language='fr-FR', voice='Polly.Lea-Neural')
-    # voice_response.say(text, language='fr-FR', voice='Polly.Remi-Neural')
-    # voice_response.say(text, language='zh-CN', voice='Polly.Zhiyu')
     voice_response.say(text, language=voice['voice_language'], voice=voice['voice_name'])
 
 

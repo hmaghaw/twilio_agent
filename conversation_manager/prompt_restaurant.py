@@ -56,6 +56,7 @@ class RestaurantPrompt:
         # Set up translations
         #self.translations = self.prompt_functions.get_all_translations()
 
+
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta
 
@@ -871,6 +872,17 @@ Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Ha
         result += json.dumps(menu_data)
         return result
 
+    def prepare_hints(self):
+        business_id = self.call_meta['business']['business_id']
+        menu_data = self.get_nemu_data(business_id)
+        result = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+        for manu_category in menu_data['menu']:
+            result.append(manu_category['category'])
+            for item in manu_category['items']:
+                result.append(item['name'])
+        response = ", ".join(result)
+        return response
+
     def prepare_system_prompt(self):
         result = ""
         business_id = self.call_meta['business']['business_id']
@@ -880,8 +892,6 @@ Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Ha
         categories = menu_data['categories']
         result += self.greeting(business_name, customer_name, categories)
         result += self.add_separator()
-
-
         #result += self.dialogues()
         result += self.prompt_functions.current_date_and_time()
         result += self.add_separator()
