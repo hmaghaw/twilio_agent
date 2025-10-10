@@ -84,12 +84,12 @@ class ConversationManager():
         self.call_meta = self.redis.get_call_meta()
         if not self.call_meta:
             self.call_meta = self.redis.create_call_meta()
-        business_type = self.call_meta['business']['business_type']
-        if business_type == "general":
+        self.business_type = self.call_meta['business']['business_type']
+        if self.business_type == "general":
             self.enriched_functions = self.load_enriched_functions('prompt_general_functions.json')
             self.functions = self.extract_openai_function_fields()
             self.prompt_class = GeneralPrompt(call_sid, self.call_meta, self.enriched_functions)
-        elif business_type == "restaurant":
+        elif self.business_type == "restaurant":
             pass
             # self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
             # self.functions = self.extract_openai_function_fields()
@@ -110,6 +110,7 @@ class ConversationManager():
         else:
             self.system_prompt = self.redis.get_value(f"{self.call_sid}-system_prompt")
             self.functions = self.redis.get_value(f"{self.call_sid}-functions")
+            self.enriched_functions = self.redis.get_value(f"{self.call_sid}-enriched_functions")
 
     def get_conversation_voice(self):
         result={
@@ -315,8 +316,15 @@ class ConversationManager():
                     function_name=func_call.name,
                     function_payload=func_call.arguments
                 )
-                
+
+                self.functions = self.redis.get_value(f"{self.call_sid}-functions")
+                self.enriched_functions = self.redis.get_value(f"{self.call_sid}-enriched_functions")
+                if self.business_type == "general":
+                    self.prompt_class = GeneralPrompt(self.call_sid, self.call_meta, self.enriched_functions)
+                elif self.business_type == "restaurant":
+                    self.prompt_class = RestaurantPrompt(self.call_sid, self.call_meta, self.enriched_functions)
                 # Execute the function call
+
                 result = self.prompt_class.dispatch_function_call(func_call)
                 role = "function"
             else:
