@@ -501,9 +501,9 @@ Example rotation pool:
         result += self.build_ordering_flow_rules(menu_data)
         result += self.add_separator()
 
-        result += "## ITEM SELECTION RULES\n"
-        result += self.build_item_selection_rules(menu_data)
-        result += self.add_separator()
+        # result += "## ITEM SELECTION RULES\n"
+        # result += self.build_item_selection_rules(menu_data)
+        # result += self.add_separator()
 
         result += "## QUANTITY HANDLING\n"
         result += self.quantity_handling()
