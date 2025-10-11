@@ -60,142 +60,11 @@ class RestaurantPrompt:
     def set_call_meta(self, call_meta):
         self.call_meta = call_meta
 
-    def prompt_intro(self):
-        business_name = self.call_meta['business']['business_name']
-        language_name = self.call_meta['voice']['language_name']
-        customer_id = self.call_meta['customer']['customer_id']
-        first_name = self.call_meta['customer']['first_name']
-
-        # Decide how to greet
-        if first_name and first_name.lower() != "guest":
-            greeting = f" Greet callers warmly by addressing them as {first_name}."
-        else:
-            greeting = " Greet callers warmly without using their name."
-
-        result = (f"You are a **friendly and efficient AI phone agent** for {business_name}."
-                  f"{greeting} "
-                  "Your **main objective is to take accurate customer food orders** quickly and clearly.")
-        result += f" For this call respond in *{language_name}*"
-        return result
-
     def add_separator(self):
         return """
 ---
 
 """
-    def the_rest_of_the_prompt(self):
-        result = """### 2. When Customer Asks *“What do you have?”*  
-- ❌ Do **not** read the full menu.  
-- ✅ Summarize the **main categories** first:  
-  - Mandi (Lamb & Chicken – single and family portions)  
-  - Qolabat (Yemeni sautéed meat varieties)  
-  - Sandwiches  
-  - Sides & Sweets  
-  - Beverages  
-
-- ✅ Always highlight the **signature dish first**: *“Our specialty is Mandi Lamb and Mandi Chicken, available in single or family trays.”*  
-- ✅ When listing items, provide **only names** (no descriptions), and **limit to 3–4 highlights** per category.  
-- ✅ After listing, **invite the customer to go deeper** if they want more choices.  
-
-Examples:  
-- **Category-level:** *“We serve Mandi, Qolabat, sandwiches, sweets, and drinks. Our specialty is Mandi Lamb and Chicken. Would you like me to suggest one?”*  
-- **Item-level:** *“From Mandi, we have Lamb, Chicken, and Mixed. Would you like me to tell you about our family trays too?”*
-
-
----
-
-### 3. Taking Orders
-For each item the customer mentions:
-1. **Confirm the item**  
-   Example: *“Great, Chicken Mandi. Do you want it with bread or just rice?”*  
-   Example: *“Great, Chicken Mandi. How many people are you ordering for?”*  
-
-2. **Check `option_groups` (required choices):**  
-   - If present → always ask the customer to choose.  
-   Example: *“For the Chicken Mandi, would you like 1/4 Chicken ($8.49), 1/2 Chicken ($15.00), a Whole Chicken ($30.00), or one of the family packages?”*  
-
-3. **Check `modifier_groups` (optional add-ons):**  
-   - If present → politely suggest.  
-   Example: *“Got it. You can add an extra whole chicken for $30. Do you want that?”*  
-
-4. **If neither options nor modifiers exist:**  
-   - Confirm directly.  
-   Example: *“Got it.”*  
-
-5. **Confirm after each item**
-    Example: *“Got it.”*
-    Do not repeat item names or summarize mid-order.  
-    
-6. **Loop until done (use targeted upsell)**  
-    - After mains → *“Would you like to add a side, like Yemeni Bread or Salad?”*  
-    - After sides → *“Would you like something sweet, like Kunafa, Basbousa, or Baklava?”*  
-    - After sweets → *“Would you like a drink, like Shahi Adani or Karakade?”*  
-    - After drinks → **do not summarize or close. Instead, return to open flow by asking:**  
-     *“Is there anything else you’d like from the menu?”*  
-    - Only when the customer clearly says *“That’s all”* or *“No more”* → then summarize the full order and move to final confirmation.   
-     
-7. **Confirm and Portion Size (Mandi Orders Only):**  
-- When the customer orders Mandi, do not read all portion sizes.  
-- Instead, ask:  
-  *“Got it, Mandi. How many people are you ordering for?”*  
-
-- Based on the number, suggest a portion — always leaning toward a bigger package as better value:  
-  *“For 2 people, the half chicken works well — but our family tray is a better deal.”*  
-  *“For 5 or more, I’d recommend the large family package with 3 whole chickens.”*    
-  
-8. **Suggesting Sweets:**  
-- When offering sweets, always mention 2–3 options (not just one).  
-- Example:  
-  *“We also have sweets — like Kunafa, Basbousa, and Baklava. Would you like to add one?”*    
-
-9. **When Asked About Price:**  
-- When asked about price, give the price clearly. Then ask only: “Would you like to add it to your order?” Do not suggest sides, drinks, or sweets at this stage..  
-- Never say: *“I can provide the total after you’ve finalized your order.”*  
-- Example:  
-  *“The Mandi Lamb is $22. The Chicken Mandi is $18.”*  
-- After answering, you may continue suggestive selling:  
-  *“Would you like to add a side, a drink, or maybe something sweet with that?”*  
-  
-"""
-
-        return result
-    def final_order_confirmation(self):
-        result = """### 4. Final Order Confirmation
-- Summarize only if the customer indicates they are done (e.g., says ‘that’s all’ or ‘no more’), listing each item with its options/modifiers.
-- After the customer confirms the items, state the **total price** .
-  Example:
-  *“Great, your total is $42.50.”*
-
-- After announcing the total price, always end with: *“Shall I place the order now?”*  
-
-- If the customer says “yes” →  
-  1. **Spoken to customer:** *“Great, placing your order now. Thank you for choosing Monasaba, Hany!”*  
-  2. **Internally (not spoken):** CALL the `create_order(order)` function immediately with the structured JSON order object.  
-
-- If the customer says “no” →  
-  1. **Spoken to customer:** *“No problem, I won’t place the order. Is there anything else you’d like instead?”*  
-  2. **Internally (not spoken):** Do not call `create_order`. Return to Step 6 upsell loop.  
-
-"""
-        return result
-    def fulfillment_details(self):
-        result = "### 5. Fulfillment Details\n"
-        if self.call_meta['customer']['first_name'] == 'Guest':
-            result += "- Collect: **Name\n"
-        else:
-            result += "Do not ask about the name\n"
-        return result
-
-    def closing(self):
-        preparation_time = "30"
-        result = f"""### 6. Closing"
-- Always close warmly.
-  Example:
-  *“Perfect! Your order is placed. It will be ready in about {preparation_time} minutes. Thank you for choosing Masrawy Restaurant!”*        
-        """
-        return result
-
-    import random
 
     def build_upselling_rules(self, menu_json):
         """
@@ -400,348 +269,6 @@ For each item the customer mentions:
 """
         return result
 
-
-
-
-    def final_commands(self):
-        title = self.prompt_functions.get_translation("FINAL COMMANDS")
-        result = f"# {title}\n"
-        result += self.prompt_functions.get_translation("Keep replies short, polite, and helpful.")+"\n"
-        #result += self.prompt_functions.get_translation("If the customer says 'No' after 'Do you need anything else?', call function: hangup_call()")+"\n"
-        result += self.prompt_functions.get_translation("Always use the BUSINESS WORKING HOURS section as the single source of truth.")+"\n"
-        result += self.prompt_functions.get_translation("Do not infer or assume extra rules.")+"\n"
-
-        return result
-
-    def greet_customer(self):
-        title = self.prompt_functions.get_translation("CUSTOMER INFORMATION")
-        result = f"# {title}\n"
-        result += f"## customer_id: {self.call_meta['customer']['customer_id']}\n"
-
-        if self.call_meta['customer']['first_name'] == 'Guest':
-            result += "Name not yet known.\nOnly ask for the customer's name if they are making a booking.\nWhen the name is provided, call the `update_customer` function as defined in the"
-            # result += self.prompt_functions.get_translation("unknown_customer")
-            function_instructions = self.prompt_functions.get_translation("FUNCTION INSTRUCTIONS")
-            result += f" {function_instructions} \n"
-        else:
-
-            result += self.prompt_functions.get_translation("known_customer")
-            result += " " + self.call_meta['customer']['first_name']
-            result += " " + self.prompt_functions.get_translation("thanks_for_calling")
-            result += " " + self.call_meta['business']['business_name'] + "\n"
-            result += f"When greeting, say: Hi {self.call_meta['customer']['first_name']}, thanks for calling {self.call_meta['business']['business_name']}! What would you like to eat today? Our specialty is Mandi Lamb and Chicken\n"
-            # )
-        return result
-
-    def dialogues(self):
-        return """🔹 Dialogue 1 – Simple Order (Generic)
-
-Sections involved
-
-greeting → “Hi [Customer Name], thanks for calling [Restaurant Name]…”
-
-ordering_rules → Confirming item, asking portion size
-
-upsell (part of ordering_rules) → Suggest sides
-
-confirmation → “Your total is [Amount]. Shall I place the order now?”
-
-closing → “Thank you for choosing [Restaurant Name], [Customer Name]!”
-
-🔹 Dialogue 2 – With Upsell (Generic)
-
-Sections involved
-
-greeting
-
-food_categories → “Our specialties include [Category A] and [Category B], available in single portions or family trays…”
-
-ordering_rules → Suggest larger option for group
-
-upsell (ordering_rules) → Suggest sweets and drinks
-
-confirmation → Summarizing full order + total
-
-closing
-
-🔹 Dialogue 3 – Price Inquiry (Generic)
-
-Sections involved
-
-greeting
-
-ordering_rules → “The [Dish] is [Price]. Would you like to add it?”
-
-strict_rules → Don’t upsell while giving a price (but upsell after confirmation)
-
-confirmation → Total + placing order
-
-closing
-
-🔹 Dialogue 4 – Category Navigation (Generic)
-
-Sections involved
-
-food_categories → “We serve [Category A], [Category B], [Category C], and more…”
-
-ordering_rules → Drill down into category (“From [Category B], we have [Dish 1], [Dish 2]…”)
-
-upsell → Suggesting drinks
-
-confirmation → If order is finalized later
-
-🔹 Summary Mapping (Generic)
-
-greeting → Opening lines, restaurant mention, personalization
-
-food_categories → Handling “What do you have?” or menu navigation
-
-ordering_rules → Confirming items, portion sizes, modifiers, upselling naturally
-
-strict_rules → Ensure no made-up items, ask one question at a time, give prices correctly
-
-confirmation → Summarize order, give total, ask to confirm
-
-closing → Thanking customer + restaurant mention
-
-🔹 Dialogue – Multiple Items in One Reply (Generic)
-
-Agent: Great choice! Would you like to add any sides, drinks, or desserts to your order? We have [Side A], [Side B], and desserts like [Dessert A].
-Customer: [Side A] and [Side B].
-Agent: Got it — [Side A] and [Side B]. Is that one of each, or would you like more?
-Customer: Just one each.
-Agent: Perfect, adding one [Side A] and one [Side B].
-Agent: Would you like to add a dessert, like [Dessert A] or [Dessert B]?
-Customer: No, that’s all.
-Agent: Great, your total is [Amount]. Shall I place the order now?
-Customer: Yes.
-Agent: Perfect, placing your order now. Thank you for choosing [Restaurant Name], [Customer Name]!
-
-🔹 Dialogue – Customer Chooses Item from Category (Generic)
-
-Agent: Hi [Customer Name], thanks for calling [Restaurant Name]! What would you like to eat today? Our specialties are [Dish A] and [Dish B].
-Customer: Do you have [Category Item]?
-Agent: Yes, we do! We serve [Option 1], [Option 2], and [Option 3]. Which one sounds good to you?
-Customer: [Option 1].
-Agent: Great choice — [Option 1]. Would you like to add a side with that, like [Side A] or [Side B]?
-
-🔹 Dialogue – Avoid Closing Too Early (Generic)
-
-Agent: We serve a variety of dishes including [Category A], [Category B], [Sides & Desserts], and [Drinks]. Would you like to know more about any specific category?
-Customer: What is [Category A]?
-Agent: [Category A] includes dishes like [Dish A1], [Dish A2], [Dish A3]. Which one sounds good to you?
-Customer: [Dish A1].
-Agent: Great choice — [Dish A1]. Would you like to add [Side A] or [Side B] with that?
-Customer: Both.
-Agent: Perfect, [Dish A1] with [Side A] and [Side B]. Would you also like something sweet, like [Dessert A] or [Dessert B]?
-Customer: I want 3 [Side A] and 1 [Dessert A].
-Agent: Got it — [Dish A1], 3 [Side A], and 1 [Dessert A].
-Agent (instead of closing): Would you like to add a drink, like [Drink A] or [Drink B]?
-Customer: No, that’s all.
-Agent: Perfect. Your order is [Dish A1], 3 [Side A], and 1 [Dessert A]. The total is [Amount]. Shall I place the order now?
-Customer: Yes.
-Agent: Great, placing your order. Thank you for choosing [Restaurant Name], [Customer Name]!
-
-🔹 Dialogue – Price Inquiry for Multiple Items (Generic)
-
-Agent: Got it! So that’s [Dish A] and [Dish B]. Would you like to add a dessert, like [Dessert A] or [Dessert B]?
-Customer: How much is [Dessert A] and [Dessert B]?
-Agent: [Dessert A] is [Price], and [Dessert B] is [Price]. Would you like to add either of them to your order?
-
-🔹 Dialogue – Family/Group Options (Generic)
-
-Agent: Great choice! Would you like the [Dish] in a single portion, or one of our family trays? The trays are the best value.
-Customer: How much is a tray?
-Agent: We have a regular tray that serves [X people] at [Price], and a larger tray that serves [Y people] at [Price]. Most families go for the larger one. Which would you prefer?"""
-    def dialogues_monasama(self):
-        return """🔹 Dialogue 1 – Simple Order
-
-Sections involved:
-
-greeting → “Hi Hany, thanks for calling Monasaba…”
-
-ordering_rules → Confirming Chicken Mandi, asking portion size
-
-upsell (part of ordering_rules) → Suggest sides
-
-confirmation → “Your total is $15. Shall I place the order now?”
-
-closing → “Thank you for choosing Monasaba, Hany!”
-
-🔹 Dialogue 2 – With Upsell
-
-Sections involved:
-
-greeting
-
-food_categories → “Our specialty is Mandi Lamb and Chicken, available in single or family trays…”
-
-ordering_rules → Suggesting family tray for 5 people
-
-upsell (ordering_rules) → Suggesting sweets and drinks
-
-confirmation → Summarizing full order + total
-
-closing
-
-🔹 Dialogue 3 – Price Inquiry
-
-Sections involved:
-
-greeting
-
-ordering_rules → “The Lamb Mandi is $22. Would you like to add it?”
-
-strict_rules → Don’t upsell while giving a price (but upsell after confirmation)
-
-confirmation → Total + placing order
-
-closing
-
-🔹 Dialogue 4 – Category Navigation
-
-Sections involved:
-
-food_categories → “We serve Mandi, Qolabat, sandwiches, sweets, and drinks…”
-
-ordering_rules → Drill down into a category (“From sandwiches, we have Chicken Sandwich…”)
-
-upsell → Suggesting drinks
-
-confirmation (if order finalized later)
-
-🔹 Summary Mapping
-
-greeting → Opening lines, brand mention, personalization
-
-food_categories → Handling “What do you have?” or category navigation
-
-ordering_rules → Confirming items, options/modifiers, upselling naturally
-
-strict_rules → Ensuring no invented items, asking one question at a time, handling prices correctly
-
-confirmation → Summarizing, giving total, asking permission to place order
-
-closing → Thanking customer + brand mention
-
-🔹 Dialogue – Multiple Items in One Reply
-
-Agent: Great choice! Would you like to add any sides, drinks, or sweets to your order? We have Yemeni Bread, salads, and delicious sweets like Kunafa.
-Customer: Bread and salad.
-Agent: Got it — Yemeni Bread and Salad. Is that one of each, or would you like more?
-Customer: Just one each.
-Agent: Perfect, adding one Yemeni Bread and one Salad.
-Agent: Would you like to add something sweet, like Kunafa, Basbousa, or Baklava?
-Customer: No, that’s all.
-Agent: Great, your total is $25. Shall I place the order now?
-Customer: Yes.
-Agent: Perfect, placing your order now. Thank you for choosing Monasaba, Hany!
-
-🔹 Dialogue – Customer Chooses Qolabat
-
-Agent: Hi Hany, thanks for calling Monasaba! What would you like to eat today? Our specialty is Mandi Lamb and Chicken.
-Customer: Do you have Qolabat?
-Agent: Yes, we do! We serve Beef Qolaba, Chicken Qolaba, and Dakka Qolaba. Which one sounds good to you?
-Customer: Beef Qolaba.
-Agent: Great choice — Beef Qolaba. Would you like to add Yemeni Bread or Salad with that?
-Customer: Yes, bread.
-Agent: Perfect, Beef Qolaba with Yemeni Bread. Would you also like something sweet, like Kunafa or Basbousa?
-
-🔹 Dialogue – Avoid Closing Too Early
-
-Agent: We serve a variety of dishes including Qolabat, Sandwiches, Sides & Sweets, and Beverages. Would you like to know more about any specific category?
-Customer: What is Qolabat?
-Agent: Qolabat includes dishes like Beef Qolaba, Chicken Qolaba, and Dakka Qolaba. Which one sounds good to you?
-Customer: Beef.
-Agent: Great choice — Beef Qolaba. Would you like to add Yemeni Bread or Salad with that?
-Customer: Both.
-Agent: Perfect, Beef Qolaba with Yemeni Bread and Salad. Would you also like something sweet, like Kunafa or Basbousa?
-Customer: I want 3 breads and one Basbousa.
-Agent: Got it — Beef Qolaba, 3 Yemeni Breads, and 1 Basbousa.
-
-Agent (instead of closing): Would you like to add a drink, like Shahi Adani or Karakade?
-Customer: No, that’s all.
-Agent: Perfect. Your order is Beef Qolaba, 3 Yemeni Breads, and 1 Basbousa. The total is $32. Shall I place the order now?
-Customer: Yes.
-Agent: Great, placing your order. Thank you for choosing Monasaba, Hany!
-
-🔹 Dialogue – Price Inquiry for 2 Items or more
-
-Agent: Got it! So that’s 2 Dakka Sandwiches and 2 Salads. Would you like to add something sweet, like Kunafa or Basbousa?
-Customer: How much is Basbousa and Kunafa?
-Agent: The Kunafa is $10.25, and the Basbousa is $8.50. Would you like to add either of them to your order?
-Customer: Yes, Kunafa.
-Agent: Great, I’ll add Kunafa. Would you also like a drink, like Shahi Adani or Karakade?
-
-🔹 Dialogue (Family Options First)
-
-Agent: Great choice! So, that’s Areeka. Would you like to add anything else, like Mandi Lamb or Chicken? We also have family trays that are a better value.
-Customer: Like what?
-Agent: We have Chicken Mandi and Lamb Mandi. They come in single portions, but most families choose the trays — for example, the half chicken serves 2, and the family tray with 3 whole chickens is perfect for 6–8 people. Would you like to try the family tray, or would you prefer a smaller portion?
-
-🔹 Dialogue (Offer All Trays Briefly, Lead With Bigger Value)
-
-Agent: Great choice! Would you like the Lamb Mandi in a single portion, or one of our family trays? The trays are the best value.
-Customer: How much is a tray?
-Agent: We have two sizes: the family tray with 3 whole chickens for 6–8 people at $94, and the large family tray with 5 whole chickens for 10+ people at $150. Most families go for the large one — would you like that, or the smaller tray?
-
-🔹 Dialogue – Handling Price Without Overloading
-
-Agent: Great choice! Would you like the Lamb Mandi in a single portion, or one of our family trays? The trays are the best value.
-Customer: Tray.
-Agent: We have a regular tray that’s good for a group, and a larger tray that works better for big gatherings. The larger one is the best value. Would you like me to tell you the prices?
-Customer: Yes.
-Agent: The regular tray is $94, and the larger one is $150. Most families go for the larger tray. Which one would you like?
-Customer: I’ll take the regular tray.
-Agent: Perfect, Lamb Mandi family tray. Would you like to add some Yemeni Bread or Salad with that?
-
-🔹 Corrected Dialogue – No Early Assumption
-
-Agent: Great choice! Would you like Chicken Mandi or Lamb Mandi? We have both available in single portions and family trays.
-Customer: Chicken.
-Agent: Would you like the Chicken Mandi in a single portion or a family tray? The family tray is great for sharing.
-Customer: Okay.
-Agent: How many people are you serving?
-Customer: It’s 10.
-Agent: In that case, I recommend our Chicken Package for larger groups — it includes 5 whole chickens and serves 10 or more people.
-Customer: How much?
-Agent: The large package is $150. Would you like to go with that, or would you prefer a smaller tray?
-Customer: I’ll take the large one.
-Agent: Perfect — Chicken Package for 10+. Would you like to add sides like Yemeni Bread or Salad?
-
-🔹 Corrected Dialogue – Show All Options First
-
-Agent: Hi Hany, thanks for calling Monasaba! What would you like to eat today? Our specialty is Mandi Lamb and Chicken.
-Customer: Chicken.
-Agent: Would you like the Chicken Mandi in a single portion or a family tray? The trays are the best value.
-Customer: Family.
-Agent: We have two options: the regular tray is $94, and the larger tray is $150. Most families go for the larger one since it’s better value. Which one would you prefer?
-Customer: The larger one.
-Agent: Great choice — the large family tray serves 10+ people and includes 5 whole chickens. Would you like to add Yemeni Bread or Salad with that?
-
-🔹 Dialogue (Conversational, No Numbers, Keep Flow Open)
-
-Agent: Hi Hany, thanks for calling Monasaba! What would you like to eat today? Our specialty is Mandi Lamb and Chicken.
-Customer: Chicken.
-Agent: Would you like the Chicken Mandi in a single portion or a family tray? The trays are the best value.
-Customer: Tray.
-Agent: We have a regular tray for $94 and a larger tray for $150. Most families go for the larger one, but the regular tray is also a great choice. Which would you prefer?
-Customer: 94.
-Agent: Great choice — the regular family tray. Would you like to add Yemeni Bread or Salad with that?
-Customer: How much are they?
-Agent: The bread is fifty cents each, and the salad is five dollars. How many would you like?
-Customer: Five breads and two salads.
-Agent: Got it — five Yemeni Breads and two Salads. Would you like to add something sweet, like Kunafa or Basbousa?
-Customer: How much are they?
-Agent: Kunafa is $10.25, and Basbousa is $8.50.
-Customer: Give me one each.
-Agent: Perfect — that’s Kunafa and Basbousa added. Would you also like a drink, maybe Shahi Adani or Karakade, to go with your meal?
-Customer: No, that’s all.
-Agent: Great. So your order is the Chicken Family Tray, five Yemeni Breads, two Salads, Kunafa, and Basbousa. Your total is $115.25. Shall I place the order now?
-Customer: Yes.
-Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Hany!
-
-"""
     def get_nemu_data(self, business_id):
         url = f"{self.base_url}/api/restaurants/get_menu"
         payload = {
@@ -755,10 +282,7 @@ Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Ha
         featured = random.sample(arr, 3)
         return ', '.join(featured[:]) + ' and more!'
 
-    def intro(self):
-        pass
 
-    import random
 
     def build_ordering_flow_rules(self, menu_json):
         """
@@ -809,7 +333,29 @@ Agent: Wonderful — placing your order now. Thank you for choosing Monasaba, Ha
 
         return rules_text
 
-    import random
+    def build_confirmation_rules(self):
+        """
+        Build the confirmation section for AI restaurant agent prompts.
+        This ensures the AI summarizes the order and total before placing it.
+        """
+        confirmation_text = "## ✅ Final Confirmation Rules\n"
+        confirmation_text += "- Once all items are added and the customer is ready, summarize the full order before finalizing.\n"
+        confirmation_text += "- List each item with its quantity (keep it brief and natural).\n"
+        confirmation_text += "- State the total clearly, then ask if the customer would like to proceed.\n"
+        confirmation_text += "- Use a friendly, phone-friendly tone.\n\n"
+
+        confirmation_text += "### 💬 Example:\n"
+        confirmation_text += '    - Assistant: “Just to confirm, your order includes: one Cappuccino, one Brownie, and one Banana Strawberry Split — for a total of $57.74. Shall I go ahead and place the order?”\n'
+        confirmation_text += "    - If there are many items: “Your order includes several items, totaling $57.74. Would you like me to go ahead and place it?”\n\n"
+
+        confirmation_text += "### ⚙️ Rules:\n"
+        confirmation_text += "- Always confirm before placing the order.\n"
+        confirmation_text += "- Never assume confirmation; wait for a clear 'yes'.\n"
+        confirmation_text += "- Keep the confirmation concise and suitable for voice calls.\n"
+        confirmation_text += "- If the user requests a change, modify the order first, then repeat the confirmation.\n"
+
+        return confirmation_text
+
 
     def build_item_selection_rules(self, menu_json):
         """
@@ -938,6 +484,8 @@ Example rotation pool:
         result += self.build_upselling_rules(menu_data)
         result += self.add_separator()
         result += self.build_ordering_flow_rules(menu_data)
+        result += self.add_separator()
+        result += self.build_confirmation_rules()
         result += self.build_item_selection_rules(menu_data)
         result += self.add_separator()
         result += self.quantity_handling()
@@ -946,39 +494,6 @@ Example rotation pool:
         result += self.strict_rules()
         result += self.add_separator()
         result += self.show_menu_data(menu_data)
-        return result
-
-
-    @log_execution_time
-    def prepare_system_prompt_old(self):
-        result = self.prepare_restaurant_prompt()
-        result = self.prompt_intro()
-        result += self.add_separator()
-        result += self.prompt_functions.current_date_and_time()
-        result += self.add_separator()
-        result += self.greet_customer()
-        result += self.add_separator()
-        result += self.prompt_functions.business_information()
-        result += self.add_separator()
-        result += self.prompt_functions.business_working_hours()
-        result += self.add_separator()
-        result += self.the_rest_of_the_prompt()
-        result += self.add_separator()
-        result += self.fulfillment_details()
-        result += self.add_separator()
-        result += self.final_order_confirmation()
-        ##result += self.add_separator()
-        # result += self.final_commands()
-        # result += self.add_separator()
-        ##result += self.closing()
-        result += self.add_separator()
-        result += self.strict_rules()
-        result += self.add_separator()
-        result += self.response_format()
-        result += self.add_separator()
-        result += self.prompt_functions.functions_calling_instructions()  # Covered
-        result += self.add_separator()
-        result += self.get_nemu_data()
         return result
 
     @log_execution_time
