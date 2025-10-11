@@ -138,6 +138,7 @@ class RestaurantPrompt:
             rules_text += "\n- ❌ **Do not close the conversation immediately after confirming the main item.**\n"
             rules_text += "  Follow this flow:\n"
             rules_text += "  1. Offer an upsell from a **different category**.\n"
+            rules_text += "     If the user replies “yes,” “sure,” or similar, ask clearly **which of the suggested categories or items they’d like** before adding it.\n"
             rules_text += "  2. If the user says “no,” offer **one more category**.\n"
             rules_text += "  3. Only close when the user clearly refuses all further suggestions.\n\n"
 
