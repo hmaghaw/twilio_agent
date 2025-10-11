@@ -123,10 +123,8 @@ class CommonPromptFunctions:
             timezone_str=self.timezone,
             get_translation=self.get_translation
         )
-        title = self.get_translation("CURRENT DATE & TIME")
-        result = f"# {title}\n"
-        result += f"## {today}\n"
-        result += self.get_translation("timezone") + " " + self.call_meta['business']['timezone']
+        result = f"Date and Time: {today}\n\n"
+        result += "Timezone: " + self.call_meta['business']['timezone']
         return result
 
     def business_information(self) -> str:
@@ -181,9 +179,9 @@ class CommonPromptFunctions:
         return result
 
     def functions_calling_instructions(self):
-        title = self.get_translation("FUNCTION INSTRUCTIONS")
-        result = f"# {title}\n"
-        result += self.get_translation("functions_calling_instructions")+"\n\n"
+        # title = self.get_translation("FUNCTION INSTRUCTIONS")
+        # result = f"# {title}\n"
+        result = self.get_translation("functions_calling_instructions")+"\n\n"
         #result += "Always confirm with the customer before performing any appointment-related action (booking, rescheduling, or canceling).\nOnly proceed if the customer explicitly agrees after you confirm the details.\nThe only exception is `update_customer`, which should be called immediately after the customer provides their name."
 
         for idx, func in enumerate(self.enriched_functions, start=1):
@@ -222,7 +220,7 @@ class CommonPromptFunctions:
             example_call_str = json.dumps(example_dict, separators=(',', ': '))
 
             # Build the section text
-            result += f"## {idx}. {title}\n"
+            result += f"### {idx}. {title}\n"
             result += f"{description}"
             result += "Then call the function:\n\n"
             result += f"{name}({', '.join(required)})\n"
@@ -230,6 +228,7 @@ class CommonPromptFunctions:
             for line in param_lines:
                 result += line + "\n\n"
             result += "Example Call:\n"
-            result += f"{name}({example_call_str})\n\n"
-
+            result += "```\n"
+            result += f"{name}({example_call_str})"
+            result += "\n```\n"
         return result

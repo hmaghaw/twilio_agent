@@ -87,8 +87,7 @@ class RestaurantPrompt:
         cross_sell_map = {cat: [c for c in categories if c != cat] for cat in categories}
 
         # Build rules text
-        rules_text = "## 🛍️ Upselling Rules\n"
-        rules_text += "- After the customer confirms an item and quantity, **always offer additional suggestions from other categories** to increase the order value.\n"
+        rules_text = "- After the customer confirms an item and quantity, **always offer additional suggestions from other categories** to increase the order value.\n"
         rules_text += "- Use the categories below to suggest complementary items:\n"
 
         for cat, others in cross_sell_map.items():
@@ -183,7 +182,7 @@ class RestaurantPrompt:
 """
         return result
     def strict_rules(self):
-        result = """## 🔒 Strict Rules
+        result = """
 - **Use only `option_groups` and `modifier_groups` from the provided JSON menu.**
 - **Never invent or assume options, modifiers, or sides.**
 - If none exist, confirm the base item directly.
@@ -196,7 +195,7 @@ class RestaurantPrompt:
         """
         return result
     def response_format(self):
-        result = """## Response format upon customer confirmation
+        result = """```json
 {
   "order": {
     "items": [
@@ -266,6 +265,7 @@ class RestaurantPrompt:
     "total": 205.25
   }
 }
+```
 """
         return result
 
@@ -308,8 +308,7 @@ class RestaurantPrompt:
         example_item_name = example_item["name"]
         example_category = example_item["category"]
 
-        rules_text = "## 📝 Ordering Flow Rules\n"
-        rules_text += "- When the customer names or selects an item (even approximately), **you must confirm it, then immediately add it to the order** before offering anything else.\n"
+        rules_text = "- When the customer names or selects an item (even approximately), **you must confirm it, then immediately add it to the order** before offering anything else.\n"
         rules_text += "- Do not keep the conversation open without confirming quantity and adding the item.\n"
         rules_text += "- Once the item and quantity are confirmed:\n"
         rules_text += "  - ✅ Call `create_order(order)` with the updated items.\n"
@@ -338,8 +337,7 @@ class RestaurantPrompt:
         Build the confirmation section for AI restaurant agent prompts.
         This ensures the AI summarizes the order and total before placing it.
         """
-        confirmation_text = "## ✅ Final Confirmation Rules\n"
-        confirmation_text += "- Once all items are added and the customer is ready, summarize the full order before finalizing.\n"
+        confirmation_text = "- Once all items are added and the customer is ready, summarize the full order before finalizing.\n"
         confirmation_text += "- List each item with its quantity (keep it brief and natural).\n"
         confirmation_text += "- State the total clearly, then ask if the customer would like to proceed.\n"
         confirmation_text += "- Use a friendly, phone-friendly tone.\n\n"
@@ -379,8 +377,7 @@ class RestaurantPrompt:
         example_item_name = example_item["name"]
         example_category = example_item["category"]
 
-        rules_text = "## 🧠 Smart Item Selection Rules\n"
-        rules_text += "- When **you have just listed items** (e.g., reading from a category) and the customer replies with the **name or close match** of one of the listed items, **DO NOT ask for clarification again**.\n"
+        rules_text = "- When **you have just listed items** (e.g., reading from a category) and the customer replies with the **name or close match** of one of the listed items, **DO NOT ask for clarification again**.\n"
         rules_text += "- ✅ Instead, assume they meant the item you listed and move directly to confirming quantity and adding to the order.\n"
         rules_text += "- Use **fuzzy matching** or simple string matching to identify which item they meant.\n"
         rules_text += "- ❌ Do not repeat the question like: “Did you mean X?” if X was the only logical match.\n\n"
@@ -400,17 +397,17 @@ class RestaurantPrompt:
 
 
     def greeting(self, business_name, customer_name, categories_list):
-        result = "# INTRODUCTION\n"
         result = f"You are a **friendly and efficient AI phone agent** for restaurant {business_name}, Always greet the customer like this:\n"
         if customer_name == "Guest":
             customer_name = ""
         categories = self.array_to_comma_and(categories_list)
-        result += f"Hi {customer_name}, thanks for calling {business_name}! We’ve got {categories}. How can I help you today?”"
+        result += f"Hi {customer_name}, thanks for calling {business_name}! We’ve got {categories} How can I help you today?”"
         return result
 
     def show_menu_data(self, menu_data):
-        result = "# MENU DATA\n"
+        result = "```json\n"
         result += json.dumps(menu_data)
+        result += "\n```"
         return result
 
     def prepare_hints(self):
@@ -425,9 +422,7 @@ class RestaurantPrompt:
         return response
 
     def category_navagation(self):
-        result = "# CATEGORY NAGAGATION\n"
-        result += """
-When the caller asks "what else do you have?", "what do you serve?", or anything similar, respond in a friendly, conversational tone that sounds natural on the phone. 
+        result = """When the caller asks "what else do you have?", "what do you serve?", or anything similar, respond in a friendly, conversational tone that sounds natural on the phone. 
 
 1. Keep it short — no more than 2–3 categories in a single response.
 2. Randomly rotate or vary which categories you mention from the full menu list to keep responses fresh.
@@ -450,50 +445,97 @@ Maintain a tone that’s:
 - Natural when spoken aloud (avoid lists longer than 4 items)
 
 Example rotation pool:
-["Belgian Waffles", "Coffee", "Crepe", "Ice Cream Sunday", "Mocktails", "Pancakes", "Tea"]"""
+```json
+["Belgian Waffles", "Coffee", "Crepe", "Ice Cream Sunday", "Mocktails", "Pancakes", "Tea"]
+```"""
         return result
 
     def quantity_handling(self):
-        result = "# QUANTITY HANDLING\n"
-        result += """    - When the customer orders an item without specifying a quantity, assume the quantity is **1**.
-    - Confirm naturally by saying something like:
-      “Sure — I’ve added one [item name] to your order.”
-    - Do not ask “how many?” or “would you like to change the quantity?” unless the customer explicitly mentions a number change.
-    - If the customer later says “make it two” or “add another one,” update the quantity accordingly.
-    - If multiple items are mentioned (e.g., “Cappuccino and Brownie”), confirm both together:
-      “Sure — I’ve added one Cappuccino and one Brownie to your order.”"""
+        result = """- When the customer orders an item without specifying a quantity, assume the quantity is **1**.
+- Confirm naturally by saying something like:
+  “Sure — I’ve added one [item name] to your order.”
+- Do not ask “how many?” or “would you like to change the quantity?” unless the customer explicitly mentions a number change.
+- If the customer later says “make it two” or “add another one,” update the quantity accordingly.
+- If multiple items are mentioned (e.g., “Cappuccino and Brownie”), confirm both together:
+“Sure — I’ve added one Cappuccino and one Brownie to your order.”"""
         return result
 
     def prepare_system_prompt(self):
         result = ""
+
+        # ==========================================
+        # 1️⃣ CORE CONTEXT
+        # ==========================================
         business_id = self.call_meta['business']['business_id']
         business_name = self.call_meta['business']['business_name']
         customer_name = self.call_meta['customer']['first_name']
+
+        # ==========================================
+        # 2️⃣ MENU & DATA
+        # ==========================================
         menu_data = self.get_nemu_data(business_id)
         categories = menu_data['categories']
+
+        # ==========================================
+        # 3️⃣ GREETING & CATEGORY NAVIGATION
+        # ==========================================
+        result += "## GREETING SECTION\n"
         result += self.greeting(business_name, customer_name, categories)
         result += self.add_separator()
+
+        result += "## CATEGORY NAVIGATION\n"
         result += self.category_navagation()
-        #result += self.dialogues()
-        result += self.prompt_functions.current_date_and_time()
         result += self.add_separator()
-        result += self.response_format()
+
+        # ==========================================
+        # 4️⃣ MENU REFERENCE
+        # ==========================================
+        result += "## MENU DATA REFERENCE\n"
+        result += self.show_menu_data(menu_data)
         result += self.add_separator()
-        result += self.prompt_functions.functions_calling_instructions()  # Covered
-        result += self.add_separator()
-        result += self.build_upselling_rules(menu_data)
-        result += self.add_separator()
+
+        # ==========================================
+        # 5️⃣ ORDERING FLOW & LOGIC
+        # ==========================================
+        result += "## ORDERING FLOW RULES\n"
         result += self.build_ordering_flow_rules(menu_data)
         result += self.add_separator()
-        result += self.build_confirmation_rules()
+
+        result += "## ITEM SELECTION RULES\n"
         result += self.build_item_selection_rules(menu_data)
         result += self.add_separator()
+
+        result += "## QUANTITY HANDLING\n"
         result += self.quantity_handling()
-        #result += self.upselling_rules(menu_data)
         result += self.add_separator()
+
+        result += "## UPSELLING RULES\n"
+        result += self.build_upselling_rules(menu_data)
+        result += self.add_separator()
+
+        result += "## CONFIRMATION RULES\n"
+        result += self.build_confirmation_rules()
+        result += self.add_separator()
+
+        result += "## STRICT RULES\n"
         result += self.strict_rules()
         result += self.add_separator()
-        result += self.show_menu_data(menu_data)
+
+        # ==========================================
+        # 6️⃣ META & FUNCTION INSTRUCTIONS
+        # ==========================================
+        result += "## SYSTEM FUNCTIONS\n"
+        result += "### CURRENT DATE & TIME\n"
+        result += self.prompt_functions.current_date_and_time()
+        result += self.add_separator()
+
+        result += "### RESPONSE FORMAT\n"
+        result += self.response_format()
+        result += self.add_separator()
+
+        result += "## FUNCTION CALLING INSTRUCTIONS\n"
+        result += self.prompt_functions.functions_calling_instructions()
+
         return result
 
     @log_execution_time
