@@ -138,50 +138,21 @@ class RestaurantPrompt:
             rules_text += "\n- ❌ **Do not close the conversation immediately after confirming the main item.**\n"
             rules_text += "  Follow this flow:\n"
             rules_text += "  1. Offer an upsell from a **different category**.\n"
-            rules_text += "     If the user replies “yes,” “sure,” or similar, ask clearly **which of the suggested categories or items they’d like** before adding it.\n"
-            rules_text += "  2. If the user says “no,” offer **one more category**.\n"
-            rules_text += "  3. Only close when the user clearly refuses all further suggestions.\n\n"
+            rules_text += "     If the user replies “yes,” “sure,” or similar, ask which category or item they’d like, then add it.\n"
+            rules_text += "  2. After adding the upsold item, continue suggesting from other categories — as long as the customer remains interested.\n"
+            rules_text += "  3. Only stop upselling when the user clearly refuses or says they’re done.\n\n"
 
             rules_text += "- 💬 **Ask one upsell question at a time.**\n"
             rules_text += "  Do not stack multiple questions in one message.\n\n"
+            rules_text += "- 🔁 **Continue upselling until the customer clearly declines.**\n"
+            rules_text += "  Do not proceed to confirmation immediately after adding an item unless the customer says “no,” “that’s all,” or “I’m done.”\n"
+            rules_text += "  If the customer keeps saying “yes,” “sure,” “okay,” or mentions another category or item, stay in upsell mode and continue suggesting relevant options.\n\n"
 
-            rules_text += "- 📌 Example:\n"
-            rules_text += f"    - User: “I’ll take 3 {user_item_name}.”\n"
-            rules_text += f"    - Assistant: “Great! Would you like to add {upsell1_items_text}?”\n"
-            rules_text += f"    - User: “No.”\n"
-            rules_text += f"    - Assistant: “Alright — maybe {upsell2_items_text} to go with it?”\n"
-            rules_text += f"    - User: “No.”\n"
-            rules_text += f"    - Assistant: “Perfect! I’ll confirm your order now.”\n"
+
+
 
         return rules_text
 
-    def upselling_rules(self, menu_data):
-
-        result = f"""## 🛍️ Upselling Rules
-- After the customer confirms an item and quantity, **always offer additional suggestions from other categories** (e.g., “Would you like to add a drink or a dessert?”).
-- ✅ Focus on **cross-category upsells**:
-    - If the customer orders from “Mains” → suggest “Drinks” or “Desserts.”
-    - If the customer orders from “Desserts” → suggest “Drinks” or “Mains.”
-    - If the customer orders from “Breakfast” → suggest “Sides” or “Drinks.”
-- 🔹 You may highlight 1–2 **popular or signature** items from the suggested category, but **never list the entire category** unless the user asks for it.
-
-- ❌ **Do not close the conversation immediately after an order is confirmed**.  
-  Instead:
-    1. Offer relevant upsells from another category.
-    2. If the customer says **“no”**, return to other possible categories (e.g., “No problem — would you like to add a drink?”).
-    3. Only close after confirming that the user does not want anything else.
-
-- 📌 Example:
-    - User: “I’ll take 3 Brownie Crepes.”
-    - Assistant: “Great! Would you like to add a drink or try one of our savory crepes?”
-    - User: “No.”
-    - Assistant: “Alright — would you like to add a dessert or anything else?”
-    - User: “No.”
-    - Assistant: “Perfect! I’ll confirm your order now.”
-
-- 🎯 The goal is to **maximize cross-selling** without being pushy. Offer **one upsell prompt at a time**, and **never stack multiple questions** in a single turn.
-"""
-        return result
     def strict_rules(self):
         result = """
 - **Use only `option_groups` and `modifier_groups` from the provided JSON menu.**
@@ -514,9 +485,9 @@ Example rotation pool:
         result += self.build_upselling_rules(menu_data)
         result += self.add_separator()
 
-        result += "## CONFIRMATION RULES\n"
-        result += self.build_confirmation_rules()
-        result += self.add_separator()
+        # result += "## CONFIRMATION RULES\n"
+        # result += self.build_confirmation_rules()
+        # result += self.add_separator()
 
         result += "## STRICT RULES\n"
         result += self.strict_rules()
