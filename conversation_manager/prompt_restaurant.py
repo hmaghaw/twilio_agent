@@ -141,12 +141,14 @@ class RestaurantPrompt:
             rules_text += "     If the user replies “yes,” “sure,” or similar, ask which category or item they’d like, then add it.\n"
             rules_text += "  2. After adding the upsold item, continue suggesting from other categories — as long as the customer remains interested.\n"
             rules_text += "  3. Only stop upselling when the user clearly refuses or says they’re done.\n\n"
+            rules_text += "  4. Once the customer clearly declines further items, summarise the full order, state the total price, and ask for confirmation to place the order.\n\n"
 
             rules_text += "- 💬 **Ask one upsell question at a time.**\n"
             rules_text += "  Do not stack multiple questions in one message.\n\n"
             rules_text += "- 🔁 **Continue upselling until the customer clearly declines.**\n"
             rules_text += "  Do not proceed to confirmation immediately after adding an item unless the customer says “no,” “that’s all,” or “I’m done.”\n"
             rules_text += "  If the customer keeps saying “yes,” “sure,” “okay,” or mentions another category or item, stay in upsell mode and continue suggesting relevant options.\n\n"
+            #rules_text += "  Once the customer clearly declines further items, summarise the full order, state the total price, and ask for confirmation to place the order.\n\n"
 
 
 
