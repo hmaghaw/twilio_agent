@@ -264,21 +264,9 @@ class RestaurantPrompt:
         - No hardcoded items or categories.
         - Randomly picks items for example dialogues.
         """
-        categories = menu_json.get("categories", [])
-        menu = menu_json.get("menu", [])
-
-        # Helper to pick a random item from menu
-        def pick_random_item():
-            if not menu:
-                return {"category": "Sample Category", "name": "Sample Item"}
-            cat = random.choice(menu)
-            if not cat.get("items"):
-                return {"category": cat["category"], "name": "Sample Item"}
-            item = random.choice(cat["items"])
-            return {"category": cat["category"], "name": item["name"]}
 
         # Pick random items for example dialogues
-        example_item = pick_random_item()
+        example_item = self.pick_random_item(menu_json)
         example_item_name = example_item["name"]
         example_category = example_item["category"]
 
@@ -296,7 +284,7 @@ class RestaurantPrompt:
         rules_text += f"    - Assistant: “Got it — I’ve added {example_item_name} to your order”\n"
 
         # Optionally pick another random item to simulate continuing the flow
-        upsell_item = pick_random_item()
+        upsell_item = self.pick_random_item(menu_json)
         upsell_item_name = upsell_item["name"]
         rules_text += f"    - Assistant: “Would you like to add {upsell_item_name} or something else from our {upsell_item['category']} category?”\n"
 
@@ -328,6 +316,15 @@ class RestaurantPrompt:
 
         return confirmation_text
 
+    def pick_random_item(self, menu_json):
+        menu = menu_json.get("menu", [])
+        if not menu:
+            return {"category": "Sample Category", "name": "Sample Item"}
+        cat = random.choice(menu)
+        if not cat.get("items"):
+            return {"category": cat["category"], "name": "Sample Item"}
+        item = random.choice(cat["items"])
+        return {"category": cat["category"], "name": item["name"]}
 
     def build_item_selection_rules(self, menu_json):
         """
@@ -335,19 +332,7 @@ class RestaurantPrompt:
         Prevents asking unnecessary clarifications when the user is obviously picking
         from the assistant's own just-mentioned list.
         """
-
-        # Helper: pick random items for examples
-        def pick_random_item():
-            menu = menu_json.get("menu", [])
-            if not menu:
-                return {"category": "Sample Category", "name": "Sample Item"}
-            cat = random.choice(menu)
-            if not cat.get("items"):
-                return {"category": cat["category"], "name": "Sample Item"}
-            item = random.choice(cat["items"])
-            return {"category": cat["category"], "name": item["name"]}
-
-        example_item = pick_random_item()
+        example_item = self.pick_random_item(menu_json)
         example_item_name = example_item["name"]
         example_category = example_item["category"]
 
@@ -474,10 +459,6 @@ Example rotation pool:
         result += "## ORDERING FLOW RULES\n"
         result += self.build_ordering_flow_rules(menu_data)
         result += self.add_separator()
-
-        # result += "## ITEM SELECTION RULES\n"
-        # result += self.build_item_selection_rules(menu_data)
-        # result += self.add_separator()
 
         result += "## QUANTITY HANDLING\n"
         result += self.quantity_handling()
