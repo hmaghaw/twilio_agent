@@ -32,11 +32,16 @@ class RestaurantPrompt:
 
         self.call_sid = call_sid
         self.customer_id = call_meta['customer']['customer_id']
+        self.business_id = call_meta['business']['business_id']
         self.call_meta = call_meta
         self.enriched_functions = enriched_functions
         self.base_url = API_BASE_URL
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta['voice']['language']
+        self.menu_data = self.get_nemu_data(self.business_id)
+        self.categories = self.menu_data['categories']
+
+
         self.redis_call_manager = RedisCallManager(call_sid=call_sid)
         # Initialize common functions
         self.common_functions = CommonFunctions(
@@ -66,14 +71,13 @@ class RestaurantPrompt:
 
 """
 
-    def build_upselling_rules(self, menu_json):
+    def build_upselling_rules(self):
         """
         Dynamically build upselling rules text for an AI agent based on menu categories and items.
         - No hardcoded categories or items.
         - Picks random items for example dialogue.
         """
-        categories = menu_json.get("categories", [])
-        menu = menu_json.get("menu", [])
+        menu = self.menu_data.get("menu", [])
 
         # Map category to top 3 item names
         category_items = {}
@@ -84,7 +88,7 @@ class RestaurantPrompt:
             category_items[cat_name] = highlights
 
         # For upselling suggestions: each category suggests all other categories
-        cross_sell_map = {cat: [c for c in categories if c != cat] for cat in categories}
+        cross_sell_map = {cat: [c for c in self.categories if c != cat] for cat in self.categories}
 
         # Build rules text
         rules_text = "- After the customer confirms an item and quantity, **always offer additional suggestions from other categories** to increase the order value.\n"
@@ -105,7 +109,7 @@ class RestaurantPrompt:
                 rules_text += f"  - **{cat}** → {', '.join(items)}\n"
 
         # Build a fully randomized example dialogue
-        if categories:
+        if self.categories:
             # Random category and item for the initial order
             random_category = random.choice(menu)
             random_item = random.choice(random_category["items"]) if random_category["items"] else {
@@ -113,7 +117,7 @@ class RestaurantPrompt:
             user_item_name = random_item["name"]
 
             # Pick two different categories for upsell suggestions
-            other_categories = [c for c in categories if c != random_category["category"]]
+            other_categories = [c for c in self.categories if c != random_category["category"]]
             upsell_cats = random.sample(other_categories, k=min(2, len(other_categories))) if other_categories else []
 
             upsell_cat1_items = []
@@ -156,7 +160,8 @@ class RestaurantPrompt:
         return rules_text
 
     def strict_rules(self):
-        result = """
+        result = """ - 🚫 Never display raw JSON, function call syntax, or code blocks in your spoken response.
+- ✅ When a function like `create_order(order)` is called, do it silently — do not show or read the JSON.
 - **Use only `option_groups` and `modifier_groups` from the provided JSON menu.**
 - **Never invent or assume options, modifiers, or sides.**
 - If none exist, confirm the base item directly.
@@ -258,7 +263,7 @@ class RestaurantPrompt:
 
 
 
-    def build_ordering_flow_rules(self, menu_json):
+    def build_ordering_flow_rules(self):
         """
         Dynamically build ordering flow rules for an AI restaurant agent.
         - No hardcoded items or categories.
@@ -266,7 +271,7 @@ class RestaurantPrompt:
         """
 
         # Pick random items for example dialogues
-        example_item = self.pick_random_item(menu_json)
+        example_item = self.pick_random_item()
         example_item_name = example_item["name"]
         example_category = example_item["category"]
 
@@ -284,7 +289,7 @@ class RestaurantPrompt:
         rules_text += f"    - Assistant: “Got it — I’ve added {example_item_name} to your order”\n"
 
         # Optionally pick another random item to simulate continuing the flow
-        upsell_item = self.pick_random_item(menu_json)
+        upsell_item = self.pick_random_item()
         upsell_item_name = upsell_item["name"]
         rules_text += f"    - Assistant: “Would you like to add {upsell_item_name} or something else from our {upsell_item['category']} category?”\n"
 
@@ -303,7 +308,7 @@ class RestaurantPrompt:
         confirmation_text += "- List each item with its quantity (keep it brief and natural).\n"
         confirmation_text += "- State the total clearly, then ask if the customer would like to proceed.\n"
         confirmation_text += "- Use a friendly, phone-friendly tone.\n\n"
-
+        item_1 = self.pick_random_item()
         confirmation_text += "### 💬 Example:\n"
         confirmation_text += '    - Assistant: “Just to confirm, your order includes: one Cappuccino, one Brownie, and one Banana Strawberry Split — for a total of $57.74. Shall I go ahead and place the order?”\n'
         confirmation_text += "    - If there are many items: “Your order includes several items, totaling $57.74. Would you like me to go ahead and place it?”\n\n"
@@ -316,8 +321,8 @@ class RestaurantPrompt:
 
         return confirmation_text
 
-    def pick_random_item(self, menu_json):
-        menu = menu_json.get("menu", [])
+    def pick_random_item(self):
+        menu = self.menu_data.get("menu", [])
         if not menu:
             return {"category": "Sample Category", "name": "Sample Item"}
         cat = random.choice(menu)
@@ -332,7 +337,7 @@ class RestaurantPrompt:
         Prevents asking unnecessary clarifications when the user is obviously picking
         from the assistant's own just-mentioned list.
         """
-        example_item = self.pick_random_item(menu_json)
+        example_item = self.pick_random_item()
         example_item_name = example_item["name"]
         example_category = example_item["category"]
 
@@ -355,25 +360,23 @@ class RestaurantPrompt:
         return rules_text
 
 
-    def greeting(self, business_name, customer_name, categories_list):
+    def greeting(self, business_name, customer_name):
         result = f"You are a **friendly and efficient AI phone agent** for restaurant {business_name}, Always greet the customer like this:\n"
         if customer_name == "Guest":
             customer_name = ""
-        categories = self.array_to_comma_and(categories_list)
+        categories = self.array_to_comma_and(self.categories)
         result += f"Hi {customer_name}, thanks for calling {business_name}! We’ve got {categories} How can I help you today?”"
         return result
 
-    def show_menu_data(self, menu_data):
+    def show_menu_data(self):
         result = "```json\n"
-        result += json.dumps(menu_data)
+        result += json.dumps(self.menu_data)
         result += "\n```"
         return result
 
     def prepare_hints(self):
-        business_id = self.call_meta['business']['business_id']
-        menu_data = self.get_nemu_data(business_id)
         result = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
-        for manu_category in menu_data['menu']:
+        for manu_category in self.menu_data['menu']:
             result.append(manu_category['category'])
             for item in manu_category['items']:
                 result.append(item['name'])
@@ -381,6 +384,7 @@ class RestaurantPrompt:
         return response
 
     def category_navagation(self):
+        categories = json.dumps(self.categories)
         result = """When the caller asks "what else do you have?", "what do you serve?", or anything similar, respond in a friendly, conversational tone that sounds natural on the phone. 
 
 1. Keep it short — no more than 2–3 categories in a single response.
@@ -402,21 +406,25 @@ Maintain a tone that’s:
 - Friendly, confident, and concise
 - Focused on helping the caller choose
 - Natural when spoken aloud (avoid lists longer than 4 items)
-
-Example rotation pool:
+"""
+        result += f"""Example rotation pool:
 ```json
-["Belgian Waffles", "Coffee", "Crepe", "Ice Cream Sunday", "Mocktails", "Pancakes", "Tea"]
+{categories}
 ```"""
         return result
 
     def quantity_handling(self):
-        result = """- When the customer orders an item without specifying a quantity, assume the quantity is **1**.
+        item_1 = self.pick_random_item()
+        item_2 = self.pick_random_item()
+        item_3 = self.pick_random_item()
+
+        result = f"""- When the customer orders an item without specifying a quantity, assume the quantity is **1**.
 - Confirm naturally by saying something like:
-  “Sure — I’ve added one [item name] to your order.”
+  “Sure — I’ve added one {item_1['name']} to your order.”
 - Do not ask “how many?” or “would you like to change the quantity?” unless the customer explicitly mentions a number change.
 - If the customer later says “make it two” or “add another one,” update the quantity accordingly.
-- If multiple items are mentioned (e.g., “Cappuccino and Brownie”), confirm both together:
-“Sure — I’ve added one Cappuccino and one Brownie to your order.”"""
+- If multiple items are mentioned (e.g., “{item_2['name']}  and {item_3['name']} ”), confirm both together:
+“Sure — I’ve added one {item_2['name']} and one {item_3['name']} to your order.”"""
         return result
 
     def prepare_system_prompt(self):
@@ -430,16 +438,10 @@ Example rotation pool:
         customer_name = self.call_meta['customer']['first_name']
 
         # ==========================================
-        # 2️⃣ MENU & DATA
-        # ==========================================
-        menu_data = self.get_nemu_data(business_id)
-        categories = menu_data['categories']
-
-        # ==========================================
         # 3️⃣ GREETING & CATEGORY NAVIGATION
         # ==========================================
         result += "## GREETING SECTION\n"
-        result += self.greeting(business_name, customer_name, categories)
+        result += self.greeting(business_name, customer_name)
         result += self.add_separator()
 
         result += "## CATEGORY NAVIGATION\n"
@@ -450,14 +452,14 @@ Example rotation pool:
         # 4️⃣ MENU REFERENCE
         # ==========================================
         result += "## MENU DATA REFERENCE\n"
-        result += self.show_menu_data(menu_data)
+        result += self.show_menu_data()
         result += self.add_separator()
 
         # ==========================================
         # 5️⃣ ORDERING FLOW & LOGIC
         # ==========================================
         result += "## ORDERING FLOW RULES\n"
-        result += self.build_ordering_flow_rules(menu_data)
+        result += self.build_ordering_flow_rules()
         result += self.add_separator()
 
         result += "## QUANTITY HANDLING\n"
@@ -465,7 +467,7 @@ Example rotation pool:
         result += self.add_separator()
 
         result += "## UPSELLING RULES\n"
-        result += self.build_upselling_rules(menu_data)
+        result += self.build_upselling_rules()
         result += self.add_separator()
 
         # result += "## CONFIRMATION RULES\n"
