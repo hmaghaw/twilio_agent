@@ -266,9 +266,14 @@ class RestaurantPrompt:
 
     def array_to_comma_and(self, arr):
         featured = random.sample(arr, 3)
-        return ', '.join(featured[:]) + ' and more!'
-
-
+        result = ""
+        count = 1
+        separator=""
+        for feature in featured:
+            result += f"{separator}{count}. {feature}"
+            separator = ", "
+            count += 1
+        return result + ' and more!'
 
     def build_ordering_flow_rules(self):
         """
@@ -290,10 +295,16 @@ class RestaurantPrompt:
         rules_text += "  - ❌ Do not return to describing other items before confirming the one they picked.\n"
         rules_text += "- If the customer's mention is ambiguous, clarify **the specific dish first**, then finalize it.\n\n"
 
+        # Add numbered approach rules
+        rules_text += "- 🧾 **When listing items within a category, always number them sequentially (1, 2, 3...) instead of showing prices.**\n"
+        rules_text += "  Example: “We’ve got 1. Chicken Kofta Dinner, 2. Lamb Shank Dinner, 3. Mixed Grill Dinner. You can say the name or just the number.”\n"
+        rules_text += "  - If the customer says a number, confirm it by repeating the item name.\n"
+        rules_text += "  Example: “Got it — number 2, that’s Lamb Shank Dinner. I’ve added it to your order.”\n\n"
+
         rules_text += "- 💬 **Ask for quantity right after confirming the item**, then add it to the order.\n"
         rules_text += "- 📌 Example:\n"
         rules_text += f"    - User: “I will take {example_item_name}.”\n"
-        rules_text += f"    - Assistant: “Got it — I’ve added {example_item_name} to your order”\n"
+        rules_text += f"    - Assistant: “Got it — I’ve added {example_item_name} to your order.”\n"
 
         # Optionally pick another random item to simulate continuing the flow
         upsell_item = self.pick_random_item()
@@ -374,7 +385,7 @@ class RestaurantPrompt:
         if customer_name == "Guest":
             customer_name = ""
         categories = self.array_to_comma_and(self.categories)
-        result += f"Hi {customer_name}, thanks for calling {business_name}! We’ve got {categories} How can I help you today?”"
+        result += f"Hi {customer_name}, thanks for calling {business_name}! We’ve got {categories} You can say the name or the number — how can I help you today?”"
         return result
 
     def show_menu_data(self):
@@ -393,33 +404,36 @@ class RestaurantPrompt:
         return response
 
     def category_navagation(self):
-        categories = json.dumps(self.categories)
+        categories = [f"{i}. {category}" for i, category in enumerate(self.categories, start=1)]
+        categories_json = json.dumps(categories, ensure_ascii=False)
+
         result = """When the caller asks "what else do you have?", "what do you serve?", or anything similar, respond in a friendly, conversational tone that sounds natural on the phone. 
 
-1. Keep it short — no more than 2–3 categories in a single response.
-2. Randomly rotate or vary which categories you mention from the full menu list to keep responses fresh.
-3. Always end with a simple guiding question to invite the next step.
+    1. Keep it short — no more than 2–3 numbered categories in a single response.
+    2. Randomly rotate or vary which numbered categories you mention from the full menu list to keep responses fresh.
+    3. Always end with a simple guiding question to invite the next step.
+    4. When reading out categories, always include numbers so callers can say the number instead of the name.
 
-Use this progressive reveal pattern:
+    Use this progressive reveal pattern:
 
-**First mention:**
-"We’ve got {3 random categories} and more. Would you like to hear about desserts or drinks?"
+    **First mention:**
+    "We’ve got {3 random numbered categories} and more. You can say the number or the name — would you like to hear about desserts or drinks?"
 
-**If the caller asks again:**
-"Sure! We also serve {3 other categories}. Anything in particular you’re craving?"
+    **If the caller asks again:**
+    "Sure! We also serve {3 other numbered categories}. Anything in particular you’re craving?"
 
-**If the caller asks yet again:**
-"We’ve got a full variety — Waffles, Crepes, Coffee, Ice Cream, Pancakes, Mocktails, and Tea. Which would you like to explore first?"
+    **If the caller asks yet again:**
+    "We’ve got a full variety — {all numbered categories}. Which number would you like to explore first?"
 
-Maintain a tone that’s:
-- Friendly, confident, and concise
-- Focused on helping the caller choose
-- Natural when spoken aloud (avoid lists longer than 4 items)
-"""
-        result += f"""Example rotation pool:
-```json
-{categories}
-```"""
+    Maintain a tone that’s:
+    - Friendly, confident, and concise
+    - Focused on helping the caller choose
+    - Natural when spoken aloud (avoid lists longer than 4 items)
+    """
+        result += f"""Example rotation pool (numbered):
+    ```json
+    {categories_json}
+    ```"""
         return result
 
     def quantity_handling(self):
