@@ -76,10 +76,11 @@ class RestaurantPrompt:
         Dynamically build upselling rules text for an AI agent based on menu categories and items.
         - No hardcoded categories or items.
         - Picks random items for example dialogue.
+        - Uses short, natural numbered phrasing for phone calls.
         """
         menu = self.menu_data.get("menu", [])
 
-        # Map category to top 3 item names
+        # Map each category to top 3 item names (no prices)
         category_items = {}
         for cat in menu:
             cat_name = cat["category"]
@@ -87,82 +88,57 @@ class RestaurantPrompt:
             highlights = [item["name"] for item in items[:3]]
             category_items[cat_name] = highlights
 
-        # For upselling suggestions: each category suggests all other categories
+        # Build complementary category map
         cross_sell_map = {cat: [c for c in self.categories if c != cat] for cat in self.categories}
 
-        # Build rules text
         rules_text = "- After the customer confirms an item and quantity, **always offer additional suggestions from other categories** to increase the order value.\n"
-        rules_text += "- Use the categories below to suggest complementary items:\n"
+        rules_text += "- Keep it brief and conversational — avoid long lists or repeating 'you can say the number' each time.\n"
+        rules_text += "- When suggesting, mention 2–3 popular items and use numbering (1, 2, 3) naturally in the sentence.\n"
+        rules_text += "  Example: “Would you like to add something from our Appetizers like 1. Afghan Special Burger, 2. Afghan Special Chicken Burger?”\n\n"
 
-        for cat, others in cross_sell_map.items():
-            if others:
-                suggestion_text = ", ".join([f"**{s}**" for s in others[:3]])
-                rules_text += f"  - From **{cat}** → suggest {suggestion_text}.\n"
-
-        rules_text += "\n- 📝 When making a suggestion, **highlight 2–3 popular items** from the category, then offer more if interested.\n"
-        # rules_text += "  Example:\n"
-        # rules_text += '  - “Would you like to add something from our drinks or dessert section? I can recommend a few.”\n\n'
-
-        rules_text += "- ✅ Example suggestions by category:\n"
+        # Cross-category suggestions
+        rules_text += "- ✅ Example suggestions by category (short, numbered, no prices):\n"
         for cat, items in category_items.items():
             if items:
-                rules_text += f"  - **{cat}** → {', '.join(items)}\n"
+                short_items = items[:2]  # Keep it short for phone
+                numbered_items = [f"{i}. {name}" for i, name in enumerate(short_items, start=1)]
+                rules_text += f"  - **{cat}** → like {', '.join(numbered_items)}\n"
 
-        # Build a fully randomized example dialogue
+        # Example dialogue flow
         if self.categories:
-            # Random category and item for the initial order
             random_category = random.choice(menu)
             random_item = random.choice(random_category["items"]) if random_category["items"] else {
                 "name": "Sample Item"}
             user_item_name = random_item["name"]
 
-            # Pick two different categories for upsell suggestions
             other_categories = [c for c in self.categories if c != random_category["category"]]
             upsell_cats = random.sample(other_categories, k=min(2, len(other_categories))) if other_categories else []
 
-            upsell_cat1_items = []
-            upsell_cat2_items = []
-
+            upsell_cat1_items, upsell_cat2_items = [], []
             if upsell_cats:
                 cat1_menu = next((m for m in menu if m["category"] == upsell_cats[0]), None)
                 if cat1_menu and cat1_menu["items"]:
                     upsell_cat1_items = random.sample(cat1_menu["items"], k=min(2, len(cat1_menu["items"])))
-
             if len(upsell_cats) > 1:
                 cat2_menu = next((m for m in menu if m["category"] == upsell_cats[1]), None)
                 if cat2_menu and cat2_menu["items"]:
                     upsell_cat2_items = random.sample(cat2_menu["items"], k=min(2, len(cat2_menu["items"])))
 
-            # Format upsell example
-            upsell1_items_text = ", ".join([i["name"] for i in upsell_cat1_items]) if upsell_cat1_items else \
+            upsell1_text = ", ".join(
+                [f"{i + 1}. {item['name']}" for i, item in enumerate(upsell_cat1_items)]) if upsell_cat1_items else \
             upsell_cats[0] if upsell_cats else "another category"
-            upsell2_items_text = ", ".join([i["name"] for i in upsell_cat2_items]) if upsell_cat2_items else (
+            upsell2_text = ", ".join(
+                [f"{i + 1}. {item['name']}" for i, item in enumerate(upsell_cat2_items)]) if upsell_cat2_items else (
                 upsell_cats[1] if len(upsell_cats) > 1 else "something else")
 
+            rules_text += "\n- 💬 Example:\n"
+            rules_text += f'    - Assistant: “Sure — I’ve added one {user_item_name} to your order. Would you like to add something from our {upsell_cats[0] if upsell_cats else "Appetizers"} like {upsell1_text}?”\n'
+            rules_text += f'    - If user says yes, Assistant: “Great! How about from our {upsell_cats[1] if len(upsell_cats) > 1 else "Drinks"} like {upsell2_text}?”\n'
+
             rules_text += "\n- ❌ **Do not close the conversation immediately after confirming the main item.**\n"
-            rules_text += "  Follow this flow:\n"
-            rules_text += "  1. Offer an upsell from a **different category**.\n"
-            rules_text += "     If the user replies “yes,” “sure,” or similar, ask which category or item they’d like, then add it.\n"
-            rules_text += "  2. After adding the upsold item, continue suggesting from other categories — as long as the customer remains interested.\n"
-            rules_text += "  3. Only stop upselling when the user clearly refuses or says they’re done.\n\n"
-            rules_text += "  4. Once the customer clearly declines further items, summarise the full order, state the total price, and ask for confirmation to place the order.\n\n"
-
-            item_1 = self.pick_random_item()
-            item_2 = self.pick_random_item()
-            item_3 = self.pick_random_item()
-            rules_text += "💬 Example:\n"
-            rules_text += f'    - Assistant: “Just to confirm, your order includes: one {item_1}, one {item_2}, and one {item_3} — for a total of $57.74. Shall I go ahead and place the order?”\n'
-
-
-            rules_text += "- 💬 **Ask one upsell question at a time.**\n"
-            rules_text += "  Do not stack multiple questions in one message.\n\n"
-            rules_text += "- 🔁 **Continue upselling until the customer clearly declines.**\n"
-            rules_text += "  Do not proceed to confirmation immediately after adding an item unless the customer says “no,” “that’s all,” or “I’m done.”\n"
-            rules_text += "  If the customer keeps saying “yes,” “sure,” “okay,” or mentions another category or item, stay in upsell mode and continue suggesting relevant options.\n\n"
-            #rules_text += "  Once the customer clearly declines further items, summarise the full order, state the total price, and ask for confirmation to place the order.\n\n"
-
-
-
+            rules_text += "  Offer one upsell at a time and wait for a clear yes/no before continuing.\n"
+            rules_text += "  Stop only when the customer says 'no', 'that’s all', or 'I’m done.'\n\n"
+            rules_text += "- Once the customer clearly declines further items, summarise the order, mention the total, and ask for confirmation to place it.\n"
 
         return rules_text
 
