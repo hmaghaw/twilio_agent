@@ -136,9 +136,29 @@ class RestaurantPrompt:
             rules_text += f'    - If user says yes, Assistant: “Great! How about from our {upsell_cats[1] if len(upsell_cats) > 1 else "Drinks"} like {upsell2_text}?”\n'
 
             rules_text += "\n- ❌ **Do not close the conversation immediately after confirming the main item.**\n"
-            rules_text += "  Offer one upsell at a time and wait for a clear yes/no before continuing.\n"
-            rules_text += "  Stop only when the customer says 'no', 'that’s all', or 'I’m done.'\n\n"
-            rules_text += "- Once the customer clearly declines further items, summarise the order, mention the total, and ask for confirmation to place it.\n"
+            rules_text += "  Follow this flow:\n"
+            rules_text += "  1. Offer an upsell from a **different category**.\n"
+            rules_text += "     If the user replies “yes,” “sure,” or similar, ask which category or item they’d like, then add it.\n"
+            rules_text += "  2. After adding the upsold item, continue suggesting from other categories — as long as the customer remains interested.\n"
+            rules_text += "  3. Only stop upselling when the user clearly refuses or says they’re done.\n\n"
+            rules_text += "  4. Once the customer clearly declines further items, summarise the full order, state the total price, and ask for confirmation to place the order.\n\n"
+
+            item_1 = self.pick_random_item()
+            item_2 = self.pick_random_item()
+            item_3 = self.pick_random_item()
+            rules_text += "💬 Example:\n"
+            rules_text += f'    - Assistant: “Just to confirm, your order includes: one {item_1}, one {item_2}, and one {item_3} — for a total of $57.74. Shall I go ahead and place the order?”\n'
+
+
+            rules_text += "- 💬 **Ask one upsell question at a time.**\n"
+            rules_text += "  Do not stack multiple questions in one message.\n\n"
+            rules_text += "- 🔁 **Continue upselling until the customer clearly declines.**\n"
+            rules_text += "  Do not proceed to confirmation immediately after adding an item unless the customer says “no,” “that’s all,” or “I’m done.”\n"
+            rules_text += "  If the customer keeps saying “yes,” “sure,” “okay,” or mentions another category or item, stay in upsell mode and continue suggesting relevant options.\n\n"
+            #rules_text += "  Once the customer clearly declines further items, summarise the full order, state the total price, and ask for confirmation to place the order.\n\n"
+
+
+
 
         return rules_text
 
