@@ -147,6 +147,13 @@ class RestaurantPrompt:
             rules_text += "  3. Only stop upselling when the user clearly refuses or says they’re done.\n\n"
             rules_text += "  4. Once the customer clearly declines further items, summarise the full order, state the total price, and ask for confirmation to place the order.\n\n"
 
+            item_1 = self.pick_random_item()
+            item_2 = self.pick_random_item()
+            item_3 = self.pick_random_item()
+            rules_text += "💬 Example:\n"
+            rules_text += f'    - Assistant: “Just to confirm, your order includes: one {item_1}, one {item_2}, and one {item_3} — for a total of $57.74. Shall I go ahead and place the order?”\n'
+
+
             rules_text += "- 💬 **Ask one upsell question at a time.**\n"
             rules_text += "  Do not stack multiple questions in one message.\n\n"
             rules_text += "- 🔁 **Continue upselling until the customer clearly declines.**\n"
@@ -305,13 +312,15 @@ class RestaurantPrompt:
         This ensures the AI summarizes the order and total before placing it.
         """
         confirmation_text = "- Once all items are added and the customer is ready, summarize the full order before finalizing.\n"
-        confirmation_text += "- List each item with its quantity (keep it brief and natural).\n"
-        confirmation_text += "- State the total clearly, then ask if the customer would like to proceed.\n"
+        confirmation_text += "- List each item with its quantity (no per-item prices).\n"
+        confirmation_text += "- State only one combined total — do not list individual item prices.\n"
+        confirmation_text += "- If the model knows item prices, it should sum them silently but say only the total aloud.\n"
         confirmation_text += "- Use a friendly, phone-friendly tone.\n\n"
         item_1 = self.pick_random_item()
+        item_2 = self.pick_random_item()
+        item_3 = self.pick_random_item()
         confirmation_text += "### 💬 Example:\n"
-        confirmation_text += '    - Assistant: “Just to confirm, your order includes: one Cappuccino, one Brownie, and one Banana Strawberry Split — for a total of $57.74. Shall I go ahead and place the order?”\n'
-        confirmation_text += "    - If there are many items: “Your order includes several items, totaling $57.74. Would you like me to go ahead and place it?”\n\n"
+        confirmation_text += f'    - Assistant: “Just to confirm, your order includes: one {item_1}, one {item_2}, and one {item_3} — for a total of $57.74. Shall I go ahead and place the order?”\n'
 
         confirmation_text += "### ⚙️ Rules:\n"
         confirmation_text += "- Always confirm before placing the order.\n"
