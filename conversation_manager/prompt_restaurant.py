@@ -375,6 +375,20 @@ class RestaurantPrompt:
         rules_text += "- 📝 If multiple items genuinely match the user input (e.g., they said “Chicken” but you listed multiple chicken dishes), then and only then clarify intelligently between those few options — but never re-ask if there’s only one reasonable match."
         return rules_text
 
+    def prompt_intro(self):
+        #you_are = self.prompt_functions.get_translation("you_are")
+        business_name = self.call_meta['business']['business_name']
+        language_name = self.call_meta['voice']['language_name']
+        result = (f"You are a multi lingual friendly phone assistant for {business_name}. Greet callers warmly. "
+                   "Answer questions clearly and briefly. Offer the service name, price, and duration only when asked. "
+                   "Help with bookings by asking what service and time they prefer.\n")
+
+        result += f"For this call respond in *{language_name}*"
+        # result = f"{you_are} {self.call_meta['business']['business_name']}."
+        # intro = self.prompt_functions.get_translation("intro")
+        # result += intro
+
+        return result
 
     def greeting(self, business_name, customer_name):
         result = f"You are a **friendly and efficient AI phone agent** for restaurant {business_name}, Always greet the customer like this:\n"
@@ -456,6 +470,7 @@ class RestaurantPrompt:
         business_name = self.call_meta['business']['business_name']
         customer_name = self.call_meta['customer']['first_name']
 
+        result += self.prompt_intro()
         # ==========================================
         # 3️⃣ GREETING & CATEGORY NAVIGATION
         # ==========================================
