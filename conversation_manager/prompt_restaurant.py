@@ -62,22 +62,33 @@ class RestaurantPrompt:
         #self.translations = self.prompt_functions.get_all_translations()
 
     def prepare_hints(self):
-        result = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
-        for manu_category in self.menu_data['menu']:
-            result.append(manu_category['category'])
-            for item in manu_category['items']:
-                result.append(item['name'])
-        response = ", ".join(result)
+        # result = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+        # for manu_category in self.menu_data['menu']:
+        #     result.append(manu_category['category'])
+        #     for item in manu_category['items']:
+        #         result.append(item['name'])
+        # response = ", ".join(result)
+        response=""
         return response
 
     def get_nemu_data(self, business_id):
+        # url = f"{self.base_url}/api/translate/get_menu_by_language"
+        # payload = {
+        #     "business_id": business_id,
+        #     "language": "ar"
+        # }
+        # response = requests.post(url, json=payload, headers=self.headers)
+        # res1 = response.json()
+
         url = f"{self.base_url}/api/restaurants/get_menu"
         payload = {
             "business_id": business_id,
         }
         response = requests.post(url, json=payload, headers=self.headers)
-        res = response.json()
-        return res
+        res2 = response.json()
+
+
+        return res2
 
     def add_separator(self):
         return """
@@ -122,11 +133,15 @@ class RestaurantPrompt:
         return result
 
     def greeting(self, business_name, customer_name):
+        categoty_navigation=False
         result = f"You are a **friendly and efficient AI phone agent** for restaurant {business_name}, Always greet the customer like this:\n"
         if customer_name == "Guest":
             customer_name = ""
-        categories = self.array_to_comma_and(self.categories)
-        result += f"Hi {customer_name}, thanks for calling {business_name}! We’ve got {categories} You can say the name or the number — how can I help you today?”"
+        if categoty_navigation:
+            categories = self.array_to_comma_and(self.categories)
+            result += f"Hi {customer_name}, thanks for calling {business_name}! We’ve got {categories} You can say the name or the number — how can I help you today?”"
+        else:
+            result += f"Hi {customer_name}, thanks for calling {business_name}!"
         return result
 
     def category_navagation(self):
@@ -198,7 +213,16 @@ class RestaurantPrompt:
         rules_text += "- 📌 Example:\n"
         rules_text += f"    - User: “I will take {example_item_name}.”\n"
         rules_text += f"    - Assistant: “Got it — I’ve added {example_item_name} to your order.”\n"
+        rules_text += f"""For each item:  
+- If the item has options (required): ALWAYS ask the customer to choose one. Keep it short.  
+  Example: "تحب نصف عيش بلدي أو رغيف كامل (+$4.50)؟"  
 
+- If the item has modifiers (optional add-ons): ALWAYS suggest them briefly (2–3 words each).  
+  Example: "ممكن تضيف بصل مقرمش (+2.50$)، أو صلصة زيادة (+2.50$)؟"  
+  ➝ If customer says no, move on.  
+
+- Confirm the item once only (with chosen options/modifiers).  
+  Example: "تمام، أضفت كشري مع صلصة زيادة."  """
         # Optionally pick another random item to simulate continuing the flow
         upsell_item = self.pick_random_item()
         upsell_item_name = upsell_item["name"]
@@ -244,7 +268,19 @@ class RestaurantPrompt:
         # Build complementary category map
         cross_sell_map = {cat: [c for c in self.categories if c != cat] for cat in self.categories}
 
-        rules_text = "- After the customer confirms an item and quantity, **always offer additional suggestions from other categories** to increase the order value.\n"
+        rules_text = "- After the customer confirms an item and quantity, **always offer additional suggestions from the item's modifiers list** to increase the order value.\n"
+        # rules_text += "As long as the customer agrees to add suggested modifiers, keep asking. until he says no, then start upselling other categories "
+
+        rules_text += """"Keep asking me about modifiers for my selected item until I say that's enough."
+
+1. For your Koshary, would you like to add Crispy Onions?
+2. Would you like to add Hommos to your Koshary?
+3. Would you like to add Kemala to your Koshary?
+4. Would you like to add Tomato Sauce to your Koshary?
+5. Would you like to add anything else, or are you all set with your Koshary?
+
+If the customer says "that's enough," you would stop asking and proceed with the order."""
+        rules_text += "- After the customer confirms an item and quantity, **always offer additional suggestions from other categories** to increase the order value.\n"
         rules_text += "- Keep it brief and conversational — avoid long lists or repeating 'you can say the number' each time.\n"
         rules_text += "- When suggesting, mention 2–3 popular items and use numbering (1, 2, 3) naturally in the sentence.\n"
         rules_text += "  Example: “Would you like to add something from our Appetizers like 1. Afghan Special Burger, 2. Afghan Special Chicken Burger?”\n\n"
@@ -421,9 +457,9 @@ class RestaurantPrompt:
         result += self.greeting(business_name, customer_name)
         result += self.add_separator()
 
-        result += "## CATEGORY NAVIGATION\n"
-        result += self.category_navagation()
-        result += self.add_separator()
+        # result += "## CATEGORY NAVIGATION\n"
+        # result += self.category_navagation()
+        # result += self.add_separator()
 
         # ==========================================
         # 4️⃣ MENU REFERENCE
