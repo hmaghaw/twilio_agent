@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Fix the arabic menu problem">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Ask about the language">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" afterDir="false" />
     </list>
@@ -309,15 +309,7 @@
       <workItem from="1760031037407" duration="39960000" />
       <workItem from="1760200699161" duration="28142000" />
       <workItem from="1760560317991" duration="730000" />
-      <workItem from="1760656730603" duration="29999000" />
-    </task>
-    <task id="LOCAL-00114" summary="Rename CustomerPrompt to GeneralPrompt">
-      <option name="closed" value="true" />
-      <created>1757964809081</created>
-      <option name="number" value="00114" />
-      <option name="presentableId" value="LOCAL-00114" />
-      <option name="project" value="LOCAL" />
-      <updated>1757964809081</updated>
+      <workItem from="1760656730603" duration="30488000" />
     </task>
     <task id="LOCAL-00115" summary="Organize the Code so it can scale">
       <option name="closed" value="true" />
@@ -703,7 +695,15 @@
       <option name="project" value="LOCAL" />
       <updated>1760811448592</updated>
     </task>
-    <option name="localTasksCounter" value="163" />
+    <task id="LOCAL-00163" summary="Ask about the language">
+      <option name="closed" value="true" />
+      <created>1760813887321</created>
+      <option name="number" value="00163" />
+      <option name="presentableId" value="LOCAL-00163" />
+      <option name="project" value="LOCAL" />
+      <updated>1760813887321</updated>
+    </task>
+    <option name="localTasksCounter" value="164" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -721,7 +721,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="try a hints" />
     <MESSAGE value="Enhance the performance by calling redis in the init of ConversationManager" />
     <MESSAGE value="make lasy initialization" />
     <MESSAGE value="Adding hints" />
@@ -746,7 +745,8 @@
     <MESSAGE value="update to include modifiers" />
     <MESSAGE value="A decent prompt so far" />
     <MESSAGE value="Fix the arabic menu problem" />
-    <option name="LAST_COMMIT_MESSAGE" value="Fix the arabic menu problem" />
+    <MESSAGE value="Ask about the language" />
+    <option name="LAST_COMMIT_MESSAGE" value="Ask about the language" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

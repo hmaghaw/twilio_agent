@@ -7,7 +7,6 @@ from typing import Dict
 import pytz
 import requests
 from dotenv import load_dotenv
-from sympy import resultant
 
 from .performance_utils import log_execution_time
 from conversation_manager.redis_call_manager import RedisCallManager
