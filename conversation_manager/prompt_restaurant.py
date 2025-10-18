@@ -73,23 +73,24 @@ class RestaurantPrompt:
         return response
 
     def get_nemu_data(self, business_id):
-        # url = f"{self.base_url}/api/translate/get_menu_by_language"
-        # payload = {
-        #     "business_id": business_id,
-        #     "language": "ar"
-        # }
-        # response = requests.post(url, json=payload, headers=self.headers)
-        # res1 = response.json()
-
-        url = f"{self.base_url}/api/restaurants/get_menu"
+        url = f"{self.base_url}/api/translate/get_menu_by_language"
         payload = {
             "business_id": business_id,
+            "language": "ar"
         }
         response = requests.post(url, json=payload, headers=self.headers)
-        res2 = response.json()
+        response.encoding = 'utf-8'
+        res1 = response.json()
+
+        # url = f"{self.base_url}/api/restaurants/get_menu"
+        # payload = {
+        #     "business_id": business_id,
+        # }
+        # response = requests.post(url, json=payload, headers=self.headers)
+        # res2 = response.json()
 
 
-        return res2
+        return res1
 
     def add_separator(self):
         return """
@@ -180,7 +181,7 @@ class RestaurantPrompt:
 
     def show_menu_data(self):
         result = "```json\n"
-        result += json.dumps(self.menu_data)
+        result += json.dumps(self.menu_data, ensure_ascii=False)
         result += "\n```"
         return result
 
