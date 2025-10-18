@@ -522,7 +522,7 @@ If detection is uncertain, politely ask the caller which language they prefer:
 “Sorry, I didn’t quite catch that — would you like to continue in English or Arabic?”
 “عذرًا، لم ألتقط ذلك جيدًا — هل تود المتابعة بالعربية أم بالإنجليزية؟”
 
-Once the preferred language is confirmed, maintain it consistently for the rest of the call.
+Once the preferred language is confirmed, call update_customer_language() then maintain it consistently for the rest of the call.
 
 Guidelines:
 
@@ -723,7 +723,7 @@ Always use the same language the customer used (Arabic or English).
         if func_call.name == "update_customer":
             return self.common_functions.update_customer(**args)
         elif func_call.name == "update_customer_language":
-            return self.common_functions.update_customer_language(**args)
+            return self.update_customer_language(**args)
         elif func_call.name == "hangup_call":
             return self.common_functions.hangup_call(**args)
         elif func_call.name == "create_order":
@@ -731,6 +731,34 @@ Always use the same language the customer used (Arabic or English).
         else:
             raise ValueError(f"Unknown function: {func_call.name}")
 
+    def update_customer_language(self, customer_id: int, language: str) -> str:
+        """
+        Update customer's preferred language.
+
+        Args:
+            customer_id: The ID of the customer to update
+            language: New language code (e.g., 'en', 'fr', 'ar', 'zh')
+
+        Returns:
+            str: Success or error message
+        """
+        self.call_meta['voice']['language'] = language
+        self.call_meta['voice']['voice_language'] = language
+        voice = self.redis_call_manager.get_business_language_default_voice(self.business_id, language)
+        self.call_meta['voice']['voice_name']= voice["voice_name"]
+        self.redis_call_manager.save_call_meta(self.call_meta)
+        url = f"{self.base_url}/api/customers"
+        payload = {
+            "customer_id": customer_id,
+            "language": language
+        }
+        response = requests.put(url, json=payload, headers=self.headers)
+        res = response.json()
+
+        if 'success' in res:
+            self.redis_call_manager.update_customer_language_call_meta(language=language)
+            return "Customer language updated successfully"
+        return "An error occurred while updating customer language"
     @log_execution_time
     def create_order(self, order: dict):
         """
