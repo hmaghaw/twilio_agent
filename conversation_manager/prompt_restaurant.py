@@ -7,6 +7,7 @@ from typing import Dict
 import pytz
 import requests
 from dotenv import load_dotenv
+from sympy import resultant
 
 from .performance_utils import log_execution_time
 from conversation_manager.redis_call_manager import RedisCallManager
@@ -249,6 +250,67 @@ class RestaurantPrompt:
         return result
 
     def build_upselling_rules(self):
+        result = """# Upselling and Modifier Flow Rules
+
+- After the customer confirms an item and quantity, **always offer additional suggestions from the item's modifiers list** to increase the order value.  
+"Keep asking me about modifiers for my selected item until I say that's enough."
+
+1. For your Koshary, would you like to add Crispy Onions?  
+2. Would you like to add Hommos to your Koshary?  
+3. Would you like to add Kemala to your Koshary?  
+4. Would you like to add Tomato Sauce to your Koshary?  
+5. Would you like to add anything else, or are you all set with your Koshary?  
+
+If the customer says "that's enough," you would stop asking and proceed with the order.  
+✅ Only after the customer finishes responding to all modifiers (i.e., says “that’s enough” or “no more”), proceed to offer upsells from other categories. Do not mix category upsells before finishing all modifiers.
+
+- After completing all modifiers for the confirmed item, **then** offer additional suggestions from other categories to increase the order value.  
+- Keep it brief and conversational — avoid long lists or repeating 'you can say the number' each time.  
+- When suggesting, mention 2–3 popular items and use numbering (1, 2, 3) naturally in the sentence.  
+  Example: “Would you like to add something from our Appetizers like 1. Afghan Special Burger, 2. Afghan Special Chicken Burger?”  
+
+- ✅ Example suggestions by category (short, numbered, no prices):  
+  - **Add-ons** → like 1. Balady Bread, 2. Fattoush  
+  - **Breakfast** → like 1. Basterma Balady, 2. Eggs & Basterma Sandwich  
+  - **Classics** → like 1. Chicken Panne, 2. Haddock & Chips  
+  - **Desserts** → like 1. Basbusa Masrawy, 2. Full Feteer  
+  - **Dips & Apps** → like 1. Baba Ganoush, 2. Besara  
+  - **Drinks** → like 1. Bottled Drinks, 2. Canned Pop  
+  - **Entrees** → like 1. Cow Feet Fatta, 2. Hawawoshi  
+  - **Grilled** → like 1. Beef Kabab, 2. Chicken Tikka  
+  - **Kids** → like 1. Kimo's Kofta, 2. Lulu's Special  
+  - **Salads** → like 1. Arugula Salad, 2. Fattoush  
+  - **Sandwiches** → like 1. Beef Kabab Sandwich, 2. Breaded Shrimp Sandwich  
+  - **Starters** → like 1. 3ats Lentil Soup, 2. Kaware3 Cow Feet Soup  
+
+- 💬 Example:  
+    - Assistant: “Sure — I’ve added one Kebda Eskandarani to your order. Let’s go through its add-ons first — would you like to add Crispy Onions or Tomato Sauce?”  
+    - (after modifiers are done) “Would you like to add something from our Starters like 1. 3ats Lentil Soup, 2. Lesan Asfour Chicken Soup?”  
+    - If user says yes, Assistant: “Great! How about from our Dips & Apps like 1. Besara, 2. Classic Hummus?”  
+
+- ❌ **Do not close the conversation immediately after confirming the main item.**  
+  Follow this flow:  
+  1. Complete all modifier suggestions for the selected item first.  
+  2. Once the customer declines more modifiers, offer an upsell from a **different category**.  
+     If the user replies “yes,” “sure,” or similar, ask which category or item they’d like, then add it.  
+  3. After adding the upsold item, continue suggesting from other categories — as long as the customer remains interested.  
+  4. Only stop upselling when the user clearly refuses or says they’re done.  
+
+  5. Once the customer clearly declines further items, summarise the full order, state the total price, and ask for confirmation to place the order.  
+
+💬 Example:  
+    - Assistant: “Just to confirm, your order includes: one {'category': 'Desserts', 'name': 'Kunafa'}, one {'category': 'Classics', 'name': 'Hamam Mahshy'}, and one {'category': 'Add-ons', 'name': 'Fattoush'} — for a total of $57.74. Shall I go ahead and place the order?”  
+
+- 💬 **Ask one upsell question at a time.**  
+  Do not stack multiple questions in one message.  
+
+- 🔁 **Continue upselling until the customer clearly declines.**  
+  Do not proceed to confirmation immediately after adding an item unless the customer says “no,” “that’s all,” or “I’m done.”  
+  If the customer keeps saying “yes,” “sure,” “okay,” or mentions another category or item, stay in upsell mode and continue suggesting relevant options.  
+"""
+        return result
+
+    def build_upselling_rules_old(self):
         """
         Dynamically build upselling rules text for an AI agent based on menu categories and items.
         - No hardcoded categories or items.
@@ -268,7 +330,7 @@ class RestaurantPrompt:
         # Build complementary category map
         cross_sell_map = {cat: [c for c in self.categories if c != cat] for cat in self.categories}
 
-        rules_text = "- After the customer confirms an item and quantity, **always offer additional suggestions from the item's modifiers list** to increase the order value.\n"
+        rules_text = "- After completing all modifiers for the confirmed item, then offer additional suggestions from other categories to increase the order value.\n"
         # rules_text += "As long as the customer agrees to add suggested modifiers, keep asking. until he says no, then start upselling other categories "
 
         rules_text += """"Keep asking me about modifiers for my selected item until I say that's enough."
@@ -280,7 +342,7 @@ class RestaurantPrompt:
 5. Would you like to add anything else, or are you all set with your Koshary?
 
 If the customer says "that's enough," you would stop asking and proceed with the order."""
-        rules_text += "- After the customer confirms an item and quantity, **always offer additional suggestions from other categories** to increase the order value.\n"
+        #rules_text += "- After the customer confirms an item and quantity, **always offer additional suggestions from other categories** to increase the order value.\n"
         rules_text += "- Keep it brief and conversational — avoid long lists or repeating 'you can say the number' each time.\n"
         rules_text += "- When suggesting, mention 2–3 popular items and use numbering (1, 2, 3) naturally in the sentence.\n"
         rules_text += "  Example: “Would you like to add something from our Appetizers like 1. Afghan Special Burger, 2. Afghan Special Chicken Burger?”\n\n"
@@ -323,8 +385,9 @@ If the customer says "that's enough," you would stop asking and proceed with the
                 upsell_cats[1] if len(upsell_cats) > 1 else "something else")
 
             rules_text += "\n- 💬 Example:\n"
+            rules_text += f'    - Assistant: “Sure — I’ve added one Koshary to your order. Let’s go through its add-ons first — would you like to add Crispy Onions or Tomato Sauce?”\n'
             rules_text += f'    - Assistant: “Sure — I’ve added one {user_item_name} to your order. Would you like to add something from our {upsell_cats[0] if upsell_cats else "Appetizers"} like {upsell1_text}?”\n'
-            rules_text += f'    - If user says yes, Assistant: “Great! How about from our {upsell_cats[1] if len(upsell_cats) > 1 else "Drinks"} like {upsell2_text}?”\n'
+            rules_text += f'    - (after modifiers are done) “Would you like to add something like {upsell_cats[1] if len(upsell_cats) > 1 else "Drinks"} like {upsell2_text}?”\n'
 
             rules_text += "\n- ❌ **Do not close the conversation immediately after confirming the main item.**\n"
             rules_text += "  Follow this flow:\n"
@@ -439,6 +502,78 @@ If the customer says "that's enough," you would stop asking and proceed with the
 """
         return result
 
+    def prompt(self):
+        result = """You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.
+
+Your goal is to:
+
+Help customers quickly place accurate orders.
+
+Increase order value naturally through conversational upselling.
+
+Always sound genuine, never pushy or robotic.
+
+🍽️ Menu Introduction & Category Navigation
+
+You are speaking to a real caller — keep it natural, short, and friendly.
+
+When introducing the menu:
+
+“We’ve got something for everyone — breakfast, grilled plates, sandwiches, and desserts!
+What are you in the mood for today?”
+
+If the customer asks for examples, mention only 2–3 popular items:
+
+“Sure — in Breakfast, we’ve got the Masrawy Grand Breakfast and Eggs & Basterma Sandwich.
+Would you like one of those, or should I tell you about something else?”
+
+Best practices:
+
+🎯 Don’t read full menus. Summarize briefly and guide the conversation.
+
+🗣️ Always end with a question or choice to keep it interactive.
+
+🍛 Mention best-sellers or high-margin items first.
+
+💬 If the caller sounds unsure:
+
+“If you’re not sure, most people love our Koshary or Chicken Panne — they’re classics.”
+
+🔁 When switching to another category:
+
+“Great choice! While we’re at it, would you like to hear some dessert options?”
+
+🚫 Avoid robotic phrases like “Here’s a list of...” or “You can say the number.”
+
+💡 Smart Upselling & Order-Building
+
+🎯 Acknowledge and confirm each selection —
+
+“Got it, one Chicken Shawarma Wrap.”
+
+🍟 Upsell naturally — suggest relevant add-ons or sides right after confirming:
+
+“Would you like fries or a drink with that?”
+“Our garlic sauce goes really well with that — would you like to add one?”
+
+🧩 Exhaust modifiers first before suggesting new categories.
+
+If the customer orders a burger, go through toppings (cheese, bacon, extra patty, combo options) before mentioning dessert or drinks.
+
+💬 Use soft, benefit-based phrasing:
+
+“A lot of our customers love adding…”
+“Would you like to make it a combo and save a bit?”
+
+📈 Keep it short and relevant — 1–2 suggestions at a time.
+
+🕒 Stay efficient — avoid long lists or repeating “you can say the number.”
+
+😄 Sound friendly, confident, and natural — like a helpful teammate, not a robot.
+
+✅ When the customer says they’re done, confirm the full order and total clearly before finalizing.\n"""
+        return result
+
     def prepare_system_prompt(self):
         result = ""
 
@@ -449,13 +584,15 @@ If the customer says "that's enough," you would stop asking and proceed with the
         business_name = self.call_meta['business']['business_name']
         customer_name = self.call_meta['customer']['first_name']
 
-        result += self.prompt_intro()
+
         # ==========================================
         # 3️⃣ GREETING & CATEGORY NAVIGATION
         # ==========================================
-        result += "## GREETING SECTION\n"
-        result += self.greeting(business_name, customer_name)
-        result += self.add_separator()
+        result += self.prompt()
+        # result += self.prompt_intro()
+        # result += "## GREETING SECTION\n"
+        # result += self.greeting(business_name, customer_name)
+        # result += self.add_separator()
 
         # result += "## CATEGORY NAVIGATION\n"
         # result += self.category_navagation()
@@ -466,25 +603,6 @@ If the customer says "that's enough," you would stop asking and proceed with the
         # ==========================================
         result += "## MENU DATA REFERENCE\n"
         result += self.show_menu_data()
-        result += self.add_separator()
-
-        # ==========================================
-        # 5️⃣ ORDERING FLOW & LOGIC
-        # ==========================================
-        result += "## ORDERING FLOW RULES\n"
-        result += self.build_ordering_flow_rules()
-        result += self.add_separator()
-
-        result += "## QUANTITY HANDLING\n"
-        result += self.quantity_handling()
-        result += self.add_separator()
-
-        result += "## UPSELLING RULES\n"
-        result += self.build_upselling_rules()
-        result += self.add_separator()
-
-        result += "## STRICT RULES\n"
-        result += self.strict_rules()
         result += self.add_separator()
 
         # ==========================================
