@@ -511,9 +511,7 @@ If the customer says "that's enough," you would stop asking and proceed with the
         return result
 
     def order_completion_and_call_closing(self):
-        result = """# 🤝 Order Completion and Call Closing
-
-After the customer confirms the order details and agrees to proceed:"""
+        result = """After the customer confirms the order details and agrees to proceed:"""
         if self.call_meta['customer']['first_name'] == 'Guest':
             result +="Ask the user about his name politely and then after the customer mentions hid name  **Call function update_customer()***\n"
 
@@ -554,8 +552,7 @@ Always use the same language the customer used (Arabic or English).
 
     def prompt(self):
 
-        result = self.intro()
-        result +="""
+        result ="""
 Your goal is to:
 
 Help customers quickly place accurate orders.
@@ -720,8 +717,10 @@ Never say or show any JSON, code, or keys.
 If a JSON or function output is mistakenly produced, ignore it completely and continue the natural dialogue.
 
 """
-        result +=self.order_completion_and_call_closing()
         return result
+
+    def response_formatting_and_output_control(self):
+        pass
 
     def prepare_system_prompt(self):
         result = ""
@@ -737,7 +736,7 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         # ==========================================
         # 3️⃣ GREETING & CATEGORY NAVIGATION
         # ==========================================
-        result += self.prompt()
+
         # result += self.prompt_intro()
         # result += "## GREETING SECTION\n"
         # result += self.greeting(business_name, customer_name)
@@ -746,7 +745,17 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         # result += "## CATEGORY NAVIGATION\n"
         # result += self.category_navagation()
         # result += self.add_separator()
+        # ==========================================
+        # 4️⃣ INTRODUCTION AND GREETING
+        # ==========================================
+        result = self.intro()
 
+        result += self.prompt()
+        # ==========================================
+        # 4️⃣ ORDER COMPLETION AND CALL CLOSING
+        # ==========================================
+        result += "## ORDER COMPLETION AND CALL CLOSING\n"
+        result += self.order_completion_and_call_closing()
         # ==========================================
         # 4️⃣ MENU REFERENCE
         # ==========================================
