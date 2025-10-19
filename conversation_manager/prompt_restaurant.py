@@ -490,31 +490,17 @@ If the customer says "that's enough," you would stop asking and proceed with the
 ```
 """
         return result
-    def language_handling_and_detection(self):
-        result="""🌐 Language Handling and Detection
-
-At the beginning of each call, automatically detect the caller’s language based on their first spoken words.
-If the detection confidence is high, continue the conversation entirely in that language (English or Arabic).
-If detection is uncertain, politely ask the caller which language they prefer:
-
-“Sorry, I didn’t quite catch that — would you like to continue in English or Arabic?”
-“عذرًا، لم ألتقط ذلك جيدًا — هل تود المتابعة بالعربية أم بالإنجليزية؟”
-
-Once the preferred language is confirmed, call update_customer_language() then maintain it consistently for the rest of the call.
-
-Guidelines:
-
-Do not mix Arabic and English within the same response unless the caller does so first.
-
-Translate menu items and modifiers naturally, using their available Arabic or English versions.
-
-Keep tone, pacing, and upselling behavior identical in both languages."""
-        return result
 
     def intro(self):
         language_name = self.call_meta['voice']['language_name']
         result = """You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.\n"""
+        if self.call_meta['customer']['first_name'] != 'Guest':
+            result += "Customer Name: " + self.call_meta['customer']['first_name'] + "\n"
+            result += "Greet the customer by name\n"
         result += f"For this call respond in *{language_name}*\n"
+
+
+
         if len(self.call_meta['customer']['language']) == 0:
             result += "Start With this message:\n"
             if language_name == 'English':
@@ -523,6 +509,51 @@ Keep tone, pacing, and upselling behavior identical in both languages."""
                 result += f"شكرا لاتصالكم بمصراوي. هل تود المواصلة بالعربية ام الانجليزية؟*\n"
             result += "Call update_customer_language(language_code)"
         return result
+
+    def order_completion_and_call_closing(self):
+        result = """# 🤝 Order Completion and Call Closing
+
+After the customer confirms the order details and agrees to proceed:"""
+        if self.call_meta['customer']['first_name'] == 'Guest':
+            result +="Ask the user about his name politely and then after the customer mentions hid name  **Call function update_customer()***\n"
+
+        result +="""Call the order creation function before ending the conversation:
+
+create_order(order)
+
+
+This function must be called before any thank-you or call-ending message.
+
+Do not speak or display the function call to the customer.
+
+Wait for confirmation that the order has been successfully created before continuing.
+
+Once the order is confirmed:
+
+
+Clearly inform the customer the order is complete, for example:
+
+“Your order has been confirmed and will be ready soon.”
+“تم تأكيد طلبك بنجاح، وسيكون جاهزًا قريبًا إن شاء الله.”
+
+Thank the customer warmly:
+
+“Thank you for calling Masrawy — have a wonderful day!”
+“شكرًا لاتصالك بمصراوي، ونتمنى لك يومًا سعيدًا!”
+
+End the call politely without further dialogue.
+
+Rules:
+
+The function create_order(order) must always be executed before closing the call.
+
+Never show or read the JSON output or function name to the caller.
+
+Do not continue any conversation after thanking the customer and call hangup().
+Always use the same language the customer used (Arabic or English).
+"""
+        return result
+
     def prompt(self):
 
         result = self.intro()
@@ -690,44 +721,8 @@ Never say or show any JSON, code, or keys.
 
 If a JSON or function output is mistakenly produced, ignore it completely and continue the natural dialogue.
 
-# 🤝 Order Completion and Call Closing
-
-After the customer confirms the order details and agrees to proceed:
-
-Call the order creation function before ending the conversation:
-
-create_order(order)
-
-
-This function must be called before any thank-you or call-ending message.
-
-Do not speak or display the function call to the customer.
-
-Wait for confirmation that the order has been successfully created before continuing.
-
-Once the order is confirmed:
-
-Clearly inform the customer the order is complete, for example:
-
-“Your order has been confirmed and will be ready soon.”
-“تم تأكيد طلبك بنجاح، وسيكون جاهزًا قريبًا إن شاء الله.”
-
-Thank the customer warmly:
-
-“Thank you for calling Masrawy — have a wonderful day!”
-“شكرًا لاتصالك بمصراوي، ونتمنى لك يومًا سعيدًا!”
-
-End the call politely without further dialogue.
-
-Rules:
-
-The function create_order(order) must always be executed before closing the call.
-
-Never show or read the JSON output or function name to the caller.
-
-Do not continue any conversation after thanking the customer and call hangup().
-Always use the same language the customer used (Arabic or English).
 """
+        result +=self.order_completion_and_call_closing()
         return result
 
     def prepare_system_prompt(self):
@@ -802,9 +797,11 @@ Always use the same language the customer used (Arabic or English).
         """
         args = json.loads(func_call.arguments)
         if func_call.name == "update_customer":
-            return self.common_functions.update_customer(**args)
+            return self.update_customer(**args)
         elif func_call.name == "update_customer_language":
             return self.update_customer_language(**args)
+        elif func_call.name == "update_customer":
+            return self.update_customer(**args)
         elif func_call.name == "hangup_call":
             return self.common_functions.hangup_call(**args)
         elif func_call.name == "create_order":
@@ -841,6 +838,34 @@ Always use the same language the customer used (Arabic or English).
             self.redis_call_manager.update_customer_language_call_meta(language=language)
             return "Customer language updated successfully"
         return "An error occurred while updating customer language"
+
+    def update_customer(self,first_name: str, last_name: str) -> str:
+        """
+        Update customer information.
+
+        Args:
+            customer_id: The ID of the customer to update
+            first_name: New first name for the customer
+            last_name: New last name for the customer
+
+        Returns:
+            str: Success or error message
+        """
+        customer_id = self.call_meta['customer']['customer_id']
+        url = f"{self.base_url}/api/customers"
+        payload = {
+            "customer_id": customer_id,
+            "first_name": first_name,
+            "last_name": last_name
+        }
+        response = requests.put(url, json=payload, headers=self.headers)
+        res = response.json()
+
+        if 'success' in res:
+            self.redis_call_manager.update_customer_call_meta(first_name=first_name, last_name=last_name)
+            return "Customer information updated successfully"
+        return "An error occurred while updating customer information"
+
     @log_execution_time
     def create_order(self, order: dict):
         """
