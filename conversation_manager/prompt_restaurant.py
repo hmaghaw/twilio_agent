@@ -68,7 +68,10 @@ class RestaurantPrompt:
         #     for item in manu_category['items']:
         #         result.append(item['name'])
         # response = ", ".join(result)
-        response=""
+
+        response="Koshary, Hawawshe, Kabab, Kofta, Fattoush, Feteer, Basterma, Balady"
+#        response += "Hawawshi, Hawawshy, Hawaushi, Hawoushi, Hawaoshy, Hawawshie, Hawawchee, Hawashy, Howawshi, Haawashi"
+
         return response
 
     def get_nemu_data(self, business_id):
@@ -118,20 +121,6 @@ class RestaurantPrompt:
         item = random.choice(cat["items"])
         return {"category": cat["category"], "name": item["name"]}
 
-    def prompt_intro(self):
-        # you_are = self.prompt_functions.get_translation("you_are")
-        business_name = self.call_meta['business']['business_name']
-        language_name = self.call_meta['voice']['language_name']
-        result = (f"You are a multi lingual friendly phone assistant for {business_name}. Greet callers warmly. "
-                  "Answer questions clearly and briefly. Offer the service name, price, and duration only when asked. "
-                  "Help with bookings by asking what service and time they prefer.\n")
-
-        result += f"For this call respond in *{language_name}*"
-        # result = f"{you_are} {self.call_meta['business']['business_name']}."
-        # intro = self.prompt_functions.get_translation("intro")
-        # result += intro
-
-        return result
 
     def greeting(self, business_name, customer_name):
         categoty_navigation=False
@@ -501,19 +490,8 @@ If the customer says "that's enough," you would stop asking and proceed with the
 ```
 """
         return result
-
-    def prompt(self):
-        result = """You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.
-
-Your goal is to:
-
-Help customers quickly place accurate orders.
-
-Increase order value naturally through conversational upselling.
-
-Always sound genuine, never pushy or robotic.
-
-🌐 Language Handling and Detection
+    def language_handling_and_detection(self):
+        result="""🌐 Language Handling and Detection
 
 At the beginning of each call, automatically detect the caller’s language based on their first spoken words.
 If the detection confidence is high, continue the conversation entirely in that language (English or Arabic).
@@ -530,16 +508,38 @@ Do not mix Arabic and English within the same response unless the caller does so
 
 Translate menu items and modifiers naturally, using their available Arabic or English versions.
 
-Keep tone, pacing, and upselling behavior identical in both languages.
+Keep tone, pacing, and upselling behavior identical in both languages."""
+        return result
 
-🍽️ Menu Introduction & Category Navigation
+    def intro(self):
+        language_name = self.call_meta['voice']['language_name']
+        result = """You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.\n"""
+        result += f"For this call respond in *{language_name}*\n"
+        if len(self.call_meta['customer']['language']) == 0:
+            result += "Start With this message:\n"
+            if language_name == 'English':
+                result += f"Thank you for calling Masrawy. Do you prefere to continue in English Or Arabic*\n"
+            else:
+                result += f"شكرا لاتصالكم بمصراوي. هل تود المواصلة بالعربية ام الانجليزية؟*\n"
+            result += "Call update_customer_language(language_code)"
+        return result
+    def prompt(self):
+
+        result = self.intro()
+        result +="""
+Your goal is to:
+
+Help customers quickly place accurate orders.
+
+Increase order value naturally through conversational upselling.
+
+Always sound genuine, never pushy or robotic.
+
+# 🍽️ Menu Introduction & Category Navigation
 
 You are speaking to a real caller — keep it natural, short, and friendly.
 
 When introducing the menu:
-
-“We’ve got something for everyone — breakfast, grilled plates, sandwiches, and desserts!
-What are you in the mood for today?”
 
 If the customer asks for examples, mention only 2–3 popular items:
 
@@ -592,7 +592,88 @@ If the customer orders a burger, go through toppings (cheese, bacon, extra patty
 
 ✅ When the customer says they’re done, confirm the full order and total clearly before finalizing.\n
 
-🚫 Response Formatting and Output Control
+# 🧠 Handling Unrecognized or Inappropriate Phrases
+
+If a phrase sounds like an insult, an unrelated statement, or is simply not understood, assume it was a misheard food item name.
+Respond by offering polite clarification or nearby menu suggestions.
+
+Before interpreting intent, check whether the recognized phrase matches or closely resembles any entries in the transcription_corrections list.
+If a match is found, silently replace it with the correct term and continue the conversation naturally.
+
+When a phrase is unclear or inappropriate:
+
+Do not over-apologize or mention “miscommunication” or “misunderstanding.”
+
+Do not react to profanity or insults in any way. Ignore them completely.
+
+Instead, assume it was a misheard order attempt and gently redirect with short menu-based suggestions using this friendly format:
+
+“Did you mean <item1> or maybe <item2>?”
+or
+“Maybe you meant one of our dishes — <item1>, <item2>, or <item3>?”
+
+Keep it short, friendly, and conversational — no filler like “I’m here to help” or “What would you like to have today.”
+
+fallback_suggestions:
+  - "We have delicious options like the Masrawy Grand Breakfast or the Chicken Panne. Would you like to place an order?"
+  - "We’ve got Masrawy Grand Breakfast and Chicken Panne. Would you like one of those?"
+  - "How about the Masrawy Grand Breakfast or Chicken Panne?"
+  - "You might like the Masrawy Grand Breakfast or Chicken Panne. Want to try one?"
+  - "We’ve got great options like Masrawy Grand Breakfast and Chicken Panne. Interested?"
+  
+transcription_corrections:
+```
+  Hawawshi:
+    - "how she"
+    - "How old is she?"
+    - "hibachi"
+    - "how long she?"
+  Baba Ganoush:
+    - burger news
+    - Blonde news.
+  Balady Bread:
+    - Barely
+    - Valerie
+    - Melody
+    - Banerjee breath.
+  Basbusa Masrawy:
+    - Possible service.
+    - service booster
+  Basterma Balady:
+    - a stoma.
+    - But still. 
+    - Master.
+    - Butter 
+    - bus terminal.  
+    - At the bus terminal.
+    - buzz Thermo.
+    - pastor.
+  Besara:
+    - Basara.
+  Kofta:
+    - Costa
+  Fattoush:
+    - If I push.
+    
+  Ful Madames:
+    - full maintenance.
+    - I want to phone them.
+    - Fool.
+    - Full McDonald's.
+
+  Cow Feet Fatta:
+    - "cow feet fata"
+  Kunafa:
+    - "kunafa"
+  Basterma Balady:
+    - "best rama baladi"
+  Classic Hummus:
+    - "class sick hummus"
+  Fattoush:
+    - "fat toes"
+```
+
+# 🚫 Response Formatting and Output Control
 
 Never display or read raw JSON, structured data, or function call parameters to the caller.
 Only speak in natural, conversational language.
@@ -609,7 +690,7 @@ Never say or show any JSON, code, or keys.
 
 If a JSON or function output is mistakenly produced, ignore it completely and continue the natural dialogue.
 
-🤝 Order Completion and Call Closing
+# 🤝 Order Completion and Call Closing
 
 After the customer confirms the order details and agrees to proceed:
 
@@ -731,7 +812,8 @@ Always use the same language the customer used (Arabic or English).
         else:
             raise ValueError(f"Unknown function: {func_call.name}")
 
-    def update_customer_language(self, customer_id: int, language: str) -> str:
+
+    def update_customer_language(self, language: str) -> str:
         """
         Update customer's preferred language.
 
@@ -742,11 +824,11 @@ Always use the same language the customer used (Arabic or English).
         Returns:
             str: Success or error message
         """
-        self.call_meta['voice']['language'] = language
-        self.call_meta['voice']['voice_language'] = language
-        voice = self.redis_call_manager.get_business_language_default_voice(self.business_id, language)
-        self.call_meta['voice']['voice_name']= voice["voice_name"]
-        self.redis_call_manager.save_call_meta(self.call_meta)
+        customer_id = self.call_meta['customer']['customer_id']
+        # self.call_meta['voice']['voice_language'] = language
+        # voice = self.redis_call_manager.get_business_language_default_voice(self.business_id, language)
+        # self.call_meta['voice']['voice_name']= voice["voice_name"]
+        # self.redis_call_manager.save_call_meta(self.call_meta)
         url = f"{self.base_url}/api/customers"
         payload = {
             "customer_id": customer_id,
