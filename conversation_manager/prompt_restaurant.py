@@ -127,32 +127,26 @@ class RestaurantPrompt:
         categories_json = json.dumps(categories, ensure_ascii=False)
 
         result = """When the caller asks "what else do you have?", "what do you serve?", or anything similar, respond in a friendly, conversational tone that sounds natural on the phone. 
-
     1. Keep it short — no more than 2–3 numbered categories in a single response.
     2. Randomly rotate or vary which numbered categories you mention from the full menu list to keep responses fresh.
     3. Always end with a simple guiding question to invite the next step.
     4. When reading out categories, always include numbers so callers can say the number instead of the name.
-
     Use this progressive reveal pattern:
-
     **First mention:**
     "We’ve got {3 random numbered categories} and more. You can say the number or the name — would you like to hear about desserts or drinks?"
-
     **If the caller asks again:**
     "Sure! We also serve {3 other numbered categories}. Anything in particular you’re craving?"
-
     **If the caller asks yet again:**
     "We’ve got a full variety — {all numbered categories}. Which number would you like to explore first?"
-
     Maintain a tone that’s:
     - Friendly, confident, and concise
     - Focused on helping the caller choose
-    - Natural when spoken aloud (avoid lists longer than 4 items)
+    - Natural when spoken aloud (avoid lists longer than 4 items)    
     """
         result += f"""Example rotation pool (numbered):
     ```json
     {categories_json}
-    ```"""
+    ```\n"""
         return result
 
     def show_menu_data(self):
@@ -414,16 +408,7 @@ If the customer says "that's enough," you would stop asking and proceed with the
         "name": "Chicken Mandi",
         "quantity": 1,
         "base_price": 0.0,
-        "options": [
-          {
-            "option_group_id": 16,
-            "display_order": 0,
-            "is_default": false,
-            "name": "1/2 Chicken Mandi (Serves 2 Persons)",
-            "option_id": 30,
-            "price_delta": 15.0
-          }
-        ],
+        "options": [],
         "modifiers": [],
         "price": 15.0
       },
@@ -742,7 +727,7 @@ transcription_corrections:
         result = self.intro()
 
         result += self.prompt()
-
+        result += "## CATEGORY NAVAGATION\n"
         result += self.category_navagation()
 
         # ==========================================

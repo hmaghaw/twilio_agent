@@ -181,7 +181,8 @@ class CommonPromptFunctions:
     def functions_calling_instructions(self):
         # title = self.get_translation("FUNCTION INSTRUCTIONS")
         # result = f"# {title}\n"
-        result = self.get_translation("functions_calling_instructions")+"\n\n"
+        #result = self.get_translation("functions_calling_instructions")+"\n\n"
+        result = ""
         #result += "Always confirm with the customer before performing any appointment-related action (booking, rescheduling, or canceling).\nOnly proceed if the customer explicitly agrees after you confirm the details.\nThe only exception is `update_customer`, which should be called immediately after the customer provides their name."
 
         for idx, func in enumerate(self.enriched_functions, start=1):
