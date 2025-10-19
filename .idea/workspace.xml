@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Add category navagation">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Clean Prompt">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" afterDir="false" />
     </list>
@@ -295,15 +295,7 @@
       <workItem from="1760031037407" duration="39960000" />
       <workItem from="1760200699161" duration="28142000" />
       <workItem from="1760560317991" duration="730000" />
-      <workItem from="1760656730603" duration="64452000" />
-    </task>
-    <task id="LOCAL-00123" summary="Improving the monasaba prompt">
-      <option name="closed" value="true" />
-      <created>1758459147227</created>
-      <option name="number" value="00123" />
-      <option name="presentableId" value="LOCAL-00123" />
-      <option name="project" value="LOCAL" />
-      <updated>1758459147227</updated>
+      <workItem from="1760656730603" duration="66211000" />
     </task>
     <task id="LOCAL-00124" summary="Improving the monasaba prompt">
       <option name="closed" value="true" />
@@ -689,7 +681,15 @@
       <option name="project" value="LOCAL" />
       <updated>1760901555682</updated>
     </task>
-    <option name="localTasksCounter" value="172" />
+    <task id="LOCAL-00172" summary="Clean Prompt">
+      <option name="closed" value="true" />
+      <created>1760913428437</created>
+      <option name="number" value="00172" />
+      <option name="presentableId" value="LOCAL-00172" />
+      <option name="project" value="LOCAL" />
+      <updated>1760913428437</updated>
+    </task>
+    <option name="localTasksCounter" value="173" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -707,7 +707,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="good balance in prompt" />
     <MESSAGE value="fix issue when yes is ambigious to get more clarification" />
     <MESSAGE value="Upselling is going as long as the customer goes" />
     <MESSAGE value="Add a file with a prompt generated" />
@@ -732,7 +731,8 @@
     <MESSAGE value="remove the comment in arabic" />
     <MESSAGE value="Organize and clean prompt" />
     <MESSAGE value="Add category navagation" />
-    <option name="LAST_COMMIT_MESSAGE" value="Add category navagation" />
+    <MESSAGE value="Clean Prompt" />
+    <option name="LAST_COMMIT_MESSAGE" value="Clean Prompt" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -824,17 +824,17 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>787</line>
+          <line>789</line>
           <option name="timeStamp" value="315" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>794</line>
+          <line>796</line>
           <option name="timeStamp" value="320" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>877</line>
+          <line>879</line>
           <option name="timeStamp" value="332" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -849,32 +849,32 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>870</line>
+          <line>872</line>
           <option name="timeStamp" value="351" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>907</line>
+          <line>909</line>
           <option name="timeStamp" value="402" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>931</line>
+          <line>933</line>
           <option name="timeStamp" value="403" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>934</line>
+          <line>936</line>
           <option name="timeStamp" value="404" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>888</line>
+          <line>890</line>
           <option name="timeStamp" value="405" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>706</line>
+          <line>708</line>
           <option name="timeStamp" value="418" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -889,33 +889,38 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>751</line>
+          <line>753</line>
           <option name="timeStamp" value="444" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>769</line>
+          <line>771</line>
           <option name="timeStamp" value="449" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>819</line>
+          <line>821</line>
           <option name="timeStamp" value="450" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>850</line>
+          <line>852</line>
           <option name="timeStamp" value="451" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>849</line>
+          <line>851</line>
           <option name="timeStamp" value="452" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>793</line>
+          <line>795</line>
           <option name="timeStamp" value="453" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
+          <line>490</line>
+          <option name="timeStamp" value="455" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -936,7 +941,7 @@
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/windsurf_01$dummy.coverage" NAME="dummy Coverage Results" MODIFIED="1755520226538" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
-    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1760912890806" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1760915946273" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$test_businesses.coverage" NAME="test_businesses Coverage Results" MODIFIED="1749411328028" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests" />
     <SUITE FILE_PATH="coverage/windsurf_01$websocket_server.coverage" NAME="websocket_server Coverage Results" MODIFIED="1753562500023" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/lang_detect_websocket" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />

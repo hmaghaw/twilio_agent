@@ -550,6 +550,8 @@ Best practices:
 🎯 Don’t read full menus. Summarize briefly and guide the conversation.
 
 Never add an item that does not exist in the menu. Never hallucinate
+Do not mention the price unless the customer asks
+The currency is dollars 
 
 🗣️ Always end with a question or choice to keep it interactive.
 
