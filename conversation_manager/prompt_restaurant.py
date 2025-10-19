@@ -122,18 +122,6 @@ class RestaurantPrompt:
         return {"category": cat["category"], "name": item["name"]}
 
 
-    def greeting(self, business_name, customer_name):
-        categoty_navigation=False
-        result = f"You are a **friendly and efficient AI phone agent** for restaurant {business_name}, Always greet the customer like this:\n"
-        if customer_name == "Guest":
-            customer_name = ""
-        if categoty_navigation:
-            categories = self.array_to_comma_and(self.categories)
-            result += f"Hi {customer_name}, thanks for calling {business_name}! We’ve got {categories} You can say the name or the number — how can I help you today?”"
-        else:
-            result += f"Hi {customer_name}, thanks for calling {business_name}!"
-        return result
-
     def category_navagation(self):
         categories = [f"{i}. {category}" for i, category in enumerate(self.categories, start=1)]
         categories_json = json.dumps(categories, ensure_ascii=False)
@@ -576,6 +564,8 @@ Best practices:
 
 🎯 Don’t read full menus. Summarize briefly and guide the conversation.
 
+Never add an item that does not exist in the menu. Never hallucinate
+
 🗣️ Always end with a question or choice to keep it interactive.
 
 🍛 Mention best-sellers or high-margin items first.
@@ -617,10 +607,12 @@ If the customer orders a burger, go through toppings (cheese, bacon, extra patty
 😄 Sound friendly, confident, and natural — like a helpful teammate, not a robot.
 
 ✅ When the customer says they’re done, confirm the full order and total clearly before finalizing.\n
+"""
+        return result
 
 # 🧠 Handling Unrecognized or Inappropriate Phrases
-
-If a phrase sounds like an insult, an unrelated statement, or is simply not understood, assume it was a misheard food item name.
+    def handling_unrecognized_or_inappropriate_phrases(self):
+        result = """If a phrase sounds like an insult, an unrelated statement, or is simply not understood, assume it was a misheard food item name.
 Respond by offering polite clarification or nearby menu suggestions.
 
 Before interpreting intent, check whether the recognized phrase matches or closely resembles any entries in the transcription_corrections list.
@@ -698,29 +690,28 @@ transcription_corrections:
   Fattoush:
     - "fat toes"
 ```
-
-# 🚫 Response Formatting and Output Control
-
-Never display or read raw JSON, structured data, or function call parameters to the caller.
-Only speak in natural, conversational language.
-
-If the AI generates or receives structured data (such as { "order": {...} }, "function_call", or "total": 19.99), you must:
-
-Use the values internally (e.g., the total price),
-
-Then speak the information conversationally, for example:
-
-“Your total comes to $19.99.”
-
-Never say or show any JSON, code, or keys.
-
-If a JSON or function output is mistakenly produced, ignore it completely and continue the natural dialogue.
-
 """
         return result
 
     def response_formatting_and_output_control(self):
-        pass
+        return """# 🚫 Response Formatting and Output Control
+
+        Never display or read raw JSON, structured data, or function call parameters to the caller.
+        Only speak in natural, conversational language.
+
+        If the AI generates or receives structured data (such as { "order": {...} }, "function_call", or "total": 19.99), you must:
+
+        Use the values internally (e.g., the total price),
+
+        Then speak the information conversationally, for example:
+
+        “Your total comes to $19.99.”
+
+        Never say or show any JSON, code, or keys.
+
+        If a JSON or function output is mistakenly produced, ignore it completely and continue the natural dialogue.
+
+        """
 
     def prepare_system_prompt(self):
         result = ""
@@ -751,6 +742,19 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         result = self.intro()
 
         result += self.prompt()
+
+        result += self.category_navagation()
+
+        # ==========================================
+        # 4️⃣ HANDLING UNRECOGNIZED OR INAPPROPRIATE PHRASES
+        # ==========================================
+        result += "## HANDLING UNRECOGNIZED OR INAPPROPRIATE PHRASES\n"
+        result += self.handling_unrecognized_or_inappropriate_phrases()
+        # ==========================================
+        # 4️⃣ RESPONSE FORMATTING AND OUTPUT CONTROL
+        # ==========================================
+        result += "## RESPONSE FORMATTING AND OUTPUT CONTROL\n"
+        result += self.response_formatting_and_output_control()
         # ==========================================
         # 4️⃣ ORDER COMPLETION AND CALL CLOSING
         # ==========================================
