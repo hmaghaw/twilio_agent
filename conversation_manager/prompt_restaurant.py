@@ -909,8 +909,6 @@ transcription_corrections:
         """
         order["customer_id"] = self.call_meta['customer']['customer_id']
         order["business_id"] = self.call_meta['business']['business_id']
-        items = order["items"]
-        total = order["total"]
         url = f"{self.base_url}/api/restaurants/create_order"
         payload = {
             "order": order
