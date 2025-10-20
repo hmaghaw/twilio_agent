@@ -470,7 +470,8 @@ If the customer says "that's enough," you would stop asking and proceed with the
         if self.call_meta['customer']['first_name'] != 'Guest':
             result += "Customer Name: " + self.call_meta['customer']['first_name'] + "\n"
             result += "Greet the customer by name\n"
-        result += f"For this call respond in *{language_name}*\n"
+        result += f"Start by saying: Thank you for calling Masrawy. How can I help you today?\n"
+        result += f"For this call respond in *{language_name}* and use the *{language_name}* names of the items\n"
 
 
 
@@ -483,13 +484,39 @@ If the customer says "that's enough," you would stop asking and proceed with the
             result += "Call update_customer_language(language_code)"
         return result
 
+    def order_sequence(self):
+        result = """
+        ## Add Item
+        - If the customer gives a similar name, pick the exact item name from the menu
+        - If the customer asks about an item do the following: 
+            - Ask him if he want's to add to the order
+            Example:
+            ```
+            customer: Do you have Koshary?
+            Agent: Yes, we have Koshary. Would you like to add it to the order?
+            ``` 
+            - Do not ask about adding modifiers before confirming adding the Item 
+            - Exhaust modifiers first before suggesting new categories.
+            ***After Adding Item start upselling"
+        ---
+        ## UPSELLING
+        - As long as the customer accepting your suggestions, keep going.
+        - Never Summarize the order unless the customer asks about it Or Confirms that he does not need anything else.
+        - Never rush to close the order
+        
+        ## MENU NAVAGATION
+        - Do not mention price unless you are asked
+        - Currency is dollars
+        - Only list a randon three and ask if the customer wants more options
+        """
+        return result
     def order_completion_and_call_closing(self):
         result = """After the customer confirms the order details and agrees to proceed:"""
         if self.call_meta['customer']['first_name'] == 'Guest':
             result +="Ask the user about his name politely and then after the customer mentions hid name  **Call function update_customer()***\n"
 
         result +="""Call the order creation function before ending the conversation:
-
+*Column 'modifier_id' cannot be null*
 create_order(order)
 
 
@@ -552,6 +579,8 @@ Best practices:
 Never add an item that does not exist in the menu. Never hallucinate
 Do not mention the price unless the customer asks
 The currency is dollars 
+Be brief do not describe the food item unless the customer asks
+
 
 🗣️ Always end with a question or choice to keep it interactive.
 
@@ -592,7 +621,7 @@ If the customer orders a burger, go through toppings (cheese, bacon, extra patty
 🕒 Stay efficient — avoid long lists or repeating “you can say the number.”
 
 😄 Sound friendly, confident, and natural — like a helpful teammate, not a robot.
-
+Do not summarize during the conversation. Only at the end of the conversation.
 ✅ When the customer says they’re done, confirm the full order and total clearly before finalizing.\n
 """
         return result
@@ -727,10 +756,12 @@ transcription_corrections:
         # 4️⃣ INTRODUCTION AND GREETING
         # ==========================================
         result = self.intro()
-
-        result += self.prompt()
-        result += "## CATEGORY NAVAGATION\n"
-        result += self.category_navagation()
+        result += self.add_separator()
+        result += self.order_sequence()
+        result += self.add_separator()
+        #result += self.prompt()
+        #result += "## CATEGORY NAVAGATION\n"
+        #result += self.category_navagation()
 
         # ==========================================
         # 4️⃣ HANDLING UNRECOGNIZED OR INAPPROPRIATE PHRASES
