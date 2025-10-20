@@ -97,6 +97,7 @@ async def voice(request: Request):
             speech_timeout='3',
             language=voice['voice_language'],
             speech_model='experimental_conversations',
+            barge_in=True,
             hints=hints
         )
         voice_response.append(gather)
@@ -149,6 +150,7 @@ async def process_speech(request: Request):
             speech_timeout='3',
             language=voice['voice_language'],
             speech_model='experimental_conversations',
+            barge_in=True,
             hints=hints
         )
         voice_response.append(gather)
