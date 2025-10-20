@@ -97,8 +97,7 @@ async def voice(request: Request):
             speech_timeout='auto',
             language=voice['voice_language'],
             speech_model='phone_call',
-            hints=hints,
-            enhanced=True
+            hints=hints
         )
         voice_response.append(gather)
         voice_response.redirect('/voice')
@@ -150,8 +149,7 @@ async def process_speech(request: Request):
             speech_timeout='auto',
             language=voice['voice_language'],
             speech_model='phone_call',
-            hints=hints,
-            enhanced=True
+            hints=hints
         )
         voice_response.append(gather)
 
