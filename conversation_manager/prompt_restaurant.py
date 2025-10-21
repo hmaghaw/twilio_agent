@@ -895,7 +895,7 @@ transcription_corrections:
         return "An error occurred while updating customer information"
 
     @log_execution_time
-    def create_order(self, order: dict):
+    def create_order(self, order: dict, **kwargs):
         """
         Process a restaurant order.
 
