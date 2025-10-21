@@ -78,7 +78,7 @@ async def voice(request: Request):
                                            customer_phone=customer_phone)
         hints = conversation.hints
         voice = conversation.get_conversation_voice()
-        if voice['voice_language'] == 'ar':
+        if voice['voice_language'] == 'ar-AE':
             voice['voice_language'] = 'arb'
             voice['voice_name'] = 'Polly.Zeina'
         ai_response = await conversation.get_ai_response()
@@ -134,7 +134,7 @@ async def process_speech(request: Request):
                                            customer_phone=customer_phone)
         hints = conversation.hints
         voice = conversation.get_conversation_voice()
-        if voice['voice_language'] == 'ar':
+        if voice['voice_language'] == 'ar-AE':
             voice['voice_language'] = 'arb'
             voice['voice_name'] = 'Polly.Zeina'
         ai_response = await conversation.handle_user_input(user_input)
