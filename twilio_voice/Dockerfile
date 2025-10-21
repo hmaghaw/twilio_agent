@@ -17,7 +17,7 @@ RUN pip install --no-cache-dir \
     -r twilio_requirements.txt \
     langid==1.1.6 \
     python-dotenv  \
-    && pip install gunicorn \
+    && pip install gunicorn
 
 # Copy the application code
 COPY . .
