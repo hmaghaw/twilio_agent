@@ -456,8 +456,7 @@ If the customer says "that's enough," you would stop asking and proceed with the
         "modifiers": [],
         "price": 0.0
       }
-    ],
-    "total": 205.25
+    ]
   }
 }
 ```
