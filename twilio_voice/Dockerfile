@@ -32,7 +32,7 @@ EXPOSE 8000
 # Command to run the application
 # Use Gunicorn for production
 CMD ["gunicorn", "twilio_voice.main:app",
-     "--bind", "0.0.0.0:8000",
+     "--bind=0.0.0.0:8000",
      "--workers=4",
      "--threads=2",
      "--worker-class=gthread",
