@@ -23,7 +23,13 @@ services:
       sh -c "cd /app &&
              python create_env_file.py production &&
              cd /app/twilio_voice &&
-             python main.py"
+             exec gunicorn main:app
+                     --bind 0.0.0.0:8000
+                     --workers 4
+                     --threads 2
+                     --timeout 120
+                     --preload
+                     --log-level info"
 
   redis:
     image: redis:7
