@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="use gunicorn to execute FastAPI">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Update Dockerfile to use gunicorn">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/Dockerfile" afterDir="false" />
     </list>
@@ -295,15 +295,7 @@
       <workItem from="1760031037407" duration="39960000" />
       <workItem from="1760200699161" duration="28142000" />
       <workItem from="1760560317991" duration="730000" />
-      <workItem from="1760656730603" duration="98628000" />
-    </task>
-    <task id="LOCAL-00142" summary="Send Confirmation SMS">
-      <option name="closed" value="true" />
-      <created>1760106370942</created>
-      <option name="number" value="00142" />
-      <option name="presentableId" value="LOCAL-00142" />
-      <option name="project" value="LOCAL" />
-      <updated>1760106370942</updated>
+      <workItem from="1760656730603" duration="99333000" />
     </task>
     <task id="LOCAL-00143" summary="More phone friendly Category Navagation">
       <option name="closed" value="true" />
@@ -689,7 +681,15 @@
       <option name="project" value="LOCAL" />
       <updated>1761078330788</updated>
     </task>
-    <option name="localTasksCounter" value="191" />
+    <task id="LOCAL-00191" summary="Update Dockerfile to use gunicorn">
+      <option name="closed" value="true" />
+      <created>1761078631333</created>
+      <option name="number" value="00191" />
+      <option name="presentableId" value="LOCAL-00191" />
+      <option name="project" value="LOCAL" />
+      <updated>1761078631333</updated>
+    </task>
+    <option name="localTasksCounter" value="192" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -707,7 +707,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="fix the create env file" />
     <MESSAGE value="Change language" />
     <MESSAGE value="Choose Language and update customer's language" />
     <MESSAGE value="Change the language and greet by name" />
@@ -732,7 +731,8 @@
     <MESSAGE value="update prompt so it does not confuse modifiers with items" />
     <MESSAGE value="Remove calling expensive unnecessary functions" />
     <MESSAGE value="use gunicorn to execute FastAPI" />
-    <option name="LAST_COMMIT_MESSAGE" value="use gunicorn to execute FastAPI" />
+    <MESSAGE value="Update Dockerfile to use gunicorn" />
+    <option name="LAST_COMMIT_MESSAGE" value="Update Dockerfile to use gunicorn" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

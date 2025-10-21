@@ -13,8 +13,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY twilio_voice/requirements.txt ./twilio_requirements.txt
 
 # Install Python dependencies
-RUN pip install --no-cache-dir -r twilio_requirements.txt \
-    && pip install --no-cache-dir gunicorn langid==1.1.6 python-dotenv
+RUN pip install --no-cache-dir \
+    -r twilio_requirements.txt \
+    langid==1.1.6 \
+    python-dotenv  \
+    && pip install gunicorn \
 
 # Copy the application code
 COPY . .
