@@ -4,10 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Update Dockerfile to use gunicorn">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/Dockerfile" afterDir="false" />
-    </list>
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="fix Dockerfile to use gunicorn" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -295,23 +292,7 @@
       <workItem from="1760031037407" duration="39960000" />
       <workItem from="1760200699161" duration="28142000" />
       <workItem from="1760560317991" duration="730000" />
-      <workItem from="1760656730603" duration="99333000" />
-    </task>
-    <task id="LOCAL-00143" summary="More phone friendly Category Navagation">
-      <option name="closed" value="true" />
-      <created>1760136250334</created>
-      <option name="number" value="00143" />
-      <option name="presentableId" value="LOCAL-00143" />
-      <option name="project" value="LOCAL" />
-      <updated>1760136250336</updated>
-    </task>
-    <task id="LOCAL-00144" summary="Quantity Handling">
-      <option name="closed" value="true" />
-      <created>1760138071730</created>
-      <option name="number" value="00144" />
-      <option name="presentableId" value="LOCAL-00144" />
-      <option name="project" value="LOCAL" />
-      <updated>1760138071730</updated>
+      <workItem from="1760656730603" duration="99823000" />
     </task>
     <task id="LOCAL-00145" summary="Remove un used functions">
       <option name="closed" value="true" />
@@ -689,7 +670,23 @@
       <option name="project" value="LOCAL" />
       <updated>1761078631333</updated>
     </task>
-    <option name="localTasksCounter" value="192" />
+    <task id="LOCAL-00192" summary="Update Dockerfile to use gunicorn">
+      <option name="closed" value="true" />
+      <created>1761079309766</created>
+      <option name="number" value="00192" />
+      <option name="presentableId" value="LOCAL-00192" />
+      <option name="project" value="LOCAL" />
+      <updated>1761079309767</updated>
+    </task>
+    <task id="LOCAL-00193" summary="fix Dockerfile to use gunicorn">
+      <option name="closed" value="true" />
+      <created>1761079488923</created>
+      <option name="number" value="00193" />
+      <option name="presentableId" value="LOCAL-00193" />
+      <option name="project" value="LOCAL" />
+      <updated>1761079488923</updated>
+    </task>
+    <option name="localTasksCounter" value="194" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -707,7 +704,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Change language" />
     <MESSAGE value="Choose Language and update customer's language" />
     <MESSAGE value="Change the language and greet by name" />
     <MESSAGE value="remove the comment in arabic" />
@@ -732,7 +728,8 @@
     <MESSAGE value="Remove calling expensive unnecessary functions" />
     <MESSAGE value="use gunicorn to execute FastAPI" />
     <MESSAGE value="Update Dockerfile to use gunicorn" />
-    <option name="LAST_COMMIT_MESSAGE" value="Update Dockerfile to use gunicorn" />
+    <MESSAGE value="fix Dockerfile to use gunicorn" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix Dockerfile to use gunicorn" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
