@@ -6,16 +6,15 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     python3-dev \
+    curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy only requirements first to leverage Docker cache
 COPY twilio_voice/requirements.txt ./twilio_requirements.txt
 
 # Install Python dependencies
-RUN pip install --no-cache-dir \
-    -r twilio_requirements.txt \
-    langid==1.1.6 \
-    python-dotenv  # Ensure python-dotenv is installed
+RUN pip install --no-cache-dir -r twilio_requirements.txt \
+    && pip install --no-cache-dir gunicorn langid==1.1.6 python-dotenv
 
 # Copy the application code
 COPY . .
@@ -28,4 +27,5 @@ ENV PYTHONUNBUFFERED=1
 EXPOSE 8000
 
 # Command to run the application
-CMD ["python", "twilio_voice/main.py"]
+# Use Gunicorn for production
+CMD ["gunicorn", "twilio_voice.main:app", "--bind", "0.0.0.0:8000", "--workers=4", "--threads=2", "--timeout=120", "--preload", "--log-level", "info"]
