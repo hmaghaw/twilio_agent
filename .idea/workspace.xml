@@ -4,9 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="remove total from create_order">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Remove Ziena for arabic" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -294,31 +292,7 @@
       <workItem from="1760031037407" duration="39960000" />
       <workItem from="1760200699161" duration="28142000" />
       <workItem from="1760560317991" duration="730000" />
-      <workItem from="1760656730603" duration="81641000" />
-    </task>
-    <task id="LOCAL-00132" summary="Make the rules per mechants">
-      <option name="closed" value="true" />
-      <created>1759691292346</created>
-      <option name="number" value="00132" />
-      <option name="presentableId" value="LOCAL-00132" />
-      <option name="project" value="LOCAL" />
-      <updated>1759691292346</updated>
-    </task>
-    <task id="LOCAL-00133" summary="Fix the DEFAULT_MAX_TOKENS Env Var">
-      <option name="closed" value="true" />
-      <created>1760023368840</created>
-      <option name="number" value="00133" />
-      <option name="presentableId" value="LOCAL-00133" />
-      <option name="project" value="LOCAL" />
-      <updated>1760023368840</updated>
-    </task>
-    <task id="LOCAL-00134" summary="Fix timeout issue that case call to drop">
-      <option name="closed" value="true" />
-      <created>1760033875169</created>
-      <option name="number" value="00134" />
-      <option name="presentableId" value="LOCAL-00134" />
-      <option name="project" value="LOCAL" />
-      <updated>1760033875170</updated>
+      <workItem from="1760656730603" duration="82611000" />
     </task>
     <task id="LOCAL-00135" summary="Set Timeout to 2">
       <option name="closed" value="true" />
@@ -688,7 +662,31 @@
       <option name="project" value="LOCAL" />
       <updated>1760986418948</updated>
     </task>
-    <option name="localTasksCounter" value="181" />
+    <task id="LOCAL-00181" summary="Enforce Ziena for arabic">
+      <option name="closed" value="true" />
+      <created>1761013008196</created>
+      <option name="number" value="00181" />
+      <option name="presentableId" value="LOCAL-00181" />
+      <option name="project" value="LOCAL" />
+      <updated>1761013008196</updated>
+    </task>
+    <task id="LOCAL-00182" summary="Enforce Ziena for arabic">
+      <option name="closed" value="true" />
+      <created>1761013264439</created>
+      <option name="number" value="00182" />
+      <option name="presentableId" value="LOCAL-00182" />
+      <option name="project" value="LOCAL" />
+      <updated>1761013264439</updated>
+    </task>
+    <task id="LOCAL-00183" summary="Remove Ziena for arabic">
+      <option name="closed" value="true" />
+      <created>1761013445492</created>
+      <option name="number" value="00183" />
+      <option name="presentableId" value="LOCAL-00183" />
+      <option name="project" value="LOCAL" />
+      <updated>1761013445492</updated>
+    </task>
+    <option name="localTasksCounter" value="184" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -706,8 +704,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Fix the build upselling rules" />
-    <MESSAGE value="More fix" />
     <MESSAGE value="First commit on Masrawy" />
     <MESSAGE value="Clean Code" />
     <MESSAGE value="update to include modifiers" />
@@ -731,7 +727,9 @@
     <MESSAGE value="speech_model='experimental_conversations'," />
     <MESSAGE value="barge_in=True," />
     <MESSAGE value="remove total from create_order" />
-    <option name="LAST_COMMIT_MESSAGE" value="remove total from create_order" />
+    <MESSAGE value="Enforce Ziena for arabic" />
+    <MESSAGE value="Remove Ziena for arabic" />
+    <option name="LAST_COMMIT_MESSAGE" value="Remove Ziena for arabic" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

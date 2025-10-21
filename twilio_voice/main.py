@@ -107,6 +107,9 @@ async def voice(request: Request):
     except Exception as e:
         logger.error(f"Error in voice endpoint: {str(e)}", exc_info=True)
         error_response = VoiceResponse()
+        voice_response.append(gather)
+        voice_response.redirect('/voice')
+
         error_response.say("I'm sorry, something went wrong. Please try again later.")
         return Response(content=str(error_response), media_type='text/xml')
 
