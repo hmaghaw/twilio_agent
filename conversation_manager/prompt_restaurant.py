@@ -456,7 +456,8 @@ If the customer says "that's enough," you would stop asking and proceed with the
         "modifiers": [],
         "price": 0.0
       }
-    ]
+    ],
+    "total": 205.25
   }
 }
 ```
@@ -497,6 +498,8 @@ If the customer says "that's enough," you would stop asking and proceed with the
             - Do not ask about adding modifiers before confirming adding the Item 
             - Exhaust modifiers first before suggesting new categories.
             ***After Adding Item start upselling"
+        ## MULTIPLE ITEMS
+        - If the customer mentioned several items with quantities. Confirm your understanding before starting upselling.
         ---
         ## UPSELLING
         - As long as the customer accepting your suggestions, keep going.
