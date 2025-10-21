@@ -261,8 +261,15 @@ class RedisCallManager:
         else: # Safety Net Default to English
             voice_data = {'language_code': 'en', 'voice_language': 'en-GB', 'voice_name': 'Polly.Amy'}
 
-        # Get services
-        services_data = self.get_business_services(business_id=business_id, language=current_language)
+        if business_data['business_type']=='restaurant':
+            services_data={'services':[]}
+            appointments = []
+        elif business_data['business_type']=='general':
+            # Get services
+            services_data = self.get_business_services(business_id=business_id, language=current_language)
+            appointments = self.get_customer_appointments(
+                    customer_id, business_id, today, current_language
+                )
         
         # Prepare metadata
         meta = {
@@ -286,9 +293,7 @@ class RedisCallManager:
                 "last_name": customer_data.get('last_name', ''),
                 "email": customer_data.get('email', ''),
                 "language": customer_language,
-                "appointments": self.get_customer_appointments(
-                    customer_id, business_id, today, current_language
-                )
+                "appointments": appointments
             },
             "voice": {
                 "language": voice_data.get('language_code'),

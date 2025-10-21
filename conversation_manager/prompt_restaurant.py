@@ -793,7 +793,7 @@ transcription_corrections:
         # ==========================================
         result += "## SYSTEM FUNCTIONS\n"
         result += "### CURRENT DATE & TIME\n"
-        result += self.prompt_functions.current_date_and_time()
+        result += self.current_date_and_time()
         result += self.add_separator()
 
         result += "### RESPONSE FORMAT\n"
@@ -804,6 +804,13 @@ transcription_corrections:
         result += self.prompt_functions.functions_calling_instructions()
 
         return result
+
+    def current_date_and_time(self):
+        timezone = "America/Toronto"
+        tz = pytz.timezone(timezone)
+        now = datetime.now(tz)
+        formatted_date = now.strftime("Date and Time: %A, %Y-%B-%d, %I:%M %p\n\nTimezone: " + timezone)
+        return formatted_date
 
     @log_execution_time
     def update_system_prompt(self):

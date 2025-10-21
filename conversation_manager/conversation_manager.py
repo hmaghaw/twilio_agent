@@ -285,6 +285,7 @@ class ConversationManager():
 
         return formatted_history
 
+    @log_execution_time
     async def get_ai_response(self):
         """
         Get a response from the AI based on the current conversation history.
