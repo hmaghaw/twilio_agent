@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Simplified prompt">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="remove total from create_order">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -294,55 +294,7 @@
       <workItem from="1760031037407" duration="39960000" />
       <workItem from="1760200699161" duration="28142000" />
       <workItem from="1760560317991" duration="730000" />
-      <workItem from="1760656730603" duration="77063000" />
-    </task>
-    <task id="LOCAL-00126" summary="Update prompt to make it more smooth">
-      <option name="closed" value="true" />
-      <created>1758545837961</created>
-      <option name="number" value="00126" />
-      <option name="presentableId" value="LOCAL-00126" />
-      <option name="project" value="LOCAL" />
-      <updated>1758545837961</updated>
-    </task>
-    <task id="LOCAL-00127" summary="Make conversation smooth">
-      <option name="closed" value="true" />
-      <created>1758547570939</created>
-      <option name="number" value="00127" />
-      <option name="presentableId" value="LOCAL-00127" />
-      <option name="project" value="LOCAL" />
-      <updated>1758547570939</updated>
-    </task>
-    <task id="LOCAL-00128" summary="Fix to the flow">
-      <option name="closed" value="true" />
-      <created>1758548944206</created>
-      <option name="number" value="00128" />
-      <option name="presentableId" value="LOCAL-00128" />
-      <option name="project" value="LOCAL" />
-      <updated>1758548944206</updated>
-    </task>
-    <task id="LOCAL-00129" summary="enhance prompt and fix the create_order issue">
-      <option name="closed" value="true" />
-      <created>1759353207815</created>
-      <option name="number" value="00129" />
-      <option name="presentableId" value="LOCAL-00129" />
-      <option name="project" value="LOCAL" />
-      <updated>1759353207815</updated>
-    </task>
-    <task id="LOCAL-00130" summary="save the new phone numbers of Merchants">
-      <option name="closed" value="true" />
-      <created>1759677022230</created>
-      <option name="number" value="00130" />
-      <option name="presentableId" value="LOCAL-00130" />
-      <option name="project" value="LOCAL" />
-      <updated>1759677022231</updated>
-    </task>
-    <task id="LOCAL-00131" summary="Make the greeting based on Merchant, Categories and customer">
-      <option name="closed" value="true" />
-      <created>1759688084762</created>
-      <option name="number" value="00131" />
-      <option name="presentableId" value="LOCAL-00131" />
-      <option name="project" value="LOCAL" />
-      <updated>1759688084763</updated>
+      <workItem from="1760656730603" duration="81641000" />
     </task>
     <task id="LOCAL-00132" summary="Make the rules per mechants">
       <option name="closed" value="true" />
@@ -688,7 +640,55 @@
       <option name="project" value="LOCAL" />
       <updated>1760980157191</updated>
     </task>
-    <option name="localTasksCounter" value="175" />
+    <task id="LOCAL-00175" summary="Remove enhances flag as it causes 13335 error">
+      <option name="closed" value="true" />
+      <created>1760984194793</created>
+      <option name="number" value="00175" />
+      <option name="presentableId" value="LOCAL-00175" />
+      <option name="project" value="LOCAL" />
+      <updated>1760984194793</updated>
+    </task>
+    <task id="LOCAL-00176" summary="make timout 3 instead of auto">
+      <option name="closed" value="true" />
+      <created>1760984943826</created>
+      <option name="number" value="00176" />
+      <option name="presentableId" value="LOCAL-00176" />
+      <option name="project" value="LOCAL" />
+      <updated>1760984943826</updated>
+    </task>
+    <task id="LOCAL-00177" summary="speech_model='default',">
+      <option name="closed" value="true" />
+      <created>1760985318830</created>
+      <option name="number" value="00177" />
+      <option name="presentableId" value="LOCAL-00177" />
+      <option name="project" value="LOCAL" />
+      <updated>1760985318830</updated>
+    </task>
+    <task id="LOCAL-00178" summary="speech_model='experimental_conversations',">
+      <option name="closed" value="true" />
+      <created>1760985705406</created>
+      <option name="number" value="00178" />
+      <option name="presentableId" value="LOCAL-00178" />
+      <option name="project" value="LOCAL" />
+      <updated>1760985705406</updated>
+    </task>
+    <task id="LOCAL-00179" summary="barge_in=True,">
+      <option name="closed" value="true" />
+      <created>1760986063595</created>
+      <option name="number" value="00179" />
+      <option name="presentableId" value="LOCAL-00179" />
+      <option name="project" value="LOCAL" />
+      <updated>1760986063595</updated>
+    </task>
+    <task id="LOCAL-00180" summary="remove total from create_order">
+      <option name="closed" value="true" />
+      <created>1760986418948</created>
+      <option name="number" value="00180" />
+      <option name="presentableId" value="LOCAL-00180" />
+      <option name="project" value="LOCAL" />
+      <updated>1760986418948</updated>
+    </task>
+    <option name="localTasksCounter" value="181" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -706,12 +706,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Add a file with a prompt generated" />
-    <MESSAGE value="Only summarize at the very end and keep the flow going" />
-    <MESSAGE value="Make pich item global" />
-    <MESSAGE value="Make the categories and items dynamic" />
-    <MESSAGE value="Fix prompt" />
-    <MESSAGE value="Numbered approach" />
     <MESSAGE value="Fix the build upselling rules" />
     <MESSAGE value="More fix" />
     <MESSAGE value="First commit on Masrawy" />
@@ -731,7 +725,13 @@
     <MESSAGE value="Clean Prompt" />
     <MESSAGE value="update currency and skip prices" />
     <MESSAGE value="Simplified prompt" />
-    <option name="LAST_COMMIT_MESSAGE" value="Simplified prompt" />
+    <MESSAGE value="Remove enhances flag as it causes 13335 error" />
+    <MESSAGE value="make timout 3 instead of auto" />
+    <MESSAGE value="speech_model='default'," />
+    <MESSAGE value="speech_model='experimental_conversations'," />
+    <MESSAGE value="barge_in=True," />
+    <MESSAGE value="remove total from create_order" />
+    <option name="LAST_COMMIT_MESSAGE" value="remove total from create_order" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
