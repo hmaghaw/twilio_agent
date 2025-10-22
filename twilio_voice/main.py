@@ -225,8 +225,8 @@ def talk(voice, voice_response, text):
     logger.info(f"text: {voice['voice_name']}")
     voice_response.say(text, language=voice['voice_language'], voice=voice['voice_name'])
 
-if os.getenv('ENVIRONMENT') == 'development':
-    if __name__ == "__main__":
-        import uvicorn
-
-        uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+# if os.getenv('ENVIRONMENT') == 'development':
+#     if __name__ == "__main__":
+#         import uvicorn
+#
+#         uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
