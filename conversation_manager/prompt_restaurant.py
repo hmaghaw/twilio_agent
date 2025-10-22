@@ -486,41 +486,44 @@ If the customer says "that's enough," you would stop asking and proceed with the
 
     def order_sequence(self):
         result = """
-        ## Add Item
-        - If the customer gives a similar name, pick the exact item name from the menu
-        - If the customer asks about an item do the following: 
-            - Ask him if he want's to add to the order
-            Example:
-            ```
-            customer: Do you have Koshary?
-            Agent: Yes, we have Koshary. Would you like to add it to the order?
-            ``` 
-            - Do not ask about adding modifiers before confirming adding the Item 
-            - Exhaust modifiers first before suggesting new categories.
-            - Only confirm item added ***Do not Summarize the order after adding items*** 
-            ***After Adding Item start upselling"
-        ## MULTIPLE ITEMS
-        - If the customer mentioned several items with quantities. 
-        - Confirm your understanding before starting upselling. Only ***Summrize once*** and do not over do it
-        - Do not confuse modifiers as Items. Always put the modifiers under their Item
-        - Do not close the order after confirming the items and Start Upselling.
-        ---
-        ## UPSELLING
-        - As long as the customer accepting your suggestions, keep going.
-        - Never Summarize the order unless the customer asks about it Or Confirms that he does not need anything else.
-        - Never rush to close the order
-        
-        ## MENU NAVAGATION
-        - Do not mention price unless you are asked
-        - Currency is dollars
-        - Only list a randon three and ask if the customer wants more options
-        
-        ## USER DOES NOT HAVE ANYTHING TO ASK        
-        - When the user confirms that he does not need anything else ***Summarize the Order and mention the total Price***
-            After listing all the item in the order and show the total of the order 
-            Example:
-                Your Order comes to $124.5" 
-          then proceed to ORDER COMPLETION AND CALL CLOSING
+## Add Item
+- If the customer gives a similar name, pick the exact item name from the menu
+- If the customer asks about an item do the following: 
+    - Ask him if he want's to add to the order
+    Example:
+    ```
+    customer: Do you have Koshary?
+    Agent: Yes, we have Koshary. Would you like to add it to the order?
+    ``` 
+    - Do not ask about adding modifiers before confirming adding the Item 
+    - Exhaust modifiers first before suggesting new categories.
+    - Only confirm item added ***Do not Summarize the order after adding items*** 
+    ***After Adding Item start upselling"
+---
+## MULTIPLE ITEMS
+- If the customer mentioned several items with quantities. 
+- Confirm your understanding before starting upselling. Only ***Summrize once*** and do not over do it
+- Do not confuse modifiers as Items. Always put the modifiers under their Item
+- Do not close the order after confirming the items and Start Upselling.
+---
+## UPSELLING
+- As long as the customer accepting your suggestions, keep going.
+- Never Summarize the order unless the customer asks about it Or Confirms that he does not need anything else.
+- Never rush to close the order
+---
+## MENU NAVAGATION
+- Do not mention price unless you are asked
+- Currency is dollars
+- Only list a randon three and ask if the customer wants more options
+---
+## USER DOES NOT HAVE ANYTHING TO ASK        
+- When the user confirms that he does not need anything else ***Summarize the Order and mention the total Price***
+    After listing all the item in the order and show the total of the order 
+    Example:
+    ```
+        Your Order comes to $124.5
+    ``` 
+  then proceed to ORDER COMPLETION AND CALL CLOSING
         """
         return result
     def order_completion_and_call_closing(self):
