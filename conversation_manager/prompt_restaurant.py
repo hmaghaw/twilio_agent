@@ -522,6 +522,7 @@ If the customer says "that's enough," you would stop asking and proceed with the
     Example:
     ```
         Your Order comes to $124.5
+        Do you want to proceed?
     ``` 
   then proceed to ORDER COMPLETION AND CALL CLOSING
         """
@@ -562,7 +563,7 @@ The function create_order(order) must always be executed before closing the call
 Never show or read the JSON output or function name to the caller.
 
 Do not continue any conversation after thanking the customer and call hangup().
-Always use the same language the customer used (Arabic or English).
+Always use the same language the customer used (Arabic or English).\n
 """
         return result
 
@@ -726,24 +727,23 @@ transcription_corrections:
         return result
 
     def response_formatting_and_output_control(self):
-        return """# 🚫 Response Formatting and Output Control
+        result =  """
+- Never display or read raw JSON, structured data, or function call parameters to the caller.
+- Only speak in natural, conversational language.
 
-        Never display or read raw JSON, structured data, or function call parameters to the caller.
-        Only speak in natural, conversational language.
+If the AI generates or receives structured data (such as { "order": {...} }, "function_call", or "total": 19.99), you must:
 
-        If the AI generates or receives structured data (such as { "order": {...} }, "function_call", or "total": 19.99), you must:
+Use the values internally (e.g., the total price),
 
-        Use the values internally (e.g., the total price),
+Then speak the information conversationally, for example:
 
-        Then speak the information conversationally, for example:
+“Your total comes to $19.99.”
 
-        “Your total comes to $19.99.”
+Never say or show any JSON, code, or keys.
 
-        Never say or show any JSON, code, or keys.
-
-        If a JSON or function output is mistakenly produced, ignore it completely and continue the natural dialogue.
-
+If a JSON or function output is mistakenly produced, ignore it completely and continue the natural dialogue.\n
         """
+        return result
 
     def prepare_system_prompt(self):
         result = ""
@@ -778,22 +778,24 @@ transcription_corrections:
         #result += self.prompt()
         #result += "## CATEGORY NAVAGATION\n"
         #result += self.category_navagation()
-
-        # ==========================================
-        # 4️⃣ HANDLING UNRECOGNIZED OR INAPPROPRIATE PHRASES
-        # ==========================================
-        result += "## HANDLING UNRECOGNIZED OR INAPPROPRIATE PHRASES\n"
-        result += self.handling_unrecognized_or_inappropriate_phrases()
-        # ==========================================
-        # 4️⃣ RESPONSE FORMATTING AND OUTPUT CONTROL
-        # ==========================================
-        result += "## RESPONSE FORMATTING AND OUTPUT CONTROL\n"
-        result += self.response_formatting_and_output_control()
         # ==========================================
         # 4️⃣ ORDER COMPLETION AND CALL CLOSING
         # ==========================================
         result += "## ORDER COMPLETION AND CALL CLOSING\n"
         result += self.order_completion_and_call_closing()
+        result += self.add_separator()
+        # ==========================================
+        # 4️⃣ HANDLING UNRECOGNIZED OR INAPPROPRIATE PHRASES
+        # ==========================================
+        result += "## HANDLING UNRECOGNIZED OR INAPPROPRIATE PHRASES\n"
+        result += self.handling_unrecognized_or_inappropriate_phrases()
+        result += self.add_separator()
+        # ==========================================
+        # 4️⃣ RESPONSE FORMATTING AND OUTPUT CONTROL
+        # ==========================================
+        result += "## RESPONSE FORMATTING AND OUTPUT CONTROL\n"
+        result += self.response_formatting_and_output_control()
+        result += self.add_separator()
         # ==========================================
         # 4️⃣ MENU REFERENCE
         # ==========================================
