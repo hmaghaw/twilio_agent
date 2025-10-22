@@ -1,44 +1,57 @@
 version: '3.8'
 
 services:
-  # Twilio Voice Application
   twilio_voice:
     build:
       context: .
       dockerfile: twilio_voice/Dockerfile
     container_name: twilio_voice
+    restart: unless-stopped
+    depends_on:
+      - redis
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONPATH=/app
+      - REDIS_HOST=redis
+      - PYTHONUNBUFFERED=1
     volumes:
       - .:/app
       - ./twilio_voice:/app/twilio_voice
       - ./conversation_manager:/app/conversation_manager
-    environment:
-      - PYTHONPATH=/app
-      - REDIS_HOST=redis
-    ports:
-      - "8000:8000"
-    depends_on:
-      - redis
-    restart: unless-stopped
     command: >
       sh -c "cd /app &&
              python create_env_file.py production &&
              cd /app/twilio_voice &&
-             exec gunicorn main:app
-                     --bind 0.0.0.0:8000
-                     --workers 4
-                     --threads 2
-                     --timeout 120
-                     --preload
-                     --log-level info"
+             gunicorn twilio_voice.main:app
+               --bind 0.0.0.0:8000
+               --workers 4
+               --threads 2
+               --worker-class gthread
+               --timeout 120
+               --preload
+               --log-level info"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
 
   redis:
     image: redis:7
     container_name: redis
+    restart: unless-stopped
     ports:
       - "6379:6379"
-    restart: unless-stopped
     volumes:
       - redis_data:/data
+    # Optional: isolate Redis CPU & memory
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
 
 volumes:
   redis_data:
