@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy only requirements first to leverage Docker cache
+# Copy requirements first
 COPY twilio_voice/requirements.txt ./twilio_requirements.txt
 
 # Install Python dependencies (including gunicorn)
@@ -19,15 +19,17 @@ RUN pip install --no-cache-dir \
     python-dotenv \
     gunicorn
 
-# Copy the application code
+# Copy the rest of the app
 COPY . .
 
-# Set environment variables
+# Environment variables
 ENV PYTHONPATH=/app
 ENV PYTHONUNBUFFERED=1
 
-# Expose the port the app runs on
+# Force Gunicorn to always bind to 0.0.0.0
+ENV GUNICORN_CMD_ARGS="--bind 0.0.0.0:8000 --workers 4 --threads 2 --worker-class gthread --timeout 120 --preload --log-level info"
+
 EXPOSE 8000
 
-# Start Gunicorn with shell to avoid JSON parsing issues
-CMD ["sh", "-c", "gunicorn twilio_voice.main:app --bind 0.0.0.0:8000 --workers 4 --threads 2 --worker-class gthread --timeout 120 --preload --log-level info"]
+# Run the app
+CMD ["gunicorn", "twilio_voice.main:app"]
