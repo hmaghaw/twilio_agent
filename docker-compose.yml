@@ -6,46 +6,32 @@ services:
       context: .
       dockerfile: twilio_voice/Dockerfile
     container_name: twilio_voice
-    restart: unless-stopped
-    depends_on:
-      - redis
-    ports:
-      - "8000:8000"
-    environment:
-      - PYTHONPATH=/app
-      - REDIS_HOST=redis
-      - PYTHONUNBUFFERED=1
     volumes:
       - .:/app
       - ./twilio_voice:/app/twilio_voice
       - ./conversation_manager:/app/conversation_manager
+    environment:
+      - PYTHONPATH=/app
+      - REDIS_HOST=redis
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    restart: unless-stopped
     command: >
       sh -c "cd /app &&
              python create_env_file.py production &&
              cd /app/twilio_voice &&
-             gunicorn twilio_voice.main:app
-               --bind 0.0.0.0:8000
-               --workers 4
-               --threads 2
-               --worker-class uvicorn.workers.UvicornWorker
-               --timeout 120
-               --preload
-               --log-level info"
+             python main.py"
 
   redis:
     image: redis:7
     container_name: redis
-    restart: unless-stopped
     ports:
       - "6379:6379"
+    restart: unless-stopped
     volumes:
       - redis_data:/data
-    # Optional: isolate Redis CPU & memory
-    deploy:
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 512M
 
 volumes:
   redis_data:
