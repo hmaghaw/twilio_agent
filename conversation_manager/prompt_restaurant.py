@@ -401,63 +401,55 @@ If the customer says "that's enough," you would stop asking and proceed with the
     def response_format(self):
         result = """```json
 {
-  "order": {
-    "items": [
+  "order":{
+    "business_id":97,
+    "customer_id":33,
+    "items":[
       {
-        "item_id": 169,
-        "name": "Chicken Mandi",
-        "quantity": 1,
-        "base_price": 0.0,
-        "options": [],
-        "modifiers": [],
-        "price": 15.0
-      },
-      {
-        "item_id": 171,
-        "name": "Chicken Package 2 (Serves: 10+ - has 5+ Whole Chicken)",
-        "quantity": 1,
-        "base_price": 150.0,
-        "options": [],
-        "modifiers": [
+        "base_price":13.5,
+        "item_id":1163,
+        "modifiers":[
           {
-            "is_active": true,
-            "modifier_group_id": 20,
-            "modifier_id": 28,
-            "name": "Extra Whole Chicken",
-            "price_delta": 30.0
+            "is_active":true,
+            "modifier_group_id":131,
+            "modifier_id":378,
+            "name":"صلصة طماطم",
+            "price_delta":2,
+            "quantity":3
+          },
+          {
+            "is_active":true,
+            "modifier_group_id":131,
+            "modifier_id":379,
+            "name":"حمص",
+            "price_delta":2.5,
+            "quantity":1
+          },
+          {
+            "is_active":true,
+            "modifier_group_id":131,
+            "modifier_id":377,
+            "name":"بصل مقرمش",
+            "price_delta":3,
+            "quantity":4
           }
         ],
-        "price": 180.0
+        "name":"كشري",
+        "options":[ ],
+        "price":40.5,
+        "quantity":3
       },
       {
-        "item_id": 168,
-        "name": "Yemeni Bread",
-        "quantity": 2,
-        "base_price": 0.0,
-        "options": [],
-        "modifiers": [],
-        "price": 0.0
-      },
-      {
-        "item_id": 159,
-        "name": "Kunafa",
-        "quantity": 1,
-        "base_price": 10.25,
-        "options": [],
-        "modifiers": [],
-        "price": 10.25
-      },
-      {
-        "item_id": 152,
-        "name": "Shahi Adani",
-        "quantity": 2,
-        "base_price": 0.0,
-        "options": [],
-        "modifiers": [],
-        "price": 0.0
+        "base_price":10.25,
+        "item_id":1129,
+        "modifiers":[ ],
+        "name":"بسبوسة مصراوي",
+        "options":[ ],
+        "price":10.25,
+        "quantity":1
       }
     ],
-    "total": 205.25
+    "total":50.75
   }
 }
 ```
@@ -555,7 +547,7 @@ Thank the customer warmly:
 “Thank you for calling Masrawy — have a wonderful day!”
 
 End the call politely without further dialogue.
-
+The Call hangup_call()
 Rules:
 
 The function create_order(order) must always be executed before closing the call.
