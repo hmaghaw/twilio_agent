@@ -963,13 +963,14 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         response = requests.post(url, json=payload, headers=self.headers)
         res = response.json()
         if res['status'] == "success":
-            message_body = self.prepare_order_for_sms(order)
+            order_id =f"PolyDial#: {res['polydial_order_id']}\nClover#: {res['externals_order_id']}"
+            message_body = self.prepare_order_for_sms(order, order_id)
             msg = self.send_confirmation_sms(message_body)
             return "Order created successfully"
         else:
             return "Order creation Failed"
 
-    def prepare_order_for_sms(self, order):
+    def prepare_order_for_sms(self, order, order_id):
         """
         Prepare a formatted SMS text confirming the customer's order.
 
@@ -994,6 +995,7 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
             result += "\n"
 
         # Order summary
+        result += f"{order_id}\n"
         result += "Order summary:\n"
         for item in order.get("items", []):
             quantity = item.get("quantity", 1)
