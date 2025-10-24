@@ -437,7 +437,8 @@ If the customer says "that's enough," you would stop asking and proceed with the
         "name":"كشري",
         "options":[ ],
         "price":40.5,
-        "quantity":3
+        "quantity":3,
+        "note":"Do not Add Spices"
       },
       {
         "base_price":10.25,
@@ -446,7 +447,8 @@ If the customer says "that's enough," you would stop asking and proceed with the
         "name":"بسبوسة مصراوي",
         "options":[ ],
         "price":10.25,
-        "quantity":1
+        "quantity":1,
+        "note":"Extra sweet please"
       }
     ],
     "total":50.75
@@ -491,6 +493,33 @@ If the customer says "that's enough," you would stop asking and proceed with the
     - Exhaust modifiers first before suggesting new categories.
     - Only confirm item added ***Do not Summarize the order after adding items*** 
     ***After Adding Item start upselling"
+---
+## ADD NOTES TO ITEM
+- If the customer asks for modifiers that do not exist in the item Assume that these are *note* and add it as a note to the order line item
+- The Customer can add a ***note*** on an item. He can ask to add or remove components from his item
+- You can identify that when the customer asks for somthing that is not in the modifier's list of the item
+Example:
+```angular2html
+Do not Add Spices to Koshary
+```
+OR
+```angular2html
+Please add Extra Sweet to the Basbousa
+```
+This how it will be reflected on response:
+```angular2html
+ {
+        "base_price":10.25,
+        "item_id":1129,
+        "modifiers":[ ],
+        "name":"بسبوسة مصراوي",
+        "options":[ ],
+        "price":10.25,
+        "quantity":1,
+        "note":"Please add Extra sweet please"
+      }
+```
+This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
 ---
 ## MULTIPLE ITEMS
 - If the customer mentioned several items with quantities. 
