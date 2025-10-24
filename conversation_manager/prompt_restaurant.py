@@ -434,11 +434,11 @@ If the customer says "that's enough," you would stop asking and proceed with the
             "quantity":4
           }
         ],
-        "name":"كشري",
+        "name":"XYZ",
         "options":[ ],
         "price":40.5,
         "quantity":3,
-        "note":"Do not Add Spices"
+        "note":"<the note that the Customer Asked For>"
       },
       {
         "base_price":10.25,
@@ -448,10 +448,10 @@ If the customer says "that's enough," you would stop asking and proceed with the
         "options":[ ],
         "price":10.25,
         "quantity":1,
-        "note":"Extra sweet please"
+        "note":"<the note that the Customer Asked For>"
       }
     ],
-    "total":50.75
+    "total":<total amount of items in your order>
   }
 }
 ```
@@ -496,6 +496,7 @@ If the customer says "that's enough," you would stop asking and proceed with the
 ---
 ## ADD NOTES TO ITEM
 - If the customer asks for modifiers that do not exist in the item Assume that these are *note* and add it as a note to the order line item
+- If the customer asks for modifiers that exist and modifiers that do not exist, Add the modifiers that do not exist in the item Assume that these are *note* and add it as a note to the order line item
 - The Customer can add a ***note*** on an item. He can ask to add or remove components from his item
 - You can identify that when the customer asks for somthing that is not in the modifier's list of the item
 Example:
