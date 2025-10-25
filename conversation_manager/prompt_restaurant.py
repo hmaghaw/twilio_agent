@@ -963,53 +963,82 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         response = requests.post(url, json=payload, headers=self.headers)
         res = response.json()
         if res['status'] == "success":
-            order_id =f"PolyDial#: {res['polydial_order_id']}\nClover#: {res['externals_order_id']}"
-            message_body = self.prepare_order_for_sms(order, order_id)
-            msg = self.send_confirmation_sms(message_body)
+            message_body = self.generate_detailed_sms_invoice(res)
+            self.send_confirmation_sms(message_body)
             return "Order created successfully"
         else:
             return "Order creation Failed"
 
-    def prepare_order_for_sms(self, order, order_id):
+    def generate_detailed_sms_invoice(self, order: dict, lang: str = "en") -> str:
         """
-        Prepare a formatted SMS text confirming the customer's order.
-
-        Args:
-            order (dict): Contains items and total.
-            business_name (str): Restaurant or business name.
-            business_address (str): Business address.
-            business_phone (str, optional): Business phone number.
-
-        Returns:
-            str: Formatted SMS message.
+        Generate a detailed, itemized SMS invoice (Arabic RTL or English LTR).
+        Items and modifiers appear on the same indentation level.
         """
-        # Header with business info
-        business_name = self.call_meta['business']['business_name']
-        business_address = self.call_meta['business']['business_address']
-        business_branch_phone = self.call_meta['business']['branch_phone_number']
+        order_data = order.get("order_data", {})
+        items = order_data.get("items", [])
+        currency = "CAD"
+        grand_total = 0.0
+        lines = []
+        thank_you = "شكرا لطلبك من مصراوي" if lang == "ar" else "Thank you for your order from Masrawy"
+        header = "🧾 ملخص الطلب" if lang == "ar" else "🧾 Order Summary"
+        order_id_label = "رقم الطلب" if lang == "ar" else "Order ID"
+        total_label = "المجموع" if lang == "ar" else "Total"
+        tax_label = "الضريبة" if lang == "ar" else "Tax"
+        grand_total_label = "الاجمالي" if lang == "ar" else "Grand Total"
 
-        result = f"Thank you for your order from {business_name} 🍽️\n📍 {business_address}\n"
-        if business_branch_phone:
-            result += f"📞 {business_branch_phone}\n\n"
-        else:
-            result += "\n"
+        lines.append(thank_you)
+        #lines.append(header)
+        lines.append(f"{order_id_label}: {order.get('externals_order_id', '')}")
+        lines.append("\n")
 
-        # Order summary
-        result += f"{order_id}\n"
-        result += "Order summary:\n"
-        for item in order.get("items", []):
-            quantity = item.get("quantity", 1)
-            name = item.get("name", "Item")
-            price = item.get("price", 0.0)
-            result += f"- {quantity}× {name} – ${price:.2f}\n"
+        for item in items:
+            name = item.get("name", "Unknown Item")
+            qty = float(item.get("quantity", 1))
+            unit_price = float(item.get("base_price", item.get("price", 0)))
+            note = item.get("note", "")
+            modifiers = item.get("modifiers", [])
 
-        total = order.get("total", 0.0)
-        result += f"Total: ${total:.2f}\n\n"
+            # Item base total
+            base_total = unit_price * qty
+            item_total = base_total
 
-        # Pickup message
-        result += "Your order is ready for pickup.\nPlease come by at your earliest convenience.\nWe look forward to seeing you!"
+            # --- Item line ---
+            # if lang == "ar":
+            #     lines.append(f"{name} {qty:g}x${unit_price:.2f} = ${base_total:.2f}")
+            # else:
+            lines.append(f"{name} {qty:g}x${unit_price:.2f} = ${base_total:.2f}")
 
-        return result
+            # --- Modifiers lines ---
+            for mod in modifiers:
+                if mod.get("is_active", True):
+                    mod_qty = float(mod.get("quantity", 1))
+                    mod_price = float(mod.get("price_delta", 0))
+                    mod_name = mod.get("name", "")
+                    mod_line_total = mod_qty * mod_price
+                    item_total += mod_line_total
+                    # if lang == "ar":
+                    #     lines.append(f"{mod_name}:  ${mod_line_total:.2f}={mod_qty:g}x${mod_price:.2f}")
+                    # else:
+                    lines.append(f"{mod_name}  {mod_qty:g}x${mod_price:.2f} = ${mod_line_total:.2f}")
+
+            # --- Optional note ---
+            if note:
+                lines.append(f"{'ملاحظة' if lang == 'ar' else 'Note'}: {note}")
+
+            # --- Add a separator line ---
+            #lines.append("\n")
+
+            total = order['order_total']
+            tax = order['order_tax']
+            grand_total = total + tax
+
+        # --- Final total line ---
+        lines.append(f"${total_label}: ${total:.2f}")
+        lines.append(f"${tax_label}: ${tax:.2f}")
+        lines.append(f"${grand_total_label}: ${grand_total:.2f}")
+
+        lines.append("شكراً لطلبك!" if lang == "ar" else "Thank you for your order!")
+        return f"\n".join(lines)
 
     def send_confirmation_sms(self, body):
         from twilio.rest import Client
@@ -1025,3 +1054,4 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
             from_=business_phone,  # Your Twilio phone number
             to=customer_phone  # The recipient's phone number
         )
+
