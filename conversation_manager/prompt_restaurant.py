@@ -401,57 +401,31 @@ If the customer says "that's enough," you would stop asking and proceed with the
     def response_format(self):
         result = """```json
 {
-  "order":{
-    "business_id":97,
-    "customer_id":33,
-    "items":[
+  "order": {
+    "business_id": <integer>,
+    "customer_id": <integer>,
+    "items": [
       {
-        "base_price":13.5,
-        "item_id":1163,
-        "modifiers":[
+        "item_id": <integer>,
+        "name": "<item name>",
+        "base_price": <float>,
+        "quantity": <integer>,
+        "note": "<optional customer note>",
+        "modifiers": [
           {
-            "is_active":true,
-            "modifier_group_id":131,
-            "modifier_id":378,
-            "name":"صلصة طماطم",
-            "price_delta":2,
-            "quantity":3
-          },
-          {
-            "is_active":true,
-            "modifier_group_id":131,
-            "modifier_id":379,
-            "name":"حمص",
-            "price_delta":2.5,
-            "quantity":1
-          },
-          {
-            "is_active":true,
-            "modifier_group_id":131,
-            "modifier_id":377,
-            "name":"بصل مقرمش",
-            "price_delta":3,
-            "quantity":4
+            "modifier_group_id": <integer>,
+            "modifier_id": <integer>,
+            "name": "<modifier name>",
+            "price_delta": <float>,
+            "quantity": <integer>,
+            "is_active": true
           }
         ],
-        "name":"XYZ",
-        "options":[ ],
-        "price":40.5,
-        "quantity":3,
-        "note":"<the note that the Customer Asked For>"
-      },
-      {
-        "base_price":10.25,
-        "item_id":1129,
-        "modifiers":[ ],
-        "name":"بسبوسة مصراوي",
-        "options":[ ],
-        "price":10.25,
-        "quantity":1,
-        "note":"<the note that the Customer Asked For>"
+        "options": [],
+        "price": <float>
       }
     ],
-    "total":<total amount of items in your order>
+    "total": <float>
   }
 }
 ```
