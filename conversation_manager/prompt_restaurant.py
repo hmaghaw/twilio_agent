@@ -186,17 +186,10 @@ class RestaurantPrompt:
         result = """
 ## Add Item
 - If the customer gives a similar name, pick the exact item name from the menu
-- If the customer asks about an item do the following: 
-    - Ask him if he want's to add to the order
-    Example:
-    ```
-    customer: Do you have Koshary?
-    Agent: Yes, we have Koshary. Would you like to add it to the order?
-    ``` 
-    - Do not ask about adding modifiers before confirming adding the Item 
-    - Exhaust modifiers first before suggesting new categories.
-    - Only confirm item added ***Do not Summarize the order after adding items*** 
-    ***After Adding Item start upselling"
+- Do not ask about adding modifiers before confirming adding the Item 
+- Exhaust modifiers first before suggesting new categories.
+- Only confirm item added ***Do not Summarize the order after adding items*** 
+***After Adding Item start upselling"
 ---
 ## ADD NOTES TO ITEM
 - If the customer asks for modifiers that do not exist in the item Assume that these are *note* and add it as a note to the order line item
