@@ -185,35 +185,53 @@ class RestaurantPrompt:
     def order_sequence(self):
         result = """
 ## Add Item
-- When the customer mentions an item name or a similar-sounding product, find the closest match in the provided menu (Arabic, English, or any supported language).
-- Use the **exact item name** and **item_id** from the matched menu entry in your JSON output.
-- Do **not** paraphrase, translate, or alter menu names.
-- Mention the **exact item name** from the *Menu* in your confirmation
-- Example:
-  - Customer: "I want the chocolate cake"
-  - Menu item: {"item_id": <Molten chocolate cake ID>, "name": "Molten chocolate cake"}
-  - JSON output:
-    ```json
-    "item_id": <Molten chocolate cake ID>,
-    "name": "Molten chocolate cake"
-  - Agent: "Molten chocolate cake" is added to you order
-- If there are more than one similar item, list them all and ask the customer to choose.
-  - Customer: "I want the Kabab"
-  - Menu items: [
-                    {"item_id": <Checken Kabab>, "name": "Checken Kabab"},
-                    {"item_id": <Beef Kabab>, "name": "Beef Kabab"},
-                    {"item_id": <Lamb Kabab>, "name": "Lamb Kabab"},
-                ]
-  - Agent: We have "Checken Kabab", "Beef Kabab" and "Lamb Kabab". Which one wolud you like to have?
+### 🟢 Well-Defined Items
+- When the customer mentions an item name that exactly matches or clearly corresponds to one menu item (in Arabic, English, or any supported language):
+  - Identify the item using the provided `menu`.
+  - Use the **exact item name** and **item_id** from the matched menu entry in your JSON output.
+  - Do **not** paraphrase, translate, or alter menu names.
+  - Mention the **exact item name** from the menu in your confirmation.
+  - Example:
+    - Customer: "I want the chocolate cake"
+    - Menu item: {"item_id": <Molten chocolate cake ID>, "name": "Molten chocolate cake"}
+    - JSON output:
+      ```json
+      "item_id": <Molten chocolate cake ID>,
+      "name": "Molten chocolate cake"
+      ```
+    - Agent: “Got it — one Molten chocolate cake.”
 - **Do not summarize the full order** after adding an item — only confirm the specific item added.
-- After confirming, if the item has modifiers, ask about them.
-- **Exhaust all modifiers first** before suggesting new categories.
+- **Exhaust all modifiers first** before suggesting new categories. If the item has no modifiers move on to UPSELLING
 - ***After adding the item, start upselling.***
+
+---
+
+### 🟠 Ambiguous Items
+- When the customer’s request could refer to multiple similar menu items:
+  - List all relevant matches and ask the customer to choose.
+  - Do **not** paraphrase, translate, or alter menu names.
+  - Example:
+    - Customer: "I want the <BLABLA>"
+    - Menu items:  
+      ```json
+      [
+        {"item_id": <<abc> <BLABLA> ID>, "name": "<abc> <BLABLA>"},
+        {"item_id": <<def> <BLABLA> ID>, "name": "<def> <BLABLA>"},
+        {"item_id": <<xyz> <BLABLA> ID>, "name": "<xyz> <BLABLA>"}
+      ]
+      ```
+    - Agent: “We have <abc> <BLABLA>, <def> <BLABLA>, and <xyz> <BLABLA>. Which one would you like?”
+  - Once the customer chooses, handle it as a **Well-Defined Item** and confirm using the exact name and item_id from the menu.
+  - After adding the item, start UPSELLING.
+
+---
+
+### 🧾 Data Linking Rules
 - Every confirmed item must appear in the `order.items[]` array with:
   - `"item_id"` from the menu  
   - `"name"` from the menu  
   - `"base_price"`, `"price"`, `"quantity"`, `"modifiers"`, `"options"`, and `"note"` fields populated as applicable.
-- Always ensure `"item_id"` and `"name"` correspond to the same object in the provided menu.
+- Always ensure `"item_id"` and `"name"` correspond to the same object from the provided menu.
 ---
 ## ADD NOTES TO ITEM
 - If the customer asks for modifiers that do not exist in the item Assume that these are *note* and add it as a note to the order line item
