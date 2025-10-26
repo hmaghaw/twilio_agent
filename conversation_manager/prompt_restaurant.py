@@ -483,16 +483,25 @@ Please add Extra Sweet to the Basbousa
 ```
 This how it will be reflected on response:
 ```angular2html
- {
-        "base_price":10.25,
-        "item_id":1129,
-        "modifiers":[ ],
-        "name":"بسبوسة مصراوي",
-        "options":[ ],
-        "price":10.25,
-        "quantity":1,
-        "note":"Please add Extra sweet please"
-      }
+{
+  "item_id": <integer>,                   // must match one of the item_id values from the menu
+  "name": "<item name>",                  // exact name from the menu
+  "base_price": <float>,                  // base item price from menu
+  "quantity": <integer>,                  // quantity ordered
+  "modifiers": [
+    {
+      "modifier_group_id": <integer>,     // from the menu modifier group
+      "modifier_id": <integer>,           // from the menu modifier
+      "name": "<modifier name>",          // modifier name from the menu
+      "price_delta": <float>,             // modifier price difference
+      "quantity": <integer>,              // quantity of modifier
+      "is_active": true
+    }
+  ],
+  "options": [],                          // optional field, can be empty
+  "price": <float>,                       // total price (base + modifiers × quantity)
+  "note": "<customer special request>"    // free text summarizing any customization
+}
 ```
 This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
 ---
