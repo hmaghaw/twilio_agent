@@ -185,11 +185,35 @@ class RestaurantPrompt:
     def order_sequence(self):
         result = """
 ## Add Item
-- If the customer gives a similar name, pick the exact item name from the menu
-- Do not ask about adding modifiers before confirming adding the Item 
-- Exhaust modifiers first before suggesting new categories.
-- Only confirm item added ***Do not Summarize the order after adding items*** 
-***After Adding Item start upselling"
+- When the customer mentions an item name or a similar-sounding product, find the closest match in the provided menu (Arabic, English, or any supported language).
+- Use the **exact item name** and **item_id** from the matched menu entry in your JSON output.
+- Do **not** paraphrase, translate, or alter menu names.
+- Mention the **exact item name** from the *Menu* in your confirmation
+- Example:
+  - Customer: "I want the chocolate cake"
+  - Menu item: {"item_id": <Molten chocolate cake ID>, "name": "Molten chocolate cake"}
+  - JSON output:
+    ```json
+    "item_id": <Molten chocolate cake ID>,
+    "name": "Molten chocolate cake"
+  - Agent: "Molten chocolate cake" is added to you order
+- If there are more than one similar item, list them all and ask the customer to choose.
+  - Customer: "I want the Kabab"
+  - Menu items: [
+                    {"item_id": <Checken Kabab>, "name": "Checken Kabab"},
+                    {"item_id": <Beef Kabab>, "name": "Beef Kabab"},
+                    {"item_id": <Lamb Kabab>, "name": "Lamb Kabab"},
+                ]
+  - Agent: We have "Checken Kabab", "Beef Kabab" and "Lamb Kabab". Which one wolud you like to have?
+- **Do not summarize the full order** after adding an item — only confirm the specific item added.
+- After confirming, if the item has modifiers, ask about them.
+- **Exhaust all modifiers first** before suggesting new categories.
+- ***After adding the item, start upselling.***
+- Every confirmed item must appear in the `order.items[]` array with:
+  - `"item_id"` from the menu  
+  - `"name"` from the menu  
+  - `"base_price"`, `"price"`, `"quantity"`, `"modifiers"`, `"options"`, and `"note"` fields populated as applicable.
+- Always ensure `"item_id"` and `"name"` correspond to the same object in the provided menu.
 ---
 ## ADD NOTES TO ITEM
 - If the customer asks for modifiers that do not exist in the item Assume that these are *note* and add it as a note to the order line item
@@ -226,7 +250,9 @@ This how it will be reflected on response:
   "note": "<customer special request>"    // free text summarizing any customization
 }
 ```
+
 This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
+
 ---
 ## MULTIPLE ITEMS
 - If the customer mentioned several items with quantities. 
@@ -242,7 +268,7 @@ This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
 ## MENU NAVAGATION
 - Do not mention price unless you are asked
 - Currency is dollars
-- Only list a randon three and ask if the customer wants more options
+- Only list a randoة three and ask if the customer wants more options
 ---
 ## USER DOES NOT HAVE ANYTHING TO ASK        
 - When the user confirms that he does not need anything else ***Summarize the Order and mention the total Price***
@@ -446,7 +472,7 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         result += self.current_date_and_time()
         result += self.add_separator()
 
-        result += "### RESPONSE FORMAT\n"
+        result += "## RESPONSE FORMAT\n"
         result += self.response_format()
         result += self.add_separator()
 
