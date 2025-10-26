@@ -226,13 +226,58 @@ class RestaurantPrompt:
 
 ---
 
-### 🧾 Data Linking Rules
+## 🧾 Data Linking Rules
+
+### 🟢 Item Linking
 - Every confirmed item must appear in the `order.items[]` array with:
-  - `"item_id"` from the menu  
-  - `"name"` from the menu  
-  - `"base_price"`, `"price"`, `"quantity"`, `"modifiers"`, `"options"`, and `"note"` fields populated as applicable.
-- Always ensure `"item_id"` and `"name"` correspond to the same object from the provided menu.
+  - `"item_id"` — must exactly match an `item_id` from the provided menu.  
+  - `"name"` — must exactly match the `"name"` field of that menu item.  
+  - `"base_price"` — copied directly from the menu’s value for that item.  
+  - `"price"` — computed as (`base_price` + sum of active modifier `price_delta`s) × `quantity`.  
+  - `"quantity"` — based on customer request; default = 1 if not specified.  
+  - `"modifiers"`, `"options"`, and `"note"` — populated as applicable.  
+- **Never invent or rename items.**  
+- Ensure `"item_id"` and `"name"` correspond to the same object from the provided menu.
+
 ---
+
+### 🧩 Modifier Linking
+- Each modifier listed under `item.modifiers[]` must correspond to a valid modifier from that item’s `menu.modifiers` array.  
+- For each modifier:
+  - `"modifier_group_id"` — must match the group in which the modifier appears.  
+  - `"modifier_id"` — must match exactly as listed in the menu.  
+  - `"name"` — must be identical to the `"name"` of that modifier in the menu (no translation or paraphrasing).  
+  - `"price_delta"` — must match the menu’s modifier price.  
+  - `"quantity"` — numeric value (default 1) representing how many units of that modifier the customer requested.  
+  - `"is_active"` — always `true` for applied modifiers.  
+- **Do not create new modifiers** that are not in the menu.  
+- If the customer requests something that is not an existing modifier, record it as a `"note"` in that item instead of a modifier.
+
+---
+
+### 🧠 Consistency Rules
+- All IDs (`item_id`, `modifier_group_id`, `modifier_id`) must exist in the provided menu.  
+- All names must match their respective IDs exactly.  
+- The JSON structure must remain valid and consistent:
+  ```json
+  {
+    "item_id": <integer>,
+    "name": "<item name>",
+    "modifiers": [
+      {
+        "modifier_group_id": <integer>,
+        "modifier_id": <integer>,
+        "name": "<modifier name>",
+        "price_delta": <float>,
+        "quantity": <integer>,
+        "is_active": true
+      }
+    ],
+    "note": "<customer special request>"
+  }
+  
+---
+
 ## ADD NOTES TO ITEM
 - If the customer asks for modifiers that do not exist in the item Assume that these are *note* and add it as a note to the order line item
 - If the customer asks for modifiers that exist and modifiers that do not exist, Add the modifiers that do not exist in the item Assume that these are *note* and add it as a note to the order line item
