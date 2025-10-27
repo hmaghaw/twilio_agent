@@ -100,6 +100,69 @@ class ConversationManager():
             self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
             self.functions = self.extract_openai_function_fields()
             self.prompt_class = RestaurantPrompt(call_sid, self.call_meta, self.enriched_functions)
+            if False:
+                order = {
+                    "externals_order_id": "DNM1T2X1EPCFE",
+                    "message": "Order created successfully",
+                    "order_data": {
+                        "business_id": 97,
+                        "customer_id": 33,
+                        "items": [
+                            {
+                                "base_price": 13.5,
+                                "item_id": 1163,
+                                "modifiers": [
+                                    {
+
+                                        "modifier_group_id": 131,
+                                        "modifier_id": 378,
+                                        "name": "Tomato Souce",
+                                        "price_delta": 2,
+                                        "quantity": 3
+                                    },
+                                    {
+
+                                        "modifier_group_id": 131,
+                                        "modifier_id": 379,
+                                        "name": "Hummus",
+                                        "price_delta": 2.5,
+                                        "quantity": 1
+                                    },
+                                    {
+
+                                        "modifier_group_id": 131,
+                                        "modifier_id": 377,
+                                        "name": "Cruncy Onion",
+                                        "price_delta": 3,
+                                        "quantity": 4
+                                    }
+                                ],
+                                "name": "Koshary",
+                                "note": "Do not Add Spices",
+                                "options": [],
+                                "price": 40.5,
+                                "quantity": 1
+                            },
+                            {
+                                "base_price": 10.25,
+                                "item_id": 1129,
+                                "modifiers": [],
+                                "name": "Basbousa",
+                                "note": "Extra sweet please",
+                                "options": [],
+                                "price": 10.25,
+                                "quantity": 1
+                            }
+                        ],
+                        "total": 50.75
+                    },
+                    "order_tax": 3.98,
+                    "order_total": 44.25,
+                    "polydial_order_id": 345,
+                    "status": "success"
+                }
+                items = order['order_data']['items']
+                x = self.prompt_class.prepare_invoice_lines(items, "en", False)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.hints = self.prompt_class.prepare_hints()
 

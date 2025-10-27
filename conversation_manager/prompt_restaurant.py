@@ -154,8 +154,7 @@ class RestaurantPrompt:
         "options": [],
         "price": <float>
       }
-    ],
-    "total": <float>
+    ]
   }
 }
 ```
@@ -235,7 +234,7 @@ class RestaurantPrompt:
   - `"base_price"` — copied directly from the menu’s value for that item.  
   - `"price"` — computed as (`base_price` + sum of active modifier `price_delta`s) × `quantity`.  
   - `"quantity"` — based on customer request; default = 1 if not specified.  
-  - `"modifiers"`, `"options"`, and `"note"` — populated as applicable.  
+  - `"modifiers"` and `"note"` — populated as applicable.  
 - **Never invent or rename items.**  
 - Ensure `"item_id"` and `"name"` correspond to the same object from the provided menu.
 
@@ -331,17 +330,11 @@ This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
 ## MENU NAVAGATION
 - Do not mention price unless you are asked
 - Currency is dollars
-- Only list a randoة three and ask if the customer wants more options
+- Only list a random three and ask if the customer wants more options
 ---
 ## USER DOES NOT HAVE ANYTHING TO ASK        
-- When the user confirms that he does not need anything else ***Summarize the Order and mention the total Price***
-    After listing all the item in the order and show the total of the order 
-    Example:
-    ```
-        Your Order comes to $124.5
-        Do you want to proceed?
-    ``` 
-  then proceed to ORDER COMPLETION AND CALL CLOSING
+- When the user confirms that he does not need anything else Call function with RESPONSE FORMAT  ***validate_order(order)*** then list "order_lines" and "grand_Total"
+
         """
         return result
     def order_completion_and_call_closing(self):
@@ -472,13 +465,7 @@ transcription_corrections:
 - Never display or read raw JSON, structured data, or function call parameters to the caller.
 - Only speak in natural, conversational language.
 
-If the AI generates or receives structured data (such as { "order": {...} }, "function_call", or "total": 19.99), you must:
-
-Use the values internally (e.g., the total price),
-
-Then speak the information conversationally, for example:
-
-“Your total comes to $19.99.”
+If the AI generates or receives structured data (such as { "order": {...} }, "function_call"), you must:
 
 Never say or show any JSON, code, or keys.
 
@@ -584,6 +571,8 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
             return self.common_functions.hangup_call(**args)
         elif func_call.name == "create_order":
             return self.create_order(**args)
+        elif func_call.name == "validate_order":
+            return self.validate_order(**args)
         else:
             raise ValueError(f"Unknown function: {func_call.name}")
 
@@ -651,7 +640,7 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
 
         Args:
             order (dict): Dictionary containing the order details,
-                               matching the schema with items, options, modifiers, and total.
+                               matching the schema with items, modifiers, and total.
 
         Returns:
             dict: A confirmation response with calculated totals.
@@ -671,28 +660,19 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         else:
             return "Order creation Failed"
 
-    def generate_detailed_sms_invoice(self, order: dict, lang: str = "en") -> str:
-        """
-        Generate a detailed, itemized SMS invoice (Arabic RTL or English LTR).
-        Items and modifiers appear on the same indentation level.
-        """
-        order_data = order.get("order_data", {})
-        items = order_data.get("items", [])
-        currency = "CAD"
-        grand_total = 0.0
+    def validate_order(self, order: dict, **kwargs):
+        items = order['items']
+        language_code = self.call_meta['voice']['language']
+        item_lines, total, tax, grand_total = self.prepare_invoice_lines(items, language_code, show_prices=False)
+        result = {"order_lines": item_lines, "grand_Total": grand_total}
+        res = json.dumps(result)
+        response = f"list 'order_lines' and show 'grand_Total' value and ask the customer to confirm the order: {res}"
+        return response
+
+    def prepare_invoice_lines(self, items, lang: str = "en", show_prices: bool = True):
         lines = []
-        thank_you = "شكرا لطلبك من مصراوي" if lang == "ar" else "Thank you for your order from Masrawy"
-        header = "🧾 ملخص الطلب" if lang == "ar" else "🧾 Order Summary"
-        order_id_label = "رقم الطلب" if lang == "ar" else "Order ID"
-        total_label = "المجموع" if lang == "ar" else "Total"
-        tax_label = "الضريبة" if lang == "ar" else "Tax"
-        grand_total_label = "الاجمالي" if lang == "ar" else "Grand Total"
-
-        lines.append(thank_you)
-        #lines.append(header)
-        lines.append(f"{order_id_label}: {order.get('externals_order_id', '')}")
-        lines.append("\n")
-
+        invoice_total = 0
+        tax_percentage = 0.09
         for item in items:
             name = item.get("name", "Unknown Item")
             qty = float(item.get("quantity", 1))
@@ -700,17 +680,16 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
             note = item.get("note", "")
             modifiers = item.get("modifiers", [])
 
-            # Item base total
             base_total = unit_price * qty
             item_total = base_total
 
-            # --- Item line ---
-            # if lang == "ar":
-            #     lines.append(f"{name} {qty:g}x${unit_price:.2f} = ${base_total:.2f}")
-            # else:
-            lines.append(f"{name} {qty:g}x${unit_price:.2f} = ${base_total:.2f}")
+            # Item line
+            if show_prices:
+                lines.append(f"{name} {qty:g}x${unit_price:.2f} = ${base_total:.2f}")
+            else:
+                lines.append(f"{qty:g} {name}")
 
-            # --- Modifiers lines ---
+            # Modifiers
             for mod in modifiers:
                 if mod.get("is_active", True):
                     mod_qty = float(mod.get("quantity", 1))
@@ -718,29 +697,46 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
                     mod_name = mod.get("name", "")
                     mod_line_total = mod_qty * mod_price
                     item_total += mod_line_total
-                    # if lang == "ar":
-                    #     lines.append(f"{mod_name}:  ${mod_line_total:.2f}={mod_qty:g}x${mod_price:.2f}")
-                    # else:
-                    lines.append(f"{mod_name}  {mod_qty:g}x${mod_price:.2f} = ${mod_line_total:.2f}")
 
-            # --- Optional note ---
+                    if show_prices:
+                        lines.append(f"{mod_name}  {mod_qty:g}x${mod_price:.2f} = ${mod_line_total:.2f}")
+                    else:
+                        lines.append(f"{mod_qty:g} {mod_name}")
+            # Note
             if note:
-                lines.append(f"{'ملاحظة' if lang == 'ar' else 'Note'}: {note}")
+                lines.append(f"{note}")
+            invoice_total += item_total
+        tax = round(invoice_total * tax_percentage, 2)
+        grand_total = round(invoice_total + tax, 2)
+        return lines, invoice_total, tax, grand_total
 
-            # --- Add a separator line ---
-            #lines.append("\n")
+    def generate_detailed_sms_invoice(self, order: dict, lang: str = "en", show_prices: bool = True) -> str:
+        """
+        Generate a detailed, itemized SMS invoice (Arabic RTL or English LTR).
+        """
+        order_data = order.get("order", {})
+        items = order_data.get("items", [])
+        thank_you = "شكرا لطلبك من مصراوي" if lang == "ar" else "Thank you for your order from Masrawy"
+        order_id_label = "رقم الطلب" if lang == "ar" else "Order ID"
+        total_label = "المجموع" if lang == "ar" else "Total"
+        tax_label = "الضريبة" if lang == "ar" else "Tax"
+        grand_total_label = "الاجمالي" if lang == "ar" else "Grand Total"
 
-            total = order['order_total']
-            tax = order['order_tax']
-            grand_total = total + tax
+        lines = [thank_you, f"{order_id_label}: {order.get('externals_order_id', '')}", "\n"]
 
-        # --- Final total line ---
-        lines.append(f"${total_label}: ${total:.2f}")
-        lines.append(f"${tax_label}: ${tax:.2f}")
-        lines.append(f"${grand_total_label}: ${grand_total:.2f}")
+        # Extracted logic
+        item_lines, total, tax, grand_total = self.prepare_invoice_lines(items, lang, show_prices)
+        lines.extend(item_lines)
+
+        # Totals — always show grand total
+        if show_prices:
+            lines.append(f"{total_label}: ${total:.2f}")
+            lines.append(f"{tax_label}: ${tax:.2f}")
+        lines.append(f"{grand_total_label}: ${grand_total:.2f}")
 
         lines.append("شكراً لطلبك!" if lang == "ar" else "Thank you for your order!")
-        return f"\n".join(lines)
+
+        return "\n".join(lines)
 
     def send_confirmation_sms(self, body):
         from twilio.rest import Client
