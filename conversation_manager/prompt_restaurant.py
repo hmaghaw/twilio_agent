@@ -124,7 +124,14 @@ class RestaurantPrompt:
 
     def show_menu_data(self):
         result = "```json\n"
-        result += json.dumps(self.menu_data, ensure_ascii=False)
+        categories = self.menu_data['categories']
+        menu = json.loads(self.menu_data['menu'])
+        response = {
+            'categories': self.menu_data['categories'],
+            'menu' :json.loads(self.menu_data['menu']),
+            'language':self.menu_data['language']
+        }
+        result += json.dumps(response, sort_keys=False,ensure_ascii=False)
         result += "\n```"
         return result
 
