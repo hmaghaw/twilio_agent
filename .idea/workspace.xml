@@ -4,8 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Precice calculation of the grand total including tax">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Modify the order of the item parameters in the menu">
       <change beforePath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -312,15 +311,7 @@
       <workItem from="1760200699161" duration="28142000" />
       <workItem from="1760560317991" duration="730000" />
       <workItem from="1760656730603" duration="115279000" />
-      <workItem from="1761249275279" duration="58212000" />
-    </task>
-    <task id="LOCAL-00172" summary="Clean Prompt">
-      <option name="closed" value="true" />
-      <created>1760913428437</created>
-      <option name="number" value="00172" />
-      <option name="presentableId" value="LOCAL-00172" />
-      <option name="project" value="LOCAL" />
-      <updated>1760913428437</updated>
+      <workItem from="1761249275279" duration="58818000" />
     </task>
     <task id="LOCAL-00173" summary="update currency and skip prices">
       <option name="closed" value="true" />
@@ -706,7 +697,15 @@
       <option name="project" value="LOCAL" />
       <updated>1761582731973</updated>
     </task>
-    <option name="localTasksCounter" value="221" />
+    <task id="LOCAL-00221" summary="Modify the order of the item parameters in the menu">
+      <option name="closed" value="true" />
+      <created>1761596229072</created>
+      <option name="number" value="00221" />
+      <option name="presentableId" value="LOCAL-00221" />
+      <option name="project" value="LOCAL" />
+      <updated>1761596229072</updated>
+    </task>
+    <option name="localTasksCounter" value="222" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -724,7 +723,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Remove Ziena for arabic" />
     <MESSAGE value="Try to avoid failed call" />
     <MESSAGE value="remove total from response_format" />
     <MESSAGE value="add **kwargs to create_order to catche the un expected param" />
@@ -749,7 +747,8 @@
     <MESSAGE value="Handle Ambigous Items like KABAB" />
     <MESSAGE value="Better handling of linking item names and modifiers to their id's" />
     <MESSAGE value="Precice calculation of the grand total including tax" />
-    <option name="LAST_COMMIT_MESSAGE" value="Precice calculation of the grand total including tax" />
+    <MESSAGE value="Modify the order of the item parameters in the menu" />
+    <option name="LAST_COMMIT_MESSAGE" value="Modify the order of the item parameters in the menu" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -836,17 +835,17 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>572</line>
+          <line>574</line>
           <option name="timeStamp" value="315" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>579</line>
+          <line>581</line>
           <option name="timeStamp" value="320" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>664</line>
+          <line>666</line>
           <option name="timeStamp" value="332" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -861,17 +860,17 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>657</line>
+          <line>659</line>
           <option name="timeStamp" value="351" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>754</line>
+          <line>756</line>
           <option name="timeStamp" value="403" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>757</line>
+          <line>759</line>
           <option name="timeStamp" value="404" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -881,27 +880,27 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>547</line>
+          <line>549</line>
           <option name="timeStamp" value="449" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>606</line>
+          <line>608</line>
           <option name="timeStamp" value="450" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>637</line>
+          <line>639</line>
           <option name="timeStamp" value="451" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>636</line>
+          <line>638</line>
           <option name="timeStamp" value="452" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>578</line>
+          <line>580</line>
           <option name="timeStamp" value="453" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -926,7 +925,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>538</line>
+          <line>540</line>
           <option name="timeStamp" value="467" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -946,22 +945,22 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>581</line>
+          <line>583</line>
           <option name="timeStamp" value="476" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>671</line>
+          <line>673</line>
           <option name="timeStamp" value="477" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>676</line>
+          <line>678</line>
           <option name="timeStamp" value="478" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>520</line>
+          <line>522</line>
           <option name="timeStamp" value="480" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -971,7 +970,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>662</line>
+          <line>664</line>
           <option name="timeStamp" value="482" />
         </line-breakpoint>
       </breakpoints>

@@ -415,6 +415,8 @@ fallback_suggestions:
   
 transcription_corrections:
 ```
+  Koshary:
+    - A grocery.
   Hawawshi:
     - "how she"
     - "How old is she?"
