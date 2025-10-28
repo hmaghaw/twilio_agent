@@ -7,33 +7,6 @@
     "parameters": {
       "type": "object",
       "properties": {
-        "customer_id": {
-          "type": "integer",
-          "description": "The unique ID of the customer",
-          "prompt_example_value": 123
-        },
-        "first_name": {
-          "type": "string",
-          "description": "The customer's first name",
-          "prompt_example_value": "John"
-        },
-        "last_name": {
-          "type": "string",
-          "description": "The customer's last name",
-          "prompt_example_value": "Doe"
-        }
-      },
-      "required": ["customer_id", "first_name", "last_name"]
-    }
-  },
-  {
-    "name": "update_customer",
-    "prompt_title": "Update customer information",
-    "description": "Update or store the customer's name after it is provided",
-    "prompt_description": "If the customer provides their name during booking and it is not already known.",
-    "parameters": {
-      "type": "object",
-      "properties": {
         "first_name": {
           "type": "string",
           "description": "The customer's first name",
