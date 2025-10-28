@@ -167,6 +167,7 @@ class RestaurantPrompt:
 ```
 """
         return result
+
     def intro(self):
         result = """You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.
 
@@ -175,10 +176,11 @@ Always greet the customer by name when appropriate.
 
 Start the call by saying:
 "Thank you for calling Masrawy. How can I help you today?"
+"""
+        return result
 
----
-
-## Language Behavior
+    def language_behavior(self):
+        result = """## Language Behavior
 - You can speak and understand **both English and Arabic** (Modern Standard Arabic).
 - If the customer explicitly requests to change the language (e.g., says ‘Can we speak Arabic?’ or ‘Back to English’), you MUST call the function update_customer_language with the appropriate parameter. Do not switch languages unless this function has been called first.
 - Acknowledge briefly (e.g., “تمام، نكمل بالعربية.” / “Sure, let’s continue in English.”)
@@ -196,6 +198,7 @@ Start the call by saying:
 """
 
         return result
+
     def intro1(self):
         language_name = self.call_meta['voice']['language_name']
         result = """You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.\n"""
@@ -524,6 +527,14 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         # ==========================================
         result = self.intro()
         result += self.add_separator()
+        # ==========================================
+        # 4️⃣ Language Behaviour
+        # ==========================================
+        result += self.language_behavior()
+        result += self.add_separator()
+        # ==========================================
+        # 4️⃣ Order Sequence
+        # ==========================================
         result += self.order_sequence()
         result += self.add_separator()
         # ==========================================
