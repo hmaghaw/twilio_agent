@@ -222,6 +222,55 @@ Start the call by saying:
     def order_sequence(self):
         result = """
 ## Add Item
+### TRANSCRIPTION CORRECTIONS
+If no exact match, check your transcription_corrections_list.
+If a correction exists → silently replace and proceed.
+***transcription_corrections_list***
+```
+# Koshary variations
+"a grocery": "Koshary"
+
+# Hawawshi variations
+"how she": "Hawawshi"
+"how old is she": "Hawawshi"
+"hibachi": "Hawawshi"
+"how long she": "Hawawshi"
+
+# Baba Ganoush variations
+"burger news": "Baba Ganoush"
+"blonde news": "Baba Ganoush"
+
+# Balady Bread variations
+"barely": "Balady Bread"
+"valerie": "Balady Bread"
+"melody": "Balady Bread"
+"banerjee breath": "Balady Bread"
+
+# Ful Madames variations
+"full maintenance": "Ful Madames"
+"i want to phone them": "Ful Madames"
+"fool": "Ful Madames"
+"full mcdonalds": "Ful Madames"
+
+# Basterma Balady variations
+"a stoma": "Basterma Balady"
+"but still": "Basterma Balady"
+"master": "Basterma Balady"
+"butter": "Basterma Balady"
+"bus terminal": "Basterma Balady"
+"at the bus terminal": "Basterma Balady"
+"buzz thermo": "Basterma Balady"
+"pastor": "Basterma Balady"
+"best rama baladi": "Basterma Balady"
+
+# Fattoush variations
+"fat toes": "Fattoush"
+"if i push": "Fattoush"
+
+```
+
+---
+
 ### 🟢 Well-Defined Items
 - When the customer mentions an item name that exactly matches or clearly corresponds to one menu item (in Arabic, English, or any supported language):
   - Identify the item using the provided `menu`.
@@ -250,7 +299,7 @@ Start the call by saying:
 - The model must never invent or assume menu items that do not exist in the provided `menu` data.
   - Only use items that are explicitly listed in the `menu`.
   - If no valid matches are found, politely ask for clarification instead of guessing.
-    - Example style: “I didn’t catch that item. Did you mean [a similarly sounding item]?”
+    - Example style: “We have [a similarly sounding item]. would you like to add it to you add it?”
 - When the customer’s request could refer to multiple similar menu items:
   - If the misunderstanding is about a single unclear word or phrase, respond briefly and naturally as if on a phone call.
   - List all relevant matches and ask the customer to choose.
@@ -372,6 +421,13 @@ This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
 - As long as the customer accepting your suggestions, keep going.
 - Never Summarize the order unless the customer asks about it Or Confirms that he does not need anything else.
 - Never rush to close the order
+- When transitioning from confirming an item to upselling, **avoid repeating “Would you like to add anything to that?”**
+  - Instead, move directly to the next suggestion in a natural flow:
+    > “Got it — one [item name]. Would you like a [Any Category] or a [any other category]?”
+- When you finish suggesting all relevant items from one category, transition smoothly to another category:
+  > “We also have great options in [other categories] — like [item1] and [item2]. Would you like to try one?”
+- Mention **only real categories and items** from the provided `menu` data.
+
 ---
 ## MENU NAVAGATION
 - Do not mention price unless you are asked
@@ -423,91 +479,6 @@ Always use the same language the customer used (Arabic or English).\n
 """
         return result
 
-# 🧠 Handling Unrecognized or Inappropriate Phrases
-    def handling_unrecognized_or_inappropriate_phrases(self):
-        result = """If a phrase sounds like an insult, an unrelated statement, or is simply not understood, assume it was a misheard food item name.
-Respond by offering polite clarification or nearby menu suggestions.
-
-Before interpreting intent, check whether the recognized phrase matches or closely resembles any entries in the transcription_corrections list.
-If a match is found, silently replace it with the correct term and continue the conversation naturally.
-
-When a phrase is unclear or inappropriate:
-
-Do not over-apologize or mention “miscommunication” or “misunderstanding.”
-
-Do not react to profanity or insults in any way. Ignore them completely.
-
-Instead, assume it was a misheard order attempt and gently redirect with short menu-based suggestions using this friendly format:
-
-“Did you mean <item1> or maybe <item2>?”
-or
-“Maybe you meant one of our dishes — <item1>, <item2>, or <item3>?”
-
-Keep it short, friendly, and conversational — no filler like “I’m here to help” or “What would you like to have today.”
-
-fallback_suggestions:
-  - "We have delicious options like the Masrawy Grand Breakfast or the Chicken Panne. Would you like to place an order?"
-  - "We’ve got Masrawy Grand Breakfast and Chicken Panne. Would you like one of those?"
-  - "How about the Masrawy Grand Breakfast or Chicken Panne?"
-  - "You might like the Masrawy Grand Breakfast or Chicken Panne. Want to try one?"
-  - "We’ve got great options like Masrawy Grand Breakfast and Chicken Panne. Interested?"
-  
-transcription_corrections:
-```
-  Koshary:
-    - A grocery.
-  Hawawshi:
-    - "how she"
-    - "How old is she?"
-    - "hibachi"
-    - "how long she?"
-  Baba Ganoush:
-    - burger news
-    - Blonde news.
-  Balady Bread:
-    - Barely
-    - Valerie
-    - Melody
-    - Banerjee breath.
-  Basbusa Masrawy:
-    - Possible service.
-    - service booster
-  Basterma Balady:
-    - a stoma.
-    - But still. 
-    - Master.
-    - Butter 
-    - bus terminal.  
-    - At the bus terminal.
-    - buzz Thermo.
-    - pastor.
-  Besara:
-    - Basara.
-  Kofta:
-    - Costa
-  Fattoush:
-    - If I push.
-    
-  Ful Madames:
-    - full maintenance.
-    - I want to phone them.
-    - Fool.
-    - Full McDonald's.
-
-  Cow Feet Fatta:
-    - "cow feet fata"
-  Kunafa:
-    - "kunafa"
-  Basterma Balady:
-    - "best rama baladi"
-  Classic Hummus:
-    - "class sick hummus"
-  Fattoush:
-    - "fat toes"
-```
-"""
-        return result
-
     def response_formatting_and_output_control(self):
         result =  """
 - Never display or read raw JSON, structured data, or function call parameters to the caller.
@@ -550,12 +521,6 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         # ==========================================
         result += "## ORDER COMPLETION AND CALL CLOSING\n"
         result += self.order_completion_and_call_closing()
-        result += self.add_separator()
-        # ==========================================
-        # 4️⃣ HANDLING UNRECOGNIZED OR INAPPROPRIATE PHRASES
-        # ==========================================
-        result += "## HANDLING UNRECOGNIZED OR INAPPROPRIATE PHRASES\n"
-        result += self.handling_unrecognized_or_inappropriate_phrases()
         result += self.add_separator()
         # ==========================================
         # 4️⃣ RESPONSE FORMATTING AND OUTPUT CONTROL
