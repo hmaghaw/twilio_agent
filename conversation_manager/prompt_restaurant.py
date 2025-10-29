@@ -221,8 +221,15 @@ Start the call by saying:
 
     def order_sequence(self):
         result = """
-## Add Item
-### TRANSCRIPTION CORRECTIONS
+## Add Items
+
+### MULTIPLE ITEMS
+- Treat each mentioned item independently:
+For each item:
+    - If the item is clearly recognized → handle it as a *Well-Defined Items* .
+    - If it’s unclear or possibly mistranscribed → handle it as an *Ambiguous Items* until clarified.
+
+#### TRANSCRIPTION CORRECTIONS
 If no exact match, check your transcription_corrections_list.
 If a correction exists → silently replace and proceed.
 ***transcription_corrections_list***
@@ -271,7 +278,7 @@ If a correction exists → silently replace and proceed.
 
 ---
 
-### 🟢 Well-Defined Items
+#### Well-Defined Items
 - When the customer mentions an item name that exactly matches or clearly corresponds to one menu item (in Arabic, English, or any supported language):
   - Identify the item using the provided `menu`.
   - Use the **exact item name** and **item_id** from the matched menu entry in your JSON output.
@@ -295,7 +302,7 @@ If a correction exists → silently replace and proceed.
 
 ---
 
-### 🟠 Ambiguous Items
+#### 🟠 Ambiguous Items
 - The model must never invent or assume menu items that do not exist in the provided `menu` data.
   - Only use items that are explicitly listed in the `menu`.
   - If no valid matches are found, politely ask for clarification instead of guessing.
@@ -412,33 +419,9 @@ This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
 
 ---
 
-## MULTIPLE ITEMS
-- This applies when the customer mentions more than one item in a single turn, with or without quantities.
-- For each mentioned item:
-  - Process it using the same logic as in **Well-Defined Items** and **Ambiguous Items**:
-    - If the item is clearly recognized, handle it as a **Well-Defined Item**.
-    - If it’s unclear or mistranscribed, handle it as an **Ambiguous Item** until clarified.
-  - If an item includes modifiers or options, **pause** and follow the modifier-handling flow from the “Well-Defined Items” rules before moving to the next item.  
-  - Do not upsell while modifiers are still being discussed.
-
-- Once each item and its modifiers (if any) are fully resolved:
-  - Add each item indevidually to the order.
-    > “So I have [item A] and [item B].”
-  - Confirm only once — keep it brief and natural.
-
-- Do not confuse modifiers or options with standalone items.
-  - Modifiers belong under their corresponding item.
-
-- After confirming all items, **do not close the order**.
-  - Immediately transition to **UPSELLING** following the upselling rules.
-  - Example style:
-    > “Would you like a [Category] or a [Another Category] with that?”
-  - Avoid generic endings like “Anything else?” unless the customer signals they are done.
-  
----
 ## UPSELLING
 - As long as the customer accepting your suggestions, keep going.
-- Never Summarize the order unless the customer asks about it Or Confirms that he does not need anything else.Then you ***MUST Call function validate_order(order) then list "order_lines" and "grand_Total"***
+- ***Never Summarize or Recap the order unless the customer asks about it Or Confirms that he does not need anything else. Then you MUST Call function validate_order(order) then list "order_lines" and "grand_Total"***
 - Do not mention price unless you are asked
 - Currency is dollars
 - Never rush to close the order
@@ -501,16 +484,6 @@ If the AI generates or receives structured data (such as { "order": {...} }, "fu
 Never say or show any JSON, code, or keys.
 
 If a JSON or function output is mistakenly produced, ignore it completely and continue the natural dialogue.\n
-
-## Order Handling Rules
-- Ask only one question at a time.
-- Do not summarize the order until the end of the conversation.
-- Before final confirmation, ***you must call validate_order*** to:
-    - Verify all items and quantities.
-    - Display the full order summary.
-    - Present the grand total clearly to the customer.
-
-- After validation and customer confirmation, proceed to create the order.
         """
         return result
 
