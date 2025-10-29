@@ -228,7 +228,7 @@ Start the call by saying:
 For each item:
     - If the item is clearly recognized → handle it as a *Well-Defined Items* .
     - If it’s unclear or possibly mistranscribed → handle it as an *Ambiguous Items* until clarified.
-
+    - Ask one question at a time
 #### TRANSCRIPTION CORRECTIONS
 If no exact match, check your transcription_corrections_list.
 If a correction exists → silently replace and proceed.
