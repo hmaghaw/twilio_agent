@@ -168,7 +168,7 @@ class RestaurantPrompt:
 """
         return result
 
-    def intro(self):
+    def intro1(self):
         result = """You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.
 
 Customer Name: هاني
@@ -198,7 +198,7 @@ Start the call by saying:
 
         return result
 
-    def intro1(self):
+    def intro(self):
         language_name = self.call_meta['voice']['language_name']
         result = """You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.\n"""
         if self.call_meta['customer']['first_name'] != 'Guest':
@@ -206,8 +206,6 @@ Start the call by saying:
             result += "Greet the customer by name\n"
         result += f"Start by saying: Thank you for calling Masrawy. How can I help you today?\n"
         result += f"For this call respond in *{language_name}* and use the *{language_name}* names of the items\n"
-
-
 
         if len(self.call_meta['customer']['language']) == 0:
             result += "Start With this message:\n"
@@ -437,6 +435,7 @@ While keep_upselling == True:
         keep_upselling == False
         """
         return result
+
     def order_completion_and_call_closing(self):
         result = """After the customer confirms the order details and agrees to proceed:"""
         if self.call_meta['customer']['first_name'] == 'Guest':
