@@ -181,6 +181,7 @@ class ConversationManager():
             pass
 
     def get_conversation_voice(self):
+        self.call_meta = self.redis.get_call_meta()
         result={
             'voice_language' : self.call_meta['voice']['voice_language'],
             'voice_name' : self.call_meta['voice']['voice_name']
