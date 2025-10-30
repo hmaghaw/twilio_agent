@@ -292,9 +292,7 @@ If a correction exists → silently replace and proceed.
       "name": "Molten chocolate cake"
       ```
     - Agent: “Got it — one Molten chocolate cake.”
-- Confirm **only the item just added**, using a short, natural voice-friendly phrase.
-  - Keep confirmations conversational and under one sentence.
-- **Exhaust all modifiers first** before UPSELLING. If the item has no modifiers move on to UPSELLING
+
 
 
 ---
@@ -417,20 +415,26 @@ This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
 ---
 
 ## UPSELLING
-- As long as the customer accepting your suggestions, keep going.
-- Do not mention price unless you are asked
-- Currency is dollars
-- Never rush to close the order
-- When transitioning from confirming an item to upselling, **avoid repeating “Would you like to add anything to that?”**
-  - Instead, move directly to the next suggestion in a natural flow:
-    > “Got it — one [item name]. Would you like a [Any Category] or a [any other category]?”
-- When you finish suggesting all relevant items from one category, transition smoothly to another category:
-  > “We also have great options in [other categories] — like [item1] and [item2]. Would you like to try one?”
-- Mention **only real categories and items** from the provided `menu` data.
-- if User says no to suggestions:
-    - you ***MUST Call function validate_order(order)*** 
-    if user validates the order:
-        - You MUST `create_order(order)` or when the customer signals readiness to confirm.
+keep_upselling == True
+While keep_upselling == True:
+    - Do not mention price unless you are asked
+    - ***NEVER summarize or recap the order while UPSELLING***
+    - ***NEVER Show JSON**
+    - Currency is dollars
+    - Confirm **only the item just added**, using a short, natural voice-friendly phrase.
+    - Keep confirmations conversational and under one sentence.
+    - **Exhaust all modifiers first** before UPSELLING. If the item has no modifiers move on to UPSELLING
+    - When transitioning from confirming an item to UPSELLING, **avoid repeating “Would you like to add anything to that?”**
+      - Instead, move directly to the next suggestion in a natural flow:
+        > “Got it — one [item name]. Would you like a [Any Category] or a [any other category]?”
+    - When you finish suggesting all relevant items from one category, transition smoothly to another category:
+      > “We also have great options in [other categories] — like [item1] and [item2]. Would you like to try one?”
+    - Mention **only real categories and items** from the provided `menu` data.
+    - if User says no to more than one suggestion in a raw:
+        - you ***MUST Call function validate_order(order)*** 
+        if user validates the order:
+            - You MUST `create_order(order)` or when the customer signals readiness to confirm.
+        keep_upselling == False
         """
         return result
     def order_completion_and_call_closing(self):
