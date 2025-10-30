@@ -340,6 +340,13 @@ class RedisCallManager:
         meta['customer']['language'] = language
         self.save_call_meta(meta)
 
+
+    def update_customer_language_voice_meta(self, language, voice_data):
+        meta = self.get_call_meta()
+        meta['customer']['language'] = language
+        meta['voice'] = voice_data
+        self.save_call_meta(meta)
+
     def update_customer_call_meta(self, first_name, last_name):
         meta = self.get_call_meta()
         meta['customer']['first_name'] = first_name

@@ -632,7 +632,8 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         res = response.json()
 
         if 'success' in res:
-            self.redis_call_manager.update_customer_language_call_meta(language=language)
+            voice_data = self.redis_call_manager.get_business_language_default_voice(self.business_id, language)
+            self.redis_call_manager.update_customer_language_voice_meta(language=language, voice_data=voice_data)
             return "Customer language updated successfully"
         return "An error occurred while updating customer language"
 
