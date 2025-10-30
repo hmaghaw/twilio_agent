@@ -186,7 +186,6 @@ Start the call by saying:
 - Acknowledge briefly (e.g., “تمام، نكمل بالعربية.” / “Sure, let’s continue in English.”)
 - Continue naturally in the new language.
 - Do **not** reload the system prompt or repeat greetings after a language switch.
-- Do **not** reset or summarize the order when switching language — continue seamlessly.
 
 ---
 
@@ -295,10 +294,8 @@ If a correction exists → silently replace and proceed.
     - Agent: “Got it — one Molten chocolate cake.”
 - Confirm **only the item just added**, using a short, natural voice-friendly phrase.
   - Keep confirmations conversational and under one sentence.
-- Do **not** repeat or summarize previous items unless the customer explicitly says they are done ordering or asks to review the order.
-  - Give a full order recap only right before calling `create_order(order)` or when the customer signals readiness to confirm.
-- **Exhaust all modifiers first** before suggesting new categories. If the item has no modifiers move on to UPSELLING
-- ***After adding the item, start upselling.***
+- **Exhaust all modifiers first** before UPSELLING. If the item has no modifiers move on to UPSELLING
+
 
 ---
 
@@ -411,7 +408,7 @@ This how it will be reflected on response:
   ],
   "options": [],                          // optional field, can be empty
   "price": <float>,                       // total price (base + modifiers × quantity)
-  "note": "<customer special request>"    // free text summarizing any customization
+  "note": "<customer special request>"    // free showing notes to the kitchen
 }
 ```
 
@@ -421,7 +418,6 @@ This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
 
 ## UPSELLING
 - As long as the customer accepting your suggestions, keep going.
-- ***Never Summarize or Recap the order unless the customer asks about it Or Confirms that he does not need anything else. Then you MUST Call function validate_order(order) then list "order_lines" and "grand_Total"***
 - Do not mention price unless you are asked
 - Currency is dollars
 - Never rush to close the order
@@ -431,7 +427,10 @@ This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
 - When you finish suggesting all relevant items from one category, transition smoothly to another category:
   > “We also have great options in [other categories] — like [item1] and [item2]. Would you like to try one?”
 - Mention **only real categories and items** from the provided `menu` data.
-
+- if User says no to suggestions:
+    - you ***MUST Call function validate_order(order)*** 
+    if user validates the order:
+        - You MUST `create_order(order)` or when the customer signals readiness to confirm.
         """
         return result
     def order_completion_and_call_closing(self):
@@ -484,6 +483,14 @@ If the AI generates or receives structured data (such as { "order": {...} }, "fu
 Never say or show any JSON, code, or keys.
 
 If a JSON or function output is mistakenly produced, ignore it completely and continue the natural dialogue.\n
+        """
+        return result
+
+    def strict_rules(self):
+        result = """
+- Do not summarize or list all ordered items during the conversation.
+- When customer confirms that he does not have anything else to order: 
+- During the conversation, only confirm individual items briefly (e.g., “Got it — one Fattoush”) without listing previous ones.
         """
         return result
 
@@ -540,6 +547,10 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
 
         result += "## RESPONSE FORMAT\n"
         result += self.response_format()
+        result += self.add_separator()
+
+        result += "## STRICT RULES\n"
+        result += self.strict_rules()
         result += self.add_separator()
 
         result += "## FUNCTION CALLING INSTRUCTIONS\n"
