@@ -86,7 +86,7 @@ async def voice(request: Request):
         if 'SpeechResult' in form_data:
             user_input = form_data['SpeechResult']
             if user_input.strip():
-                print(user_input)
+                logger.info(user_input)
                 ai_response = await conversation.handle_user_input(user_input)
                 talk(voice, voice_response, ai_response)
         # Set up next input
@@ -128,7 +128,8 @@ async def process_speech(request: Request):
         if not user_input:
             voice_response.redirect('/voice')
             return Response(content=str(voice_response), media_type='text/xml')
-        print(user_input)
+
+        logger.info(user_input)
         # Initialize conversation manager
         conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
                                            customer_phone=customer_phone)
@@ -182,16 +183,6 @@ async def sms(request: Request):
         business_phone = form_data.get('To')
         customer_phone = form_data.get('From')
         message_body = form_data.get('Body', '').strip()
-
-        # call_meta = CallMeta()
-        # try:
-        #     message_sid = call_meta.get_sms_sid(business_phone=business_phone, customer_phone=customer_phone, expiry_minutes=10)
-        # except Exception as e:
-        #     message_sid ="dummy-"+generate_random_string(15,15)
-        #     conversation = ConversationManager(call_sid=message_sid, business_phone=business_phone,
-        #                                        customer_phone=customer_phone)
-        #     message_sid = call_meta.get_sms_sid(business_phone=business_phone, customer_phone=customer_phone,
-        #                                         expiry_minutes=10)
         message_sid = 0
         # Get SMS metadata and initialize conversation manager
         conversation = ConversationManager(call_sid=message_sid, business_phone=business_phone,
