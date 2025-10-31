@@ -29,6 +29,8 @@ async def run():
     print(content)
 
     while True:
+        voice = conversation.get_conversation_voice()
+        print(voice)
         user_input = input("You: ")
         ai_response = await conversation.handle_user_input(user_input)
 

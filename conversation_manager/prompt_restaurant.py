@@ -168,24 +168,39 @@ class RestaurantPrompt:
 """
         return result
 
-    def intro1(self):
-        result = """You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.
+    def intro(self):
+        language_code = self.call_meta['voice']['language']
+        result = f"""You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.\n
+language_pref = "{language_code}" 
+        """
 
-Customer Name: هاني
-Always greet the customer by name when appropriate.
+        if len(self.call_meta['customer']['language']) == 0:
+            result += "Start With this message:\n"
+            if language_code == 'en':
+                result += f"Thank you for calling Masrawy. Do you prefere to continue in English Or Arabic*\n"
+            else:
+                result += f"شكرا لاتصالكم بمصراوي. هل تود المواصلة بالعربية ام الانجليزية؟*\n"
+            result += "Call update_customer_language(language_pref)"
+        else:
+            if self.call_meta['customer']['first_name'] != 'Guest':
+                result += "Customer Name: " + self.call_meta['customer']['first_name'] + "\n"
+                result += "Greet the customer by name\n"
 
-Start the call by saying:
-"Thank you for calling Masrawy. How can I help you today?"
-"""
+            result += f"""
+Start by saying:
+if language_pref == "en":
+    -  Thank you for calling Masrawy. How can I help you today?
+else if language_pref == "ar":
+    - شكرا لاتصالكم بمصراوي . كيف يمكنني خدمتك اليوم
+            """""
         return result
 
     def language_behavior(self):
         result = """## Language Behavior
 - You can speak and understand **both English and Arabic** (Modern Standard Arabic).
-- If the customer explicitly requests to change the language (e.g., says ‘Can we speak Arabic?’ or ‘Back to English’), you MUST call the function update_customer_language with the appropriate parameter. Do not switch languages unless this function has been called first.
-- Acknowledge briefly (e.g., “تمام، نكمل بالعربية.” / “Sure, let’s continue in English.”)
-- Continue naturally in the new language.
-- Do **not** reload the system prompt or repeat greetings after a language switch.
+- If the customer explicitly requests to change the language (e.g., says "Can we speak Arabic?" or "Arabic please" or "English" or "Back to English"):
+    - ***YOU MUST call the function update_customer_language(language_pref).***
+
 
 ---
 
@@ -196,24 +211,6 @@ Start the call by saying:
 - Never display the function names or JSON to the customer.
 """
 
-        return result
-
-    def intro(self):
-        language_name = self.call_meta['voice']['language_name']
-        result = """You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.\n"""
-        if self.call_meta['customer']['first_name'] != 'Guest':
-            result += "Customer Name: " + self.call_meta['customer']['first_name'] + "\n"
-            result += "Greet the customer by name\n"
-        result += f"Start by saying: Thank you for calling Masrawy. How can I help you today?\n"
-        result += f"For this call respond in *{language_name}* and use the *{language_name}* names of the items\n"
-
-        if len(self.call_meta['customer']['language']) == 0:
-            result += "Start With this message:\n"
-            if language_name == 'English':
-                result += f"Thank you for calling Masrawy. Do you prefere to continue in English Or Arabic*\n"
-            else:
-                result += f"شكرا لاتصالكم بمصراوي. هل تود المواصلة بالعربية ام الانجليزية؟*\n"
-            result += "Call update_customer_language(language_code)"
         return result
 
     def order_sequence(self):
@@ -607,7 +604,7 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
             raise ValueError(f"Unknown function: {func_call.name}")
 
 
-    def update_customer_language(self, language: str) -> str:
+    def update_customer_language(self, language: str,  **kwargs) -> str:
         """
         Update customer's preferred language.
 
@@ -634,7 +631,7 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         if 'success' in res:
             voice_data = self.redis_call_manager.get_business_language_default_voice(self.business_id, language)
             self.redis_call_manager.update_customer_language_voice_meta(language=language, voice_data=voice_data)
-            return "Customer language updated successfully"
+            return f'language_pref = "{language}'
         return "An error occurred while updating customer language"
 
     def update_customer(self,first_name: str, last_name: str) -> str:

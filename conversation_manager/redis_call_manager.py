@@ -216,7 +216,7 @@ class RedisCallManager:
         response = requests.post(url, json=payload, headers=self.headers)
         res = response.json()
         voice = {
-            "language_code": res['data']['language_code'],
+            "language": res['data']['language_code'],
             "voice_language": res['data']['voice_language'],
             "voice_name": res['data']['voice_name'],
             "language_name": res['data']['language_name']
