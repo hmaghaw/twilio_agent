@@ -135,6 +135,7 @@ async def process_speech(request: Request):
         hints = conversation.hints
         voice = conversation.get_conversation_voice()
         ai_response = await conversation.handle_user_input(user_input)
+        voice = conversation.get_conversation_voice()
         if ai_response == 'Hangup':
             hangup_message = await conversation.get_ai_response()
             talk(voice, voice_response, hangup_message['content'])
@@ -144,6 +145,7 @@ async def process_speech(request: Request):
             voice = conversation.get_conversation_voice()
             talk(voice, voice_response, message['content'])
         else:
+            voice = conversation.get_conversation_voice()
             talk(voice, voice_response, ai_response)
         # Set up next input
         gather = Gather(
