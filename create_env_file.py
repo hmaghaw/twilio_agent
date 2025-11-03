@@ -20,6 +20,7 @@ TWILIO_AUTH_TOKEN=
 # Base URL for the application
 API_BASE_URL=https://api.polydial.com
 
+TWILIO_URL=https://twilio.polydial.com
 
 # Redis Configuration
 REDIS_HOST=redis
@@ -58,6 +59,8 @@ NGROK_AUTHTOKEN=
 API_BASE_URL=http://localhost:5000
 # If testing on prod database
 #API_BASE_URL=https://api.polydial.com
+
+TWILIO_URL=https://f28868b3be73.ngrok-free.app
 
 # Redis Configuration
 REDIS_HOST=localhost
