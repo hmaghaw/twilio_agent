@@ -38,31 +38,19 @@ class RestaurantPrompt:
         self.base_url = API_BASE_URL
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta['voice']['language']
-        self.menu_data = self.get_nemu_data(self.business_id)
-        self.categories = self.menu_data['categories']
-
 
         self.redis_call_manager = RedisCallManager(call_sid=call_sid)
         # Initialize common functions
-        self.common_functions = CommonFunctions(
-            base_url=self.base_url,
-            headers=self.headers,
-            redis_call_manager=self.redis_call_manager
-        )
 
-        # Initialize common prompt functions
-        self.prompt_functions = CommonPromptFunctions(
-            base_url=self.base_url,
-            headers=self.headers,
-            call_meta=self.call_meta,
-            enriched_functions=self.enriched_functions
-        )
+
+
 
         # Set up translations
         #self.translations = self.prompt_functions.get_all_translations()
 
     def prepare_hints(self):
         # result = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+        # self.menu_data = self.get_nemu_data(self.business_id)
         # for manu_category in self.menu_data['menu']:
         #     result.append(manu_category['category'])
         #     for item in manu_category['items']:
@@ -112,6 +100,7 @@ class RestaurantPrompt:
         return result + ' and more!'
 
     def pick_random_item(self):
+        self.menu_data = self.get_nemu_data(self.business_id)
         menu = self.menu_data.get("menu", [])
         if not menu:
             return {"category": "Sample Category", "name": "Sample Item"}
@@ -123,6 +112,7 @@ class RestaurantPrompt:
 
 
     def show_menu_data(self):
+        self.menu_data = self.get_nemu_data(self.business_id)
         result = "```json\n"
         categories = self.menu_data['categories']
         menu = json.loads(self.menu_data['menu'])
@@ -554,6 +544,13 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         result += self.add_separator()
 
         result += "## FUNCTION CALLING INSTRUCTIONS\n"
+        # Initialize common prompt functions
+        self.prompt_functions = CommonPromptFunctions(
+            base_url=self.base_url,
+            headers=self.headers,
+            call_meta=self.call_meta,
+            enriched_functions=self.enriched_functions
+        )
         result += self.prompt_functions.functions_calling_instructions()
 
         return result
@@ -565,18 +562,6 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         formatted_date = now.strftime("Date and Time: %A, %Y-%B-%d, %I:%M %p\n\nTimezone: " + timezone)
         return formatted_date
 
-    @log_execution_time
-    def update_system_prompt(self):
-        """
-        Update the system prompt for the current call conversation.
-
-        This method updates the system prompt in the conversation history with the latest
-        call metadata and customer information.
-        """
-        self.call_meta = self.redis_call_manager.get_call_meta()
-        prompt = self.prepare_system_prompt()
-        self.redis_call_manager.update_system_prompt(prompt)
-
     def dispatch_function_call(self, func_call):
         """
         Dispatch function calls to the appropriate method based on the function name.
@@ -587,6 +572,11 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         Returns:
             The result of the function call
         """
+        self.common_functions = CommonFunctions(
+            base_url=self.base_url,
+            headers=self.headers,
+            redis_call_manager=self.redis_call_manager
+        )
         args = json.loads(func_call.arguments)
         if func_call.name == "update_customer":
             return self.update_customer(**args)
