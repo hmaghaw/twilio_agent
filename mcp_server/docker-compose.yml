@@ -3,14 +3,14 @@ version: "3.9"
 services:
   restaurant_mcp:
     build:
-      context: ./mcp_server
+      context: .
       dockerfile: Dockerfile
+    env_file:
+      - ../.env
     container_name: restaurant_mcp
     ports:
       - "7000:7000"
-    environment:
-      - MCP_HOST=0.0.0.0
-      - MCP_PORT=7000
-      - DEBUG=false
-      - API_BASE_URL=http://host.docker.internal:5000
+    volumes:
+      - ./mcp_server:/app/mcp_server
+    command: [ "python", "mcp_server/mcp_ws_server.py" ]
     restart: unless-stopped

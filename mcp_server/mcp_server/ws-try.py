@@ -16,7 +16,7 @@ async def try_mcp_server():
                                                                  {'base_price': 10.25, 'item_id': 1129, 'modifiers': [],
                                                                   'name': 'Basbusa Masrawy', 'note': '', 'options': [],
                                                                   'price': 10.25, 'quantity': 1}]}
-        action = "update_customer"
+        action = "create_order"
         if action == "validate_order":
             payload = {
                 "type": "tool_call",
