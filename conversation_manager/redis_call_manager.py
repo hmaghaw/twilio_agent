@@ -28,7 +28,7 @@ class RedisCallManager:
     Handles both call metadata and conversation storage in Redis.
     """
     
-    def __init__(self, call_sid: str, business_phone: str = None, customer_phone: str = None, 
+    def __init__(self, call_sid: str = None, business_phone: str = None, customer_phone: str = None,
                  redis_host: str = None, redis_port: int = None, redis_db: int = None):
         """
         Initialize the RedisCallManager with call details and Redis connection settings.

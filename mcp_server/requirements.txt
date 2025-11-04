@@ -1,0 +1,9 @@
+git+https://github.com/modelcontextprotocol/python-sdk.git#egg=mcp
+requests==2.31.0
+twilio==9.3.0
+python-dotenv==1.0.0
+python-jose==3.3.0
+decorator==5.1.1
+google-api-python-client>=2.178.0
+google-auth-httplib2>=0.2.0,<1.0.0
+watchdog==5.0.3

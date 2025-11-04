@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  restaurant_mcp:
+    build:
+      context: ./mcp_server
+      dockerfile: Dockerfile
+    container_name: restaurant_mcp
+    ports:
+      - "7000:7000"
+    environment:
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=7000
+      - DEBUG=false
+      - API_BASE_URL=http://host.docker.internal:5000
+    restart: unless-stopped
