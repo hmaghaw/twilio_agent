@@ -29,17 +29,17 @@ def update_customer(customer_id, first_name: str, last_name: str) -> str:
     return restaurant_tools.update_customer(customer_id, first_name, last_name)
 
 @mcp.tool()
-def update_customer_language(customer_id, language: str) -> str:
+def update_customer_language(customer_id, language: str):
     """Update customer's preferred language."""
     return restaurant_tools.update_customer_language(customer_id, language)
 
 @mcp.tool()
-def create_order(order: dict) -> str:
+def create_order(order: dict):
     """Create a restaurant order."""
     return restaurant_tools.create_order(order)
 
 @mcp.tool()
-def validate_order(order: dict) -> str:
+def validate_order(order: dict):
     """Validate order items and calculate totals."""
     # This is a simplified version - you might want to implement more robust validation
     if not isinstance(order, dict) or 'items' not in order:
@@ -77,7 +77,7 @@ async def mcp_ws_endpoint(websocket: WebSocket):
                 except Exception as e:
                     response = {"type": "error", "message": str(e)}
 
-                await websocket.send_text(json.dumps(response))
+                await websocket.send_text(str(response))
                 logger.info(f"✅ Executed tool '{tool_name}' successfully")
 
     except WebSocketDisconnect:

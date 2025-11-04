@@ -29,7 +29,7 @@ class RestaurantTools:
             self.headers["Authorization"] = f"Bearer {auth_token}"
         self.redis_call_manager = RedisCallManager()
 
-    def update_customer_language(self, customer_id,language: str,  **kwargs) :
+    def update_customer_language(self, customer_id,language):
         """
         Update customer's preferred language.
 
@@ -49,7 +49,8 @@ class RestaurantTools:
         res = response.json()
 
         if 'success' in res:
-            return {"response":f'language_pref = "{language}'}
+            return {"response":"Successfully updated preferred language",
+                    "language_code": language}
         return {"response":"An error occurred while updating customer language"}
 
     def update_customer(self,customer_id, first_name: str, last_name: str) :
@@ -100,7 +101,7 @@ class RestaurantTools:
         res = response.json()
         if res['status'] == "success":
             message_body = self.generate_detailed_sms_invoice(res)
-            self.send_confirmation_sms(message_body)
+            self.send_confirmation_sms(message_body,order['business_phone'],order['customer_phone'])
             return {"response":"Order created successfully"}
         else:
             return {"response":"Order creation Failed"}
@@ -183,10 +184,8 @@ class RestaurantTools:
 
         return "\n".join(lines)
 
-    def send_confirmation_sms(self, body):
+    def send_confirmation_sms(self, body, business_phone, customer_phone):
         from twilio.rest import Client
-        customer_phone = self.call_meta['customer']['customer_phone']
-        business_phone = self.call_meta['business']['business_phone']
 
         twilio_client = Client(
             os.getenv('TWILIO_ACCOUNT_SID'),
