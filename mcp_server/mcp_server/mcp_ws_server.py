@@ -15,16 +15,11 @@ app = FastAPI(title="Restaurant MCP Server")
 mcp = FastMCP(name="restaurant_mcp")
 
 # Restaurant tools setup
-restaurant_tools = RestaurantTools(
-    base_url=os.getenv("API_BASE_URL", "http://localhost:5000"),
-    headers={"Content-Type": "application/json"},
-    redis_call_manager=None,
-    call_meta={}
-)
+restaurant_tools = RestaurantTools()
 
 # Register MCP tools
 @mcp.tool()
-def update_customer(customer_id, first_name: str, last_name: str) -> str:
+def update_customer(customer_id, first_name: str, last_name: str):
     """Update customer name and details."""
     return restaurant_tools.update_customer(customer_id, first_name, last_name)
 

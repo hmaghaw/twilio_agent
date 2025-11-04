@@ -3,10 +3,7 @@ import os
 import time
 import requests
 from functools import wraps
-from twilio.rest import Client
 from conversation_manager import utils
-from conversation_manager.redis_call_manager import RedisCallManager
-# Simple execution time logger decorator
 def log_execution_time(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
@@ -18,16 +15,12 @@ def log_execution_time(func):
     return wrapper
 
 class RestaurantTools:
-    def __init__(self, base_url, headers, redis_call_manager, call_meta):
-        self.base_url = base_url
-        self.headers = headers
-        self.redis_call_manager = redis_call_manager
-        self.call_meta = call_meta
+    def __init__(self):
+        self.base_url = os.getenv("API_BASE_URL", "http://localhost:5000")
         auth_token = utils.generate_jwt_token()
         self.headers = {"Content-Type": "application/json"}
         if auth_token:
             self.headers["Authorization"] = f"Bearer {auth_token}"
-        self.redis_call_manager = RedisCallManager()
 
     def update_customer_language(self, customer_id,language):
         """
@@ -75,7 +68,6 @@ class RestaurantTools:
         res = response.json()
 
         if 'success' in res:
-            #self.redis_call_manager.update_customer_call_meta(first_name=first_name, last_name=last_name)
             return {"response":"Customer information updated successfully"}
         return {"response":"An error occurred while updating customer information"}
 
