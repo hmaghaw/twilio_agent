@@ -10,6 +10,7 @@ from conversation_manager.conversation_manager import ConversationManager
 import sounddevice as sd
 from scipy.io.wavfile import write
 import requests
+import numpy as np
 # ---------- SETUP ----------
 load_dotenv()
 ELEVENLABS_API_KEY=os.getenv("ELEVENLABS_API_KEY")
@@ -23,12 +24,31 @@ def generate_random_string(min_length=5, max_length=15):
     return ''.join(random.choices(characters, k=length))
 
 # ---------- AUDIO UTILITIES ----------
-def record_audio(filename="input.wav", duration=5, samplerate=44100):
-    print("🎤 Speak now...")
-    recording = sd.rec(int(duration * samplerate), samplerate=samplerate, channels=1, dtype='int16')
-    sd.wait()
-    write(filename, samplerate, recording)
-    print("✅ Recorded voice input.")
+def record_until_silence(filename="input.wav", samplerate=44100, silence_threshold=500, silence_duration=1.0):
+    print("🎤 Speak (auto-stop when silent)...")
+    chunk_duration = 0.1  # seconds
+    chunk_samples = int(samplerate * chunk_duration)
+    silence_chunks = int(silence_duration / chunk_duration)
+    buffer = []
+    silence_count = 0
+
+    with sd.InputStream(samplerate=samplerate, channels=1, dtype='int16') as stream:
+        while True:
+            chunk, _ = stream.read(chunk_samples)
+            buffer.append(chunk)
+            amplitude = np.abs(chunk).mean()
+
+            if amplitude < silence_threshold:
+                silence_count += 1
+            else:
+                silence_count = 0
+
+            if silence_count > silence_chunks:
+                break
+
+    audio = np.concatenate(buffer, axis=0)
+    write(filename, samplerate, audio)
+    print("✅ Recording finished (silence detected).")
 
 def transcribe_audio(filename="input.wav"):
     url = "https://api.elevenlabs.io/v1/speech-to-text"
@@ -69,7 +89,7 @@ async def run():
     talk(first_response["content"])
 
     while True:
-        record_audio(duration=6)
+        record_until_silence()
         user_input = transcribe_audio()
 
         if not user_input or user_input.lower() in ["exit", "quit", "stop"]:
