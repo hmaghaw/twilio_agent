@@ -35,6 +35,9 @@ DEFAULT_MAX_TOKENS=12800
 DEFAULT_TEMPERATURE=0.7
 # Authentication
 JWT_SECRET_KEY=
+
+# ===== Voice =====
+ELEVENLABS_API_KEY=
 """
 
 DEV_TEMPLATE = """
@@ -57,9 +60,12 @@ NGROK_AUTHTOKEN=
 # Base URL for the application
 # If testing the locally
 API_BASE_URL=http://localhost:5000
+# Authentication
+JWT_SECRET_KEY=
 # If testing on prod database
 #API_BASE_URL=https://api.polydial.com
-
+# Authentication
+#JWT_SECRET_KEY=
 TWILIO_URL=https://f28868b3be73.ngrok-free.app
 
 # Redis Configuration
@@ -73,8 +79,9 @@ REDIS_PASSWORD=
 OPENAI_MODEL=gpt-4o-mini
 DEFAULT_MAX_TOKENS=12800
 DEFAULT_TEMPERATURE=0.7
-# Authentication
-JWT_SECRET_KEY=
+
+# ===== Voice ===== 
+ELEVENLABS_API_KEY=
 """
 
 def create_env_from_template(secret_data, environment="production", output_file=".env"):
