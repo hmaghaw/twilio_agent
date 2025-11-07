@@ -141,6 +141,11 @@ async def voice(request: Request):
     call_sid = form_data.get('CallSid', 'default')
     business_phone = form_data.get('Called')
     customer_phone = form_data.get('Caller')
+    conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
+                                       customer_phone=customer_phone)
+    hints = conversation.hints
+    voice = conversation.get_conversation_voice()
+    ai_response = await conversation.get_ai_response()
 
     # Start audio stream to your FastAPI endpoint
     start = Start()
@@ -155,7 +160,9 @@ async def voice(request: Request):
 
     # Say (or play) a greeting
     voice_response.play(f"{request.url.scheme}://{request.url.hostname}/audio/greeting.mp3")
+    #voice_response.say("Thank you for Callig Masrawy, How can I help you today")
     #_ = text_to_speech_file("Thank you for Callig Masrawy, How can I help you today", )
+    voice_response.pause(length=600)  # keep call open up to 10 minutes
     return str(voice_response)
 
 @app.post("/call-events", response_class=PlainTextResponse)
@@ -247,7 +254,9 @@ async def stream_audio(websocket: WebSocket):
     await websocket.accept()
     print("🎧 Twilio stream connected")
     frames = bytearray()
-
+    call_sid = None
+    business_phone = None
+    customer_phone = None
     try:
         while True:
             message = await websocket.receive_text()
@@ -263,9 +272,10 @@ async def stream_audio(websocket: WebSocket):
 
                 # Extract custom parameters passed from /voice
                 custom_params = start_data.get("customParameters", {})
-                business_phone = custom_params.get("business_phone")
-                customer_phone = custom_params.get("customer_phone")
-                call_sid = custom_params.get("call_sid")
+                params = json.loads(custom_params['parameters'].replace("'", '"'))
+                business_phone = params.get("business_phone")
+                customer_phone = params.get("customer_phone")
+                call_sid = params.get("call_sid")
                 conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
                                                    customer_phone=customer_phone)
                 ai_response = await conversation.get_ai_response()
@@ -296,16 +306,16 @@ async def stream_audio(websocket: WebSocket):
 
                 # 👉 Hand off to your AI conversation logic
                 conversation = ConversationManager(
-                    call_sid="stream_demo",
-                    business_phone="+13657995270",
-                    customer_phone="+16476248506"
+                    call_sid=call_sid,
+                    business_phone=business_phone,
+                    customer_phone=customer_phone
                 )
                 ai_response = await conversation.handle_user_input(text)
                 print(f"🤖 AI replied: {ai_response}")
 
                 # Convert AI reply to speech with ElevenLabs TTS
                 audio_path = text_to_speech_file(ai_response, call_sid)
-
+                print(f"Audio Path: {audio_path}")
                 break
 
     except WebSocketDisconnect:
