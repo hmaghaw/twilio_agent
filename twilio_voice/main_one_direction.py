@@ -33,7 +33,8 @@ from fastapi.responses import PlainTextResponse
 from twilio.twiml.voice_response import VoiceResponse, Start, Stream
 import httpx
 import time
-
+import audioop
+from pydub import AudioSegment
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -119,8 +120,8 @@ async def voice(request: Request):
     voice_response.append(start)
 
     # Play your greeting file (ensure greeting.mp3 exists under /audio)
-    greeting_url = f"https://{TWILIO_URL}/audio/greeting.mp3"
-    voice_response.play(greeting_url)
+    # greeting_url = f"https://{TWILIO_URL}/audio/greeting.mp3"
+    # voice_response.play(greeting_url)
     print(f"📞 Call started: {call_sid}")
     # Keep call open for up to 10 min
     voice_response.pause(length=600)
@@ -131,20 +132,17 @@ async def voice(request: Request):
 # ---------- MAIN TWILIO STREAM ----------
 @app.websocket("/stream")
 async def stream_audio(websocket: WebSocket):
+    """Receive Twilio audio and save to a .wav file with better quality."""
     await websocket.accept()
     print("🎧 Twilio stream connected")
 
     frames = bytearray()
-    conversation = None
-    call_sid = None
-    business_phone = None
-    customer_phone = None
-    silence_counter = 0
+
     try:
         while True:
-            message = await websocket.receive_text()
-            data = json.loads(message)
-            event = data.get("event")
+            msg = await websocket.receive_text()
+            data = json.loads(msg)
+            event = data["event"]
 
             if event == "start":
                 start_data = data["start"]
@@ -154,118 +152,158 @@ async def stream_audio(websocket: WebSocket):
                 call_sid = params.get("call_sid")
                 print(f"📞 Call started: {call_sid}")
                 conversation = ConversationManager(call_sid, business_phone, customer_phone)
-                # greeting = await conversation.get_ai_response()
-                # print(greeting)
-                # audio_url = await elevenlabs_tts_to_file(greeting['content'])
-                # twilio_client.calls(call_sid).update(url=audio_url, method="GET")
-                #print(f"📞 Twilio now playing: {audio_url}")
-                continue
 
-            elif event == "media":
-                # decode μ-law audio
+            if event == "media":
+                # Decode base64-encoded μ-law audio
                 payload = base64.b64decode(data["media"]["payload"])
                 frames.extend(payload)
 
-                # compute simple energy
-                amplitude = np.abs(np.frombuffer(payload, dtype=np.int8)).mean()
-                if amplitude < SILENCE_THRESHOLD:
-                    silence_counter += 1
-                else:
-                    silence_counter = 0
-                    last_activity = time.time()
-
-                # 2 seconds of silence detected
-                if silence_counter > SILENCE_FRAMES and len(frames) > 0:
-                    print("🛑 Silence detected — processing utterance…")
-                    await process_utterance(frames, conversation, call_sid)
-                    frames.clear()
-                    silence_counter = 0
-
             elif event == "stop":
-                print("🛑 Caller finished speaking.")
-                wav_bytes = io.BytesIO()
-                with wave.open(wav_bytes, "wb") as wf:
-                    wf.setnchannels(1)
-                    wf.setsampwidth(1)
-                    wf.setframerate(8000)
-                    wf.writeframes(frames)
-                wav_bytes.seek(0)
+                print("🛑 Stream stopped — saving audio...")
+                file_path= save_twilio_audio(frames)
+                text = transcribe_elevenlabs(file_path)
+                if text:
+                    response_text = f"✅ Transcription result: {text}"
+                else:
+                    response_text = "⚠️ No transcription returned."
+                break
+                audio_url = elevenlabs_tts_to_wav(response_text)
+                twilio_client.calls(call_sid).update(url=audio_url, method="GET")
 
-                user_text = transcribe_elevenlabs(wav_bytes)
-                ai_reply = await conversation.handle_user_input(user_text)
-                print(f"🤖 AI replied: {ai_reply}")
 
-                # Generate ElevenLabs MP3
-                audio_path = await elevenlabs_tts_to_file(ai_reply)
-                filename = os.path.basename(audio_path)
-                audio_url = f"https://{TWILIO_URL}/audio/{filename}"
-
-                # Tell Twilio to play it
-                try:
-                    twilio_client.calls(call_sid).update(url=audio_url, method="POST")
-                    print(f"📞 Playing back: {audio_url}")
-                except Exception as e:
-                    print(f"❌ Twilio playback failed: {e}")
-
-                frames.clear()
 
     except WebSocketDisconnect:
-        print("❌ Twilio disconnected")
+        print("❌ Twilio disconnected before stop event")
 
-async def process_utterance(frames: bytearray, conversation, call_sid: str):
-    """Save buffered speech → transcribe → get AI reply → TTS → play"""
-    # save current utterance to WAV (μ-law 8 kHz mono)
+# ✅ NEW ENDPOINT — handles call end/hangup
+@app.post("/call-events", response_class=PlainTextResponse)
+async def call_events(request: Request):
+    """Handle Twilio call status events like 'completed' (hangup)"""
+    try:
+        form_data = await request.form()
+        call_sid = form_data.get("CallSid")
+        call_status = form_data.get("CallStatus")  # 'completed', 'busy', 'no-answer', etc.
+        duration = form_data.get("CallDuration", "0")
+        business_phone = form_data.get('Called')
+        customer_phone = form_data.get('Caller')
+        direction = form_data.get('Direction')
+        timestamp = form_data.get('Timestamp')
+
+        logger.info(f"📞 Call ended - SID: {call_sid}, Status: {call_status}, Duration: {duration} sec")
+
+        conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
+                                           customer_phone=customer_phone)
+        conversation.sync_redis_with_db(timestamp, call_status, duration, direction)
+
+        return PlainTextResponse("OK")
+    except Exception as e:
+        logger.error(f"❌ Error in /call-events: {str(e)}", exc_info=True)
+        return PlainTextResponse("Error", status_code=500)
+
+def save_twilio_audio(frames: bytearray, directory="audio"):
+    """
+    Save Twilio μ-law PCM audio to a clear 16-bit PCM WAV file.
+    """
+    os.makedirs(directory, exist_ok=True)
     timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-    path = f"audio/utterance_{timestamp}.wav"
-    os.makedirs("audio", exist_ok=True)
-    with wave.open(path, "wb") as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(1)
-        wf.setframerate(8000)
-        wf.writeframes(frames)
-    print(f"💾 Utterance saved: {path}")
+    file_path = os.path.join(directory, f"recording_{timestamp}.wav")
 
-    # transcribe with ElevenLabs
-    with open(path, "rb") as f:
-        headers = {"xi-api-key": ELEVENLABS_API_KEY}
-        files = {"file": f}
-        data = {"model_id": "scribe_v1"}
-        r = requests.post("https://api.elevenlabs.io/v1/speech-to-text",
-                          headers=headers, files=files, data=data)
-        if r.status_code != 200:
-            print("❌ STT failed:", r.text)
-            return
-        text = r.json().get("text", "").strip()
-    if not text:
-        print("🤫 No speech detected.")
-        return
-    print(f"🗣️ You said: {text}")
+    # 🔁 Convert μ-law (8-bit) → linear PCM16
+    pcm_frames = audioop.ulaw2lin(frames, 2)  # 2 bytes/sample = 16-bit
 
-    # get AI reply
-    ai_response = await conversation.handle_user_input(text)
-    print(f"🤖 AI: {ai_response}")
+    # 📝 Write WAV header with proper parameters
+    with wave.open(file_path, "wb") as wf:
+        wf.setnchannels(1)       # mono
+        wf.setsampwidth(2)       # 16-bit PCM
+        wf.setframerate(8000)    # Twilio audio rate
+        wf.writeframes(pcm_frames)
 
-    # synthesize reply via ElevenLabs
-    audio_url = await elevenlabs_tts_to_file(ai_response)
-    print(f"🔊 Reply saved: {audio_url}")
+    print(f"✅ Saved high-quality audio: {file_path}")
+    output_path = file_path.replace(".wav", "_16k.wav")
+    audio = AudioSegment.from_wav(file_path)
+    audio = audio.set_frame_rate(16000).set_channels(1).set_sample_width(2)
+    audio.export(output_path, format="wav")
+    print(f"🔄 Resampled to 16kHz: {output_path}")
 
-    # play back on call
-    twilio_client.calls(call_sid).update(url=audio_url, method="GET")
+    return output_path
 
-# ---------- SIMPLE HELPERS ----------
-def transcribe_elevenlabs(wav_io):
-    """Send audio to ElevenLabs STT and return transcribed text."""
+def transcribe_elevenlabs(file_path: str) -> str:
+    """
+    Send a WAV file to ElevenLabs Speech-to-Text and return the transcribed text.
+    """
     url = "https://api.elevenlabs.io/v1/speech-to-text"
     headers = {"xi-api-key": ELEVENLABS_API_KEY}
-    files = {"file": ("audio.wav", wav_io, "audio/wav")}
     data = {"model_id": "scribe_v1"}
-    r = requests.post(url, headers=headers, files=files, data=data)
-    if r.status_code == 200:
-        text = r.json().get("text", "")
-        print(f"🗣️ You said: {text}")
-        return text
-    print("❌ STT failed:", r.text)
-    return ""
+
+    try:
+        with open(file_path, "rb") as f:
+            files = {"file": f}
+            response = requests.post(url, headers=headers, data=data, files=files)
+
+        if response.status_code == 200:
+            result = response.json()
+            text = result.get("text", "").strip()
+            print(f"🗣️ Transcribed: {text}")
+
+
+            return text
+        else:
+            print(f"❌ Transcription failed: {response.text}")
+            return ""
+    except Exception as e:
+        print(f"⚠️ Error during transcription: {e}")
+        return ""
+
+def elevenlabs_tts_to_wav(text: str) -> str:
+    """
+    Send text to ElevenLabs TTS, save as WAV, and return the file path.
+    Output folder: twilio_voice/audio/tts_<uuid>.wav
+    """
+    if not text or not text.strip():
+        raise ValueError("Cannot synthesize empty text")
+
+    # Folder: twilio_voice/audio (relative to this file)
+    base_dir = os.path.dirname(__file__)
+    audio_dir = os.path.join(base_dir, "audio")
+    os.makedirs(audio_dir, exist_ok=True)
+
+    # ElevenLabs TTS endpoint
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}"
+
+    headers = {
+        "xi-api-key": ELEVENLABS_API_KEY,
+        "Accept": "audio/wav",
+        "Content-Type": "application/json",
+    }
+
+    payload = {
+        "text": text,
+        "model_id": MODEL_ID,
+        # Optional: tune as needed
+        # "voice_settings": {
+        #     "stability": 0.5,
+        #     "similarity_boost": 0.8
+        # }
+    }
+
+    # Request audio from ElevenLabs
+    resp = requests.post(url, headers=headers, json=payload, stream=True)
+
+    if resp.status_code != 200:
+        raise RuntimeError(f"ElevenLabs TTS failed: {resp.status_code} {resp.text}")
+
+    # Save as unique WAV file
+    filename = f"el_tts_{uuid.uuid4().hex}.wav"
+    file_path = os.path.join(audio_dir, filename)
+    file_uri = f"https://{TWILIO_URL}/audio/{filename}"
+    with open(file_path, "wb") as f:
+        for chunk in resp.iter_content(chunk_size=4096):
+            if chunk:
+                f.write(chunk)
+
+    print(f"✅ ElevenLabs TTS saved WAV: {file_path}")
+    return file_uri
+
 
 async def elevenlabs_tts_to_file(text: str) -> str:
     """Generate TTS using ElevenLabs HTTPS endpoint and save to twilio_voice/audio/tts_<uuid>.mp3"""
@@ -304,5 +342,11 @@ async def elevenlabs_tts_to_file(text: str) -> str:
 
 # ---------- RUN ----------
 if __name__ == "__main__":
+    #x = transcribe_elevenlabs("audio/recording_20251108_154159_16k.wav")
+    # t = "Uh, this is, uh, a test. Uh, I want to order a koshari, uh, and, uh, salsA with basbousa and, uh, hawawshi. Uh, also, uh, I would like to have some, uh, fattoush and um ali and all type of, uh, delicious, uh, Egyptian food."
+    # f = elevenlabs_tts_to_wav(t)
+    # print(f)
+    # audio_url = elevenlabs_tts_to_wav("This is hany elgaml and I would like to thank you for everything")
+    # twilio_client.calls(call_sid).update(url=audio_url, method="GET")
     import uvicorn
     uvicorn.run("main_one_direction:app", host="0.0.0.0", port=8000)
