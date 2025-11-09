@@ -1,40 +1,18 @@
 import os
 import logging
 import json
-import asyncio
-import random
-import string
-import numpy as np
-import sounddevice as sd
-from datetime import datetime, timezone
 from fastapi import FastAPI, Request, Response, Form
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi import WebSocket, WebSocketDisconnect
-from fastapi.staticfiles import StaticFiles
-from twilio.twiml.voice_response import VoiceResponse, Gather
-from twilio.twiml.messaging_response import MessagingResponse
-from twilio.twiml.voice_response import VoiceResponse, Start, Stream
-from twilio.rest import Client
 from dotenv import load_dotenv
-from elevenlabs.client import ElevenLabs
-from elevenlabs.play import play
-from scipy.io.wavfile import write
 from conversation_manager.conversation_manager import ConversationManager
-import requests
 import base64
-import wave
-import io
-import tempfile
-import uuid
-import websockets  # 👈 required for ElevenLabs streaming
 from pathlib import Path
 from fastapi import HTTPException
 from fastapi.responses import PlainTextResponse
 from twilio.twiml.voice_response import VoiceResponse, Start, Stream
-import httpx
 import time
 import audioop
-from pydub import AudioSegment
 import webrtcvad
 
 from eleven_labs_tools import elevenlabs_tools
@@ -123,7 +101,7 @@ async def stream_audio(websocket: WebSocket):
     """Receive Twilio audio and save to a .wav file with better quality."""
     await websocket.accept()
     print("🎧 Twilio stream connected")
-
+    silence_count = 0
     frames = bytearray()
     vad = webrtcvad.Vad(2)  # sensitivity: 0–3 (higher = more aggressive)
     try:
@@ -141,41 +119,35 @@ async def stream_audio(websocket: WebSocket):
                 conversation = ConversationManager(call_sid, business_phone, customer_phone)
 
             if event == "media":
-                THRESHOLD = 30000
-                # Decode audio chunk (Twilio sends base64 μ-law PCM)
-                audio_chunk = base64.b64decode(data["media"]["payload"])
-                audio_chunk = audioop.ulaw2lin(audio_chunk, 2)
-                # Optional: amplify quiet input
-                audio_chunk = audioop.mul(audio_chunk, 2, 3)
-                if len(audio_chunk) == 320 and vad.is_speech(audio_chunk, 8000):
-                    frames.extend(audio_chunk)
-                    last_audio_time = time.time()
-                    print(f"🎤 Speech detected ")
+                payload = base64.b64decode(data["media"]["payload"])
+                frames.extend(payload)
+                pcm_chunk = audioop.ulaw2lin(payload, 2)
+                rms = audioop.rms(pcm_chunk, 2)
+
+                if rms > 500:
+                    silence_count = 0
+                    # keep μ-law for saving
+                    print(f"🎤 Speech detected (RMS={rms})")
                 else:
-                    print(f"🤫 Silence ignored ")
-                    if frames and (time.time() - last_audio_time > 2.0):
-                        print(f"===============   🤫 Silence Is BIG    ====================")
-                        user_input = transcribe_user_input(frames)
-                        frames.clear()
-                        print(f"Customer: {user_input}")
-                        ai_response = await conversation.handle_user_input(user_input)
-                        print(f"AI: {ai_response}")
-                        talk(call_sid, ai_response)
+                    silence_count += 1
+                    print(f"🤫 {silence_count} Silence (RMS={rms})")
+
+                if silence_count > 50:
+                    silence_count = 0
+                    print("=============== 🤫 Silence gap reached ===============")
+                    text = transcribe_user_input(frames)
+                    print(f"User: {text}")
+                    frames.clear()
+                    ai_response = await conversation.handle_user_input(text)
+                    print(f"AI: {ai_response}")
+                    talk(call_sid, ai_response)
 
             elif event == "stop":
                 print("🛑 Stream stopped — saving audio...")
+                twilio_tools.save_twilio_audio(frames)
 
     except WebSocketDisconnect:
         print("❌ Twilio disconnected before stop event")
-
-def transcribe_user_input(frames):
-    file_path = twilio_tools.save_twilio_audio(frames)
-    user_input = elevenlabs_tools.transcribe_elevenlabs(file_path)
-    return user_input
-
-def talk(call_sid, text):
-    audio_url = elevenlabs_tools.elevenlabs_tts_to_wav(text)
-    twilio_tools.talk(call_sid, audio_url)
 
 # ✅ NEW ENDPOINT — handles call end/hangup
 @app.post("/call-events", response_class=PlainTextResponse)
@@ -201,6 +173,15 @@ async def call_events(request: Request):
     except Exception as e:
         logger.error(f"❌ Error in /call-events: {str(e)}", exc_info=True)
         return PlainTextResponse("Error", status_code=500)
+
+def transcribe_user_input(frames):
+    file_path = twilio_tools.save_twilio_audio(frames)
+    user_input = elevenlabs_tools.transcribe_elevenlabs(file_path)
+    return user_input['text']
+
+def talk(call_sid, text):
+    audio_url = elevenlabs_tools.elevenlabs_tts_to_wav(text)
+    twilio_tools.talk(call_sid, audio_url)
 
 # ---------- RUN ----------
 if __name__ == "__main__":
