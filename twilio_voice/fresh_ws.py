@@ -205,17 +205,45 @@ async def stream_audio(websocket: WebSocket):
             del active_calls[call_sid]
         await websocket.close()
 
+
+
+
+
+# Update the process_audio_buffer function
 async def process_audio_buffer(call_sid: str, call_state: CallState):
     """Process the audio buffer and generate a response"""
+    # Add this constant near the top with other constants
+    MIN_AUDIO_LENGTH_MS = 500  # Minimum audio length in milliseconds to process
     try:
-        if not call_state.audio_buffer:
+        # Skip if buffer is too small (less than MIN_AUDIO_LENGTH_MS of audio)
+        # 8000 Hz * 2 bytes per sample * (MIN_AUDIO_LENGTH_MS / 1000) seconds
+        min_buffer_size = int(8000 * 2 * (MIN_AUDIO_LENGTH_MS / 1000))
+
+        if not call_state.audio_buffer or len(call_state.audio_buffer) < min_buffer_size:
+            logger.debug("Skipping processing: Audio buffer too small or empty")
             return
 
         # Save and transcribe the audio
         audio_data = call_state.audio_buffer.copy()
         call_state.audio_buffer = bytearray()  # Clear buffer
 
+        # Check if audio contains more than just silence
+        pcm_data = audioop.ulaw2lin(audio_data, 2)
+        rms = audioop.rms(pcm_data, 2)
+
+        if rms < SILENCE_THRESHOLD:
+            logger.debug("Skipping processing: Audio is below silence threshold")
+            return
+
         file_path = twilio_tools.save_twilio_audio(audio_data)
+
+        # Verify the file was created and has content
+        if not os.path.exists(file_path) or os.path.getsize(file_path) == 0:
+            logger.warning(f"Empty audio file was not created: {file_path}")
+            return
+
+        logger.info(f"Processing audio file: {file_path} (size: {len(audio_data)} bytes, RMS: {rms})")
+
         transcription = eleven_labs_tools.transcribe_elevenlabs(file_path)
 
         if transcription and 'text' in transcription and transcription['text'].strip():
