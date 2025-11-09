@@ -235,16 +235,16 @@ async def process_audio_buffer(call_sid: str, call_state: CallState):
             logger.debug("Skipping processing: Audio is below silence threshold")
             return
 
-        file_path = twilio_tools.save_twilio_audio(audio_data)
+        file_name = twilio_tools.save_twilio_audio(audio_data)
 
-        # Verify the file was created and has content
-        if not os.path.exists(file_path) or os.path.getsize(file_path) == 0:
-            logger.warning(f"Empty audio file was not created: {file_path}")
-            return
+        # # Verify the file was created and has content
+        # if not os.path.exists(file_path) or os.path.getsize(file_path) == 0:
+        #     logger.warning(f"Empty audio file was not created: {file_path}")
+        #     return
 
-        logger.info(f"Processing audio file: {file_path} (size: {len(audio_data)} bytes, RMS: {rms})")
+        logger.info(f"Processing audio file: {file_name} (size: {len(audio_data)} bytes, RMS: {rms})")
 
-        transcription = eleven_labs_tools.transcribe_elevenlabs(file_path)
+        transcription = eleven_labs_tools.transcribe_elevenlabs(file_name)
 
         if transcription and 'text' in transcription and transcription['text'].strip():
             user_text = transcription['text'].strip()
