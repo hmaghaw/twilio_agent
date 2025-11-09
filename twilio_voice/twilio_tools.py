@@ -27,23 +27,16 @@ class TwilioTools:
         filename = f"{timestamp}.wav"
         file_path = f"{self.audio_files_path}/{filename}"
 
-        # 🔁 Convert μ-law (8-bit) → linear PCM16
-        pcm_frames = audioop.ulaw2lin(frames, 2)  # 2 bytes/sample = 16-bit
+        # Decode μ-law → 16-bit PCM once here
+        pcm_frames = audioop.ulaw2lin(frames, 2)
 
-        # 📝 Write WAV header with proper parameters
         with wave.open(file_path, "wb") as wf:
-            wf.setnchannels(1)  # mono
-            wf.setsampwidth(2)  # 16-bit PCM
-            wf.setframerate(8000)  # Twilio audio rate
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(8000)
             wf.writeframes(pcm_frames)
 
-        print(f"✅ Saved high-quality audio: {file_path}")
-        filename = filename.replace(".wav", "_16k.wav")
-        output_path = f"{self.audio_files_path}/{filename}"
-        audio = AudioSegment.from_wav(file_path)
-        audio = audio.set_frame_rate(16000).set_channels(1).set_sample_width(2)
-        audio.export(output_path, format="wav")
-        print(f"🔄 Resampled to 16kHz: {output_path}")
+        print(f"✅ Saved clean audio: {file_path}")
 
         return filename
 
