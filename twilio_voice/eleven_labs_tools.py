@@ -1,14 +1,18 @@
 import os
 import requests
 from dotenv import load_dotenv
+import uuid
+import logging
 
 load_dotenv()
 ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY")
 VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"  # Default voice ID
 MODEL_ID = "eleven_multilingual_v2"
 TWILIO_URL = os.getenv('TWILIO_URL')
-import uuid
 
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
 class ElevenLabsTools():
     def __init__(self):
         self.audio_files_path = self.get_audio_files_path()
@@ -18,7 +22,7 @@ class ElevenLabsTools():
         audio_files_path = os.path.join(base_dir, "audio").replace("\\", "/")
         return audio_files_path
 
-    def transcribe_elevenlabs(self, file_name: str) -> str:
+    def transcribe_elevenlabs(self, file_name: str) -> dict:
         """
         Send a WAV file to ElevenLabs Speech-to-Text and return the transcribed text.
         """
@@ -108,5 +112,5 @@ eleven_labs_tools = ElevenLabsTools()
 # text = e.transcribe_elevenlabs("el_tts_2e65f46afb0f47afbd4f3b4a18b7c07d.wav")
 # print(text)
 if __name__ == "__main__":
-    fileuri = elevenlabs_tools.elevenlabs_tts_to_wav("Mishmesh is a nice cat!")
+    fileuri = eleven_labs_tools.elevenlabs_tts_to_wav("Mishmesh is a nice cat!")
     print(fileuri)
