@@ -73,7 +73,14 @@ class TwilioTools:
             wf.setframerate(8000)
             wf.writeframes(pcm_frames)
 
-        print(f"✅ Saved clean audio: {file_path}")
+        print(f"✅ Saved high-quality audio: {file_path}")
+        filename = filename.replace(".wav", "_16k.wav")
+        output_path = f"{self.audio_files_path}/{filename}"
+        audio = AudioSegment.from_wav(file_path)
+        audio = audio.set_frame_rate(16000).set_channels(1).set_sample_width(2)
+        audio.export(output_path, format="wav")
+        print(f"🔄 Resampled to 16kHz: {output_path}")
+
 
         return filename
 
