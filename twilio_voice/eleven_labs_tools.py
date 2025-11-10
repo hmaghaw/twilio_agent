@@ -104,7 +104,7 @@ class ElevenLabsTools():
         return file_uri
 
 
-elevenlabs_tools = ElevenLabsTools()
+eleven_labs_tools = ElevenLabsTools()
 # text = e.transcribe_elevenlabs("el_tts_2e65f46afb0f47afbd4f3b4a18b7c07d.wav")
 # print(text)
 if __name__ == "__main__":

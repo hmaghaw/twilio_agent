@@ -4,19 +4,56 @@ from datetime import datetime, timezone
 import audioop
 import wave
 from pydub import AudioSegment
+from dotenv import load_dotenv
+import logging
+from twilio.twiml.voice_response import VoiceResponse
+from twilio.twiml.voice_response import VoiceResponse, Start, Stream
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
 
+load_dotenv()
 twilio_client = Client(
     os.getenv('TWILIO_ACCOUNT_SID'),
     os.getenv('TWILIO_AUTH_TOKEN')
 )
+TWILIO_URL = os.getenv('TWILIO_URL')
 
 class TwilioTools:
     def __init__(self):
         base_dir = os.path.dirname(__file__)
         self.audio_files_path = os.path.join(base_dir, "audio").replace("\\", "/")
 
-    def talk(self, call_sid, audio_url):
-        twilio_client.calls(call_sid).update(url=audio_url, method="GET")
+    def talk(self, call_sid, audio_url, call_state=None):
+        """Play an audio file to an active call using TwiML Play verb"""
+        if call_state is None:
+            logger.error("Call state is required")
+            return False
+
+        try:
+            # Create a new response that includes both the audio and reconnects the WebSocket
+            response = VoiceResponse()
+
+            # Play the audio
+            response.play(audio_url)
+
+            # Reconnect the WebSocket stream
+            start = Start()
+            stream = Stream(url=f"wss://{os.getenv('TWILIO_URL')}/stream")
+            stream.parameter(name="call_sid", value=call_sid)
+            start.append(stream)
+            response.append(start)
+
+            # Keep the call open
+            response.pause(length=600)  # 10 minutes max
+
+            # Update the call with the new TwiML
+            twilio_client.calls(call_sid).update(
+                twiml=str(response)
+            )
+            return True
+        except Exception as e:
+            logger.error(f"Error in talk(): {e}")
+            return False
 
     def save_twilio_audio(self, frames: bytearray):
         """

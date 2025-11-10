@@ -51,9 +51,17 @@ class CallState(BaseModel):
     call_sid: Optional[str] = None
     business_phone: Optional[str] = None
     customer_phone: Optional[str] = None
+    voice_response: Any = None  # Will store VoiceResponse instance
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    def __init__(self, **data):
+        super().__init__(**data)
+        from twilio.twiml.voice_response import VoiceResponse
+        self.voice_response = VoiceResponse()
 
     # Pydantic v2 config
-    model_config = ConfigDict(arbitrary_types_allowed=True)
+
 
 # Store active calls
 active_calls: Dict[str, CallState] = {}
@@ -97,25 +105,23 @@ async def voice(request: Request):
     )
     active_calls[call_sid] = call_state
 
-    voice_response = VoiceResponse()
-
     # Play initial greeting
     greeting_url = eleven_labs_tools.elevenlabs_tts_to_wav(
         "Thank you for calling. How can I help you today?"
     )
-    voice_response.play(greeting_url)
+    call_state.voice_response.play(greeting_url)
 
     # Start WebSocket stream
     start = Start()
     stream = Stream(url=f"wss://{TWILIO_URL}/stream")
     stream.parameter(name="call_sid", value=call_sid)
     start.append(stream)
-    voice_response.append(start)
+    call_state.voice_response.append(start)
 
     # Keep call open
-    voice_response.pause(length=600)  # 10 minutes max
+    call_state.voice_response.pause(length=600)  # 10 minutes max
 
-    return str(voice_response)
+    return str(call_state.voice_response)
 
 @app.websocket("/stream")
 async def stream_audio(websocket: WebSocket):
@@ -253,11 +259,11 @@ async def process_audio_buffer(call_sid: str, call_state: CallState):
             # Get AI response if we have a conversation manager
             if call_state.conversation:
                 ai_response = await call_state.conversation.handle_user_input(user_text)
-
+                logger.info(f"AI Response: {ai_response}")
                 # Convert response to speech
                 if ai_response:
                     audio_url = eleven_labs_tools.elevenlabs_tts_to_wav(ai_response)
-                    twilio_tools.talk(call_sid, audio_url)
+                    twilio_tools.talk(call_sid, audio_url, call_state)
             else:
                 logger.warning(f"No conversation manager for call {call_sid}")
 

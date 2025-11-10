@@ -136,11 +136,13 @@ async def stream_audio(websocket: WebSocket):
                     silence_count = 0
                     print("=============== 🤫 Silence gap reached ===============")
                     text = transcribe_user_input(frames)
-                    print(f"User: {text}")
-                    frames.clear()
-                    ai_response = await conversation.handle_user_input(text)
-                    print(f"AI: {ai_response}")
-                    talk(call_sid, ai_response)
+                    if len(text.strip()) > 0:
+                        print(f"User: {text}")
+                        frames.clear()
+                        ai_response = await conversation.handle_user_input(text)
+                        print(f"AI: {ai_response}")
+                        talk(call_sid, ai_response)
+                        
 
             elif event == "stop":
                 print("🛑 Stream stopped — saving audio...")
@@ -173,6 +175,22 @@ async def call_events(request: Request):
     except Exception as e:
         logger.error(f"❌ Error in /call-events: {str(e)}", exc_info=True)
         return PlainTextResponse("Error", status_code=500)
+
+
+@app.get("/twiml/play/{audio_url:path}")
+async def twiml_play(audio_url: str):
+    """Endpoint that returns TwiML XML to play audio"""
+    response = VoiceResponse()
+    response.play(audio_url)
+
+    # Optionally resume streaming after playback:
+    start = Start()
+    stream = Stream(url=f"wss://{TWILIO_URL}/stream")
+    start.append(stream)
+    response.append(start)
+
+    return str(response)
+
 
 def transcribe_user_input(frames):
     file_path = twilio_tools.save_twilio_audio(frames)
