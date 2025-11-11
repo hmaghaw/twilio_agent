@@ -103,7 +103,6 @@ async def stream_audio(websocket: WebSocket):
     print("🎧 Twilio stream connected")
     silence_count = 0
     frames = bytearray()
-    vad = webrtcvad.Vad(2)  # sensitivity: 0–3 (higher = more aggressive)
     try:
         while True:
             msg = await websocket.receive_text()
@@ -125,7 +124,7 @@ async def stream_audio(websocket: WebSocket):
                 rms = audioop.rms(pcm_chunk, 2)
 
                 if rms > 500:
-                    silence_count = 0
+                    #silence_count = 0
                     # keep μ-law for saving
                     print(f"🎤 Speech detected (RMS={rms})")
                 else:
@@ -136,13 +135,13 @@ async def stream_audio(websocket: WebSocket):
                     silence_count = 0
                     print("=============== 🤫 Silence gap reached ===============")
                     text = transcribe_user_input(frames)
+                    frames = bytearray()
                     if len(text.strip()) > 0:
                         print(f"User: {text}")
-                        frames.clear()
                         ai_response = await conversation.handle_user_input(text)
                         print(f"AI: {ai_response}")
                         talk(call_sid, ai_response)
-                        
+
 
             elif event == "stop":
                 print("🛑 Stream stopped — saving audio...")

@@ -6,7 +6,8 @@ import logging
 
 load_dotenv()
 ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY")
-VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"  # Default voice ID
+#VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"  # Default voice ID
+VOICE_ID = "ocqVw6LVSdCxCra4XhMH"  # Default voice ID
 MODEL_ID = "eleven_multilingual_v2"
 TWILIO_URL = os.getenv('TWILIO_URL')
 

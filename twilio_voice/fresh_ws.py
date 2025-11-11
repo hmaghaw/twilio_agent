@@ -51,17 +51,9 @@ class CallState(BaseModel):
     call_sid: Optional[str] = None
     business_phone: Optional[str] = None
     customer_phone: Optional[str] = None
-    voice_response: Any = None  # Will store VoiceResponse instance
-
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-
-    def __init__(self, **data):
-        super().__init__(**data)
-        from twilio.twiml.voice_response import VoiceResponse
-        self.voice_response = VoiceResponse()
 
     # Pydantic v2 config
-
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
 # Store active calls
 active_calls: Dict[str, CallState] = {}
@@ -95,15 +87,19 @@ async def voice(request: Request):
     call_sid = form_data.get('CallSid')
     business_phone = form_data.get('Called')
     customer_phone = form_data.get('Caller')
+    voice_response = VoiceResponse()
 
     # Initialize call state
     call_state = CallState(
         call_sid=call_sid,
         business_phone=business_phone,
         customer_phone=customer_phone,
-        conversation=ConversationManager(call_sid, business_phone, customer_phone)
+        conversation=ConversationManager(call_sid, business_phone, customer_phone),
+        voice_response=None
     )
     active_calls[call_sid] = call_state
+
+    call_statevoice_response = VoiceResponse()
 
     # Play initial greeting
     greeting_url = eleven_labs_tools.elevenlabs_tts_to_wav(
@@ -263,7 +259,7 @@ async def process_audio_buffer(call_sid: str, call_state: CallState):
                 # Convert response to speech
                 if ai_response:
                     audio_url = eleven_labs_tools.elevenlabs_tts_to_wav(ai_response)
-                    twilio_tools.talk(call_sid, audio_url, call_state)
+                    twilio_tools.talk(call_sid, audio_url)
             else:
                 logger.warning(f"No conversation manager for call {call_sid}")
 

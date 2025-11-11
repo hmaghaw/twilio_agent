@@ -4,9 +4,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="A working version somehow">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="removed lang detect">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ngrok/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/ngrok/docker-compose.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/eleven_labs_tools.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/eleven_labs_tools.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/fresh_ws.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/fresh_ws.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/main_one_direction.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main_one_direction.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/twilio_tools.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/twilio_tools.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -365,22 +368,6 @@
       <workItem from="1761249275279" duration="78824000" />
       <workItem from="1761740851532" duration="66632000" />
       <workItem from="1762206916394" duration="25192000" />
-    </task>
-    <task id="LOCAL-00213" summary="Adopt a generic response_format">
-      <option name="closed" value="true" />
-      <created>1761430629985</created>
-      <option name="number" value="00213" />
-      <option name="presentableId" value="LOCAL-00213" />
-      <option name="project" value="LOCAL" />
-      <updated>1761430629985</updated>
-    </task>
-    <task id="LOCAL-00214" summary="Make the Example generic">
-      <option name="closed" value="true" />
-      <created>1761484795576</created>
-      <option name="number" value="00214" />
-      <option name="presentableId" value="LOCAL-00214" />
-      <option name="project" value="LOCAL" />
-      <updated>1761484795576</updated>
     </task>
     <task id="LOCAL-00215" summary="Clean Code">
       <option name="closed" value="true" />
@@ -758,7 +745,23 @@
       <option name="project" value="LOCAL" />
       <updated>1762780024254</updated>
     </task>
-    <option name="localTasksCounter" value="262" />
+    <task id="LOCAL-00262" summary="Fix noise problem">
+      <option name="closed" value="true" />
+      <created>1762781870071</created>
+      <option name="number" value="00262" />
+      <option name="presentableId" value="LOCAL-00262" />
+      <option name="project" value="LOCAL" />
+      <updated>1762781870071</updated>
+    </task>
+    <task id="LOCAL-00263" summary="removed lang detect">
+      <option name="closed" value="true" />
+      <created>1762782161191</created>
+      <option name="number" value="00263" />
+      <option name="presentableId" value="LOCAL-00263" />
+      <option name="project" value="LOCAL" />
+      <updated>1762782161191</updated>
+    </task>
+    <option name="localTasksCounter" value="264" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -776,8 +779,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Update the language on the go" />
-    <MESSAGE value="Fix updating the language on the go" />
     <MESSAGE value="Change language in main" />
     <MESSAGE value="Cleanup&#10;- Remove comments and print Statements" />
     <MESSAGE value="Remove Unnecessary function calls fro the init" />
@@ -801,7 +802,9 @@
     <MESSAGE value="Make a minimum file size to be saved" />
     <MESSAGE value="Transcribe works" />
     <MESSAGE value="A working version somehow" />
-    <option name="LAST_COMMIT_MESSAGE" value="A working version somehow" />
+    <MESSAGE value="Fix noise problem" />
+    <MESSAGE value="removed lang detect" />
+    <option name="LAST_COMMIT_MESSAGE" value="removed lang detect" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -1022,7 +1025,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$stream.coverage" NAME="stream Coverage Results" MODIFIED="1762438036563" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
     <SUITE FILE_PATH="coverage/windsurf_01$mcp_server.coverage" NAME="restaurant_mcp_server Coverage Results" MODIFIED="1762273919914" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/mcp_server" />
     <SUITE FILE_PATH="coverage/windsurf_01$main_one_direction.coverage" NAME="main_one_direction Coverage Results" MODIFIED="1762713280541" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$fresh_ws.coverage" NAME="fresh_ws Coverage Results" MODIFIED="1762781445279" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$fresh_ws.coverage" NAME="fresh_ws Coverage Results" MODIFIED="1762829410491" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$demo_api_workflow.coverage" NAME="demo_api_workflow Coverage Results" MODIFIED="1749567500451" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$mcp_ws_server.coverage" NAME="mcp_ws_server Coverage Results" MODIFIED="1762277074487" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/mcp_server/mcp_server" />
     <SUITE FILE_PATH="coverage/windsurf_01$conversation.coverage" NAME="conversation Coverage Results" MODIFIED="1762434898103" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />

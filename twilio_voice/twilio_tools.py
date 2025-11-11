@@ -55,33 +55,32 @@ class TwilioTools:
             logger.error(f"Error in talk(): {e}")
             return False
 
-    def save_twilio_audio(self, frames: bytearray):
+    def save_twilio_audio(self, frames: bytearray) -> str:
         """
-        Save Twilio μ-law PCM audio to a clear 16-bit PCM WAV file.
+        Save Twilio μ-law audio to a standard 16-bit PCM WAV file.
+        Converts μ-law to linear PCM while maintaining audio quality.
         """
+        try:
+            timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+            filename = f"call_{timestamp}.wav"
+            file_path = os.path.join(self.audio_files_path, filename)
 
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-        filename = f"{timestamp}.wav"
-        file_path = f"{self.audio_files_path}/{filename}"
+            # Convert μ-law to 16-bit PCM
+            pcm_frames = audioop.ulaw2lin(frames, 2)  # 2 bytes per sample for 16-bit
 
-        # Decode μ-law → 16-bit PCM once here
-        pcm_frames = audioop.ulaw2lin(frames, 2)
+            # Save as 16-bit PCM WAV
+            with wave.open(file_path, "wb") as wf:
+                wf.setnchannels(1)  # Mono
+                wf.setsampwidth(2)  # 16-bit
+                wf.setframerate(8000)  # 8kHz sample rate
+                wf.setcomptype('NONE', 'not compressed')
+                wf.writeframes(pcm_frames)
 
-        with wave.open(file_path, "wb") as wf:
-            wf.setnchannels(1)
-            wf.setsampwidth(2)
-            wf.setframerate(8000)
-            wf.writeframes(pcm_frames)
+            logger.info(f"✅ Saved 16-bit PCM audio: {file_path}")
+            return filename
 
-        print(f"✅ Saved high-quality audio: {file_path}")
-        filename = filename.replace(".wav", "_16k.wav")
-        output_path = f"{self.audio_files_path}/{filename}"
-        audio = AudioSegment.from_wav(file_path)
-        audio = audio.set_frame_rate(16000).set_channels(1).set_sample_width(2)
-        audio.export(output_path, format="wav")
-        print(f"🔄 Resampled to 16kHz: {output_path}")
-
-
-        return filename
+        except Exception as e:
+            logger.error(f"❌ Error saving audio: {e}", exc_info=True)
+            raise
 
 twilio_tools = TwilioTools()
