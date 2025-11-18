@@ -100,26 +100,26 @@ class RestaurantPrompt:
 
 """
 
-    def array_to_comma_and(self, arr):
-        featured = random.sample(arr, 3)
-        result = ""
-        count = 1
-        separator = ""
-        for feature in featured:
-            result += f"{separator}{count}. {feature}"
-            separator = ", "
-            count += 1
-        return result + ' and more!'
+    # def array_to_comma_and(self, arr):
+    #     featured = random.sample(arr, 3)
+    #     result = ""
+    #     count = 1
+    #     separator = ""
+    #     for feature in featured:
+    #         result += f"{separator}{count}. {feature}"
+    #         separator = ", "
+    #         count += 1
+    #     return result + ' and more!'
 
-    def pick_random_item(self):
-        menu = self.menu_data.get("menu", [])
-        if not menu:
-            return {"category": "Sample Category", "name": "Sample Item"}
-        cat = random.choice(menu)
-        if not cat.get("items"):
-            return {"category": cat["category"], "name": "Sample Item"}
-        item = random.choice(cat["items"])
-        return {"category": cat["category"], "name": item["name"]}
+    # def pick_random_item(self):
+    #     menu = self.menu_data.get("menu", [])
+    #     if not menu:
+    #         return {"category": "Sample Category", "name": "Sample Item"}
+    #     cat = random.choice(menu)
+    #     if not cat.get("items"):
+    #         return {"category": cat["category"], "name": "Sample Item"}
+    #     item = random.choice(cat["items"])
+    #     return {"category": cat["category"], "name": item["name"]}
 
 
     def show_menu_data(self):
@@ -500,9 +500,9 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         # ==========================================
         # 1️⃣ CORE CONTEXT
         # ==========================================
-        business_id = self.call_meta['business']['business_id']
-        business_name = self.call_meta['business']['business_name']
-        customer_name = self.call_meta['customer']['first_name']
+        # business_id = self.call_meta['business']['business_id']
+        # business_name = self.call_meta['business']['business_name']
+        # customer_name = self.call_meta['customer']['first_name']
         # ==========================================
         # 4️⃣ INTRODUCTION AND GREETING
         # ==========================================
@@ -565,17 +565,17 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         formatted_date = now.strftime("Date and Time: %A, %Y-%B-%d, %I:%M %p\n\nTimezone: " + timezone)
         return formatted_date
 
-    @log_execution_time
-    def update_system_prompt(self):
-        """
-        Update the system prompt for the current call conversation.
-
-        This method updates the system prompt in the conversation history with the latest
-        call metadata and customer information.
-        """
-        self.call_meta = self.redis_call_manager.get_call_meta()
-        prompt = self.prepare_system_prompt()
-        self.redis_call_manager.update_system_prompt(prompt)
+    # @log_execution_time
+    # def update_system_prompt(self):
+    #     """
+    #     Update the system prompt for the current call conversation.
+    #
+    #     This method updates the system prompt in the conversation history with the latest
+    #     call metadata and customer information.
+    #     """
+    #     self.call_meta = self.redis_call_manager.get_call_meta()
+    #     prompt = self.prepare_system_prompt()
+    #     self.redis_call_manager.update_system_prompt(prompt)
 
     def dispatch_function_call(self, func_call):
         """
