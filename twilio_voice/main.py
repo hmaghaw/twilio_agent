@@ -11,6 +11,15 @@ from geventwebsocket import WebSocketApplication, Resource
 import logging
 import json
 from twilio.twiml.voice_response import VoiceResponse
+import os
+import base64
+import audioop
+import wave
+from datetime import datetime
+
+AUDIO_DIR = "recordings"
+os.makedirs(AUDIO_DIR, exist_ok=True)
+
 
 # Flask app for HTTP routes
 app = Flask(__name__)
@@ -45,33 +54,54 @@ def twiml():
 # WebSocket HANDLER (NO FLASK ROUTE)
 # ---------------------------------------------------------
 class TwilioMediaStream(WebSocketApplication):
-
     def on_open(self):
+        self.audio_buffer = bytearray()
         log.info("WebSocket connected from Twilio")
 
     def on_message(self, message):
         if message is None:
             return
 
-        data = json.loads(message)
+        try:
+            data = json.loads(message)
+        except Exception:
+            log.warning("Non-JSON frame received — skipping")
+            return
+
         event = data.get("event")
 
-        if event == "connected":
-            log.info("Twilio WS handshake complete")
-
-        elif event == "start":
-            log.info(f"Media stream started: {data}")
+        if event == "start":
+            log.info("Media stream started")
 
         elif event == "media":
-            # You can add audio handling here
-            pass
+            # Extract base64 payload
+            payload = data["media"]["payload"]
+            mulaw_audio = base64.b64decode(payload)
+
+            # Convert μ-law → PCM16
+            pcm = audioop.ulaw2lin(mulaw_audio, 2)
+
+            # Append to buffer
+            self.audio_buffer.extend(pcm)
 
         elif event == "stop":
-            log.info("Call ended")
+            log.info("Twilio ended stream — saving WAV")
+            self.save_wav()
             self.ws.close()
 
-    def on_close(self, reason):
-        log.info(f"WebSocket closed: {reason}")
+    def save_wav(self):
+        """Save buffered audio as a proper WAV file."""
+        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        filename = f"call_{timestamp}.wav"
+        file_path = os.path.join(AUDIO_DIR, filename)
+
+        with wave.open(file_path, "wb") as wf:
+            wf.setnchannels(1)          # mono
+            wf.setsampwidth(2)          # 16-bit PCM
+            wf.setframerate(8000)       # Twilio sample rate
+            wf.writeframes(self.audio_buffer)
+
+        log.info(f"Saved WAV file: {file_path}")
 
 
 # ---------------------------------------------------------
