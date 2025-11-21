@@ -1,5 +1,5 @@
 # ---------------------------------------------------------
-# PATCH FIRST — Required for WS to work
+# PATCH FIRST — Required for WS to work Hany
 # ---------------------------------------------------------
 from gevent import monkey
 monkey.patch_all()
@@ -83,6 +83,9 @@ class TwilioMediaStream(WebSocketApplication):
 
             # Append to buffer
             self.audio_buffer.extend(pcm)
+            if len(self.audio_buffer) > 180000:
+                self.save_wav()
+                self.audio_buffer = bytearray()
 
         elif event == "stop":
             log.info("Twilio ended stream — saving WAV")
