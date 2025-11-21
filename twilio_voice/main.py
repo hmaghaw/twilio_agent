@@ -54,8 +54,12 @@ def twiml():
 # WebSocket HANDLER (NO FLASK ROUTE)
 # ---------------------------------------------------------
 class TwilioMediaStream(WebSocketApplication):
+    SILENCE_THRESHOLD = 200         # RMS threshold
+    SILENCE_FRAMES = 80             # 8 frames ≈ 1 second of silence
     def on_open(self):
         self.audio_buffer = bytearray()
+        self.silence_counter = 0
+        self.segment_index = 1
         log.info("WebSocket connected from Twilio")
 
     def on_message(self, message):
@@ -77,15 +81,25 @@ class TwilioMediaStream(WebSocketApplication):
             # Extract base64 payload
             payload = data["media"]["payload"]
             mulaw_audio = base64.b64decode(payload)
-
             # Convert μ-law → PCM16
             pcm = audioop.ulaw2lin(mulaw_audio, 2)
+            # RMS (volume level)
+            rms = audioop.rms(pcm, 2)
+            # Silence detection
+            if rms < self.SILENCE_THRESHOLD:
+                self.silence_counter += 1
+            else:
+                self.silence_counter = 0
+                # Append to buffer
+                self.audio_buffer.extend(pcm)
 
-            # Append to buffer
-            self.audio_buffer.extend(pcm)
-            if len(self.audio_buffer) > 180000:
-                self.save_wav()
-                self.audio_buffer = bytearray()
+            # If silence period reached → split file
+            if self.silence_counter >= self.SILENCE_FRAMES:
+                if len(self.audio_buffer) > 0:
+                    self.save_wav()
+                    self.audio_buffer = bytearray()
+                    self.segment_index += 1
+                self.silence_counter = 0
 
         elif event == "stop":
             log.info("Twilio ended stream — saving WAV")
@@ -95,7 +109,7 @@ class TwilioMediaStream(WebSocketApplication):
     def save_wav(self):
         """Save buffered audio as a proper WAV file."""
         timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-        filename = f"call_{timestamp}.wav"
+        filename = f"call_{timestamp}_{self.segment_index}.wav"
         file_path = os.path.join(AUDIO_DIR, filename)
 
         with wave.open(file_path, "wb") as wf:
