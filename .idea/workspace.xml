@@ -4,11 +4,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Transcribe correctly with 11labs">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="A workin version with no reply in voice">
       <change afterPath="$PROJECT_DIR$/twilio_voice/ai_tools.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/conversation_manager/redis_call_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/redis_call_manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/Dockerfile" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -65,82 +69,82 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Docker.docker-compose.yml.app: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.db: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.ngrok: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.redis: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.redis_ui: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.redisinsight: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.twilio_voice: Compose Deployment.executor": "Run",
-    "Docker.ngrok.ngrok: Compose Deployment.executor": "Run",
-    "Docker.ngrok: Compose Deployment (1).executor": "Run",
-    "Docker.ngrok: Compose Deployment.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python tests.Python tests in dummy.py.executor": "Run",
-    "Python tests.Python tests in test_businesses.py.executor": "Run",
-    "Python tests.Python tests in ws-test.py.executor": "Run",
-    "Python tests.Python tests in ws-try.py.executor": "Run",
-    "Python.ai_time_tool.executor": "Run",
-    "Python.api_demo.executor": "Debug",
-    "Python.api_tools.executor": "Run",
-    "Python.app.executor": "Run",
-    "Python.chat_cli.executor": "Run",
-    "Python.conversation.executor": "Run",
-    "Python.conversation_manager (1).executor": "Debug",
-    "Python.conversation_manager.executor": "Debug",
-    "Python.create_env_file.executor": "Run",
-    "Python.demo_api_workflow.executor": "Debug",
-    "Python.dummy (1).executor": "Run",
-    "Python.dummy (2).executor": "Run",
-    "Python.dummy.executor": "Run",
-    "Python.eleven_labs_chat.executor": "Run",
-    "Python.eleven_labs_tools.executor": "Run",
-    "Python.eleven_labs_websocket.executor": "Run",
-    "Python.example.executor": "Run",
-    "Python.fresh_ws.executor": "Debug",
-    "Python.main (1).executor": "Run",
-    "Python.main.executor": "Debug",
-    "Python.main_bidirectional.executor": "Run",
-    "Python.main_one_direction.executor": "Run",
-    "Python.main_with_elevenlabs.executor": "Run",
-    "Python.mcp_server.executor": "Run",
-    "Python.mcp_ws_server.executor": "Run",
-    "Python.multi_context_websocket.executor": "Debug",
-    "Python.restaurant_mcp_server.executor": "Run",
-    "Python.speach_to_text.executor": "Run",
-    "Python.stream.executor": "Run",
-    "Python.test_businesses.executor": "Run",
-    "Python.text_to_speach.executor": "Run",
-    "Python.twilio_voice_bot (1).executor": "Debug",
-    "Python.twilio_voice_bot.executor": "Run",
-    "Python.utility (1).executor": "Run",
-    "Python.websocket_server.executor": "Debug",
-    "Python.ws-try.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "WebServerToolWindowPanel.toolwindow.highlight.mappings": "true",
-    "WebServerToolWindowPanel.toolwindow.highlight.symlinks": "true",
-    "WebServerToolWindowPanel.toolwindow.show.date": "false",
-    "WebServerToolWindowPanel.toolwindow.show.permissions": "false",
-    "WebServerToolWindowPanel.toolwindow.show.size": "false",
-    "last_opened_file_path": "C:/Users/HanyE/PycharmProjects/windsurf-01/audio",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "two.files.diff.last.used.file": "C:/Users/HanyE/PycharmProjects/windsurf-01/twilio_voice/main_one_direction.py",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Docker.docker-compose.yml.app: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.db: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.ngrok: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.redis: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.redis_ui: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.redisinsight: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.twilio_voice: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.ngrok.ngrok: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.ngrok: Compose Deployment (1).executor&quot;: &quot;Run&quot;,
+    &quot;Docker.ngrok: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python tests.Python tests in dummy.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in test_businesses.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in ws-test.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in ws-try.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ai_time_tool.executor&quot;: &quot;Run&quot;,
+    &quot;Python.api_demo.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.api_tools.executor&quot;: &quot;Run&quot;,
+    &quot;Python.app.executor&quot;: &quot;Run&quot;,
+    &quot;Python.chat_cli.executor&quot;: &quot;Run&quot;,
+    &quot;Python.conversation.executor&quot;: &quot;Run&quot;,
+    &quot;Python.conversation_manager (1).executor&quot;: &quot;Debug&quot;,
+    &quot;Python.conversation_manager.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.create_env_file.executor&quot;: &quot;Run&quot;,
+    &quot;Python.demo_api_workflow.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.dummy (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.dummy (2).executor&quot;: &quot;Run&quot;,
+    &quot;Python.dummy.executor&quot;: &quot;Run&quot;,
+    &quot;Python.eleven_labs_chat.executor&quot;: &quot;Run&quot;,
+    &quot;Python.eleven_labs_tools.executor&quot;: &quot;Run&quot;,
+    &quot;Python.eleven_labs_websocket.executor&quot;: &quot;Run&quot;,
+    &quot;Python.example.executor&quot;: &quot;Run&quot;,
+    &quot;Python.fresh_ws.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.main (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.main.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.main_bidirectional.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main_one_direction.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main_with_elevenlabs.executor&quot;: &quot;Run&quot;,
+    &quot;Python.mcp_server.executor&quot;: &quot;Run&quot;,
+    &quot;Python.mcp_ws_server.executor&quot;: &quot;Run&quot;,
+    &quot;Python.multi_context_websocket.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.restaurant_mcp_server.executor&quot;: &quot;Run&quot;,
+    &quot;Python.speach_to_text.executor&quot;: &quot;Run&quot;,
+    &quot;Python.stream.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_businesses.executor&quot;: &quot;Run&quot;,
+    &quot;Python.text_to_speach.executor&quot;: &quot;Run&quot;,
+    &quot;Python.twilio_voice_bot (1).executor&quot;: &quot;Debug&quot;,
+    &quot;Python.twilio_voice_bot.executor&quot;: &quot;Run&quot;,
+    &quot;Python.utility (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.websocket_server.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.ws-try.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.highlight.mappings&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.highlight.symlinks&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.date&quot;: &quot;false&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.permissions&quot;: &quot;false&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.size&quot;: &quot;false&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/HanyE/PycharmProjects/windsurf-01/audio&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;two.files.diff.last.used.file&quot;: &quot;C:/Users/HanyE/PycharmProjects/windsurf-01/twilio_voice/main_one_direction.py&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   },
-  "keyToStringList": {
-    "DatabaseDriversLRU": [
-      "mysql"
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;mysql&quot;
     ]
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\audio" />
@@ -366,14 +370,7 @@
       <workItem from="1762977195923" duration="4228000" />
       <workItem from="1763039509567" duration="15381000" />
       <workItem from="1763472245143" duration="2025000" />
-    </task>
-    <task id="LOCAL-00224" summary="Streamline language switch">
-      <option name="closed" value="true" />
-      <created>1761670185958</created>
-      <option name="number" value="00224" />
-      <option name="presentableId" value="LOCAL-00224" />
-      <option name="project" value="LOCAL" />
-      <updated>1761670185958</updated>
+      <workItem from="1763844915295" duration="1440000" />
     </task>
     <task id="LOCAL-00225" summary="Structure the prompt">
       <option name="closed" value="true" />
@@ -759,7 +756,15 @@
       <option name="project" value="LOCAL" />
       <updated>1763757609982</updated>
     </task>
-    <option name="localTasksCounter" value="273" />
+    <task id="LOCAL-00273" summary="A workin version with no reply in voice">
+      <option name="closed" value="true" />
+      <created>1763835670898</created>
+      <option name="number" value="00273" />
+      <option name="presentableId" value="LOCAL-00273" />
+      <option name="project" value="LOCAL" />
+      <updated>1763835670898</updated>
+    </task>
+    <option name="localTasksCounter" value="274" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -777,7 +782,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Add simulation file for testing elevenlabs" />
     <MESSAGE value="Talking in both directions" />
     <MESSAGE value="Eleven labs didrtectional with auto detect to silence" />
     <MESSAGE value="Adding eleven labs ws" />
@@ -802,7 +806,8 @@
     <MESSAGE value="Split files by silence periods" />
     <MESSAGE value="Update the creator of .env" />
     <MESSAGE value="Transcribe correctly with 11labs" />
-    <option name="LAST_COMMIT_MESSAGE" value="Transcribe correctly with 11labs" />
+    <MESSAGE value="A workin version with no reply in voice" />
+    <option name="LAST_COMMIT_MESSAGE" value="A workin version with no reply in voice" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -824,12 +829,12 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>240</line>
+          <line>172</line>
           <option name="timeStamp" value="266" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>518</line>
+          <line>450</line>
           <option name="timeStamp" value="267" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -849,17 +854,17 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>476</line>
+          <line>408</line>
           <option name="timeStamp" value="283" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>475</line>
+          <line>407</line>
           <option name="timeStamp" value="284" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>90</line>
+          <line>85</line>
           <option name="timeStamp" value="299" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -874,7 +879,7 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>184</line>
+          <line>116</line>
           <option name="timeStamp" value="435" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -914,32 +919,32 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>424</line>
+          <line>356</line>
           <option name="timeStamp" value="494" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>410</line>
+          <line>342</line>
           <option name="timeStamp" value="495" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>359</line>
+          <line>291</line>
           <option name="timeStamp" value="496" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>375</line>
+          <line>307</line>
           <option name="timeStamp" value="497" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>520</line>
+          <line>452</line>
           <option name="timeStamp" value="498" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>394</line>
+          <line>326</line>
           <option name="timeStamp" value="500" />
         </line-breakpoint>
       </breakpoints>

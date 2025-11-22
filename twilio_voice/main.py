@@ -22,6 +22,9 @@ from elevenlabs.client import ElevenLabs
 import redis
 from openai import OpenAI
 import httpx
+from pydub import AudioSegment
+import time
+import numpy as np, base64, audioop, json, time
 
 AUDIO_DIR = "recordings"
 os.makedirs(AUDIO_DIR, exist_ok=True)
@@ -72,6 +75,9 @@ log.info(f"ELEVENLABS_API_KEY: {ELEVENLABS_API_KEY}")
 eleven_client = ElevenLabs(api_key=ELEVENLABS_API_KEY)
 voice_response = None
 
+VOICE_ID = "OFHP1Qg30FPoNfkUFFlA"
+MODEL_ID = "eleven_flash_v2_5"
+
 from ai_tools import ai_tools
 # ---------------------------------------------------------
 # TwiML ENDPOINT (HTTP ONLY)
@@ -89,7 +95,10 @@ def twiml():
     print(f"Caller  = {customer_phone}")
     print(f"Called  = {business_phone}")
 
-    conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
+    conversation = ConversationManager(openai_client = openai_client,
+                                       redis_pool = redis_pool,
+                                       call_sid=call_sid,
+                                       business_phone=business_phone,
                                        customer_phone=customer_phone)
 
     voice_response = VoiceResponse()
@@ -97,7 +106,8 @@ def twiml():
     voice_response.say(ai_tools.first_message())
 
     voice_response.start().stream(
-        url="wss://twilio-websocket.polydial.com/stream"
+        url="wss://twilio-websocket.polydial.com/stream",
+        track="both_tracks"  # ✅ absolutely required
     )
 
     voice_response.pause(length=3600)
@@ -122,6 +132,7 @@ class TwilioMediaStream(WebSocketApplication):
         self.call_sid = None
         self.from_number = None
         self.to_number = None
+        self.stream_sid = None  # 👈 ADD THIS
         log.info("WebSocket connected from Twilio")
 
     def on_message(self, message):
@@ -140,9 +151,12 @@ class TwilioMediaStream(WebSocketApplication):
             log.info("Media stream started")
             start = data.get("start", {})
             self.call_sid = start.get("callSid")
+            self.stream_sid = start.get("streamSid")  # 👈 CAPTURE THIS
 
             log.info(f"Start Event:")
             log.info(f"  CallSid = {self.call_sid}")
+            log.info(f"  StreamSid = {self.stream_sid}")
+            self.play_test_tone()
 
         elif event == "media":
             # Extract base64 payload
@@ -168,8 +182,11 @@ class TwilioMediaStream(WebSocketApplication):
                     #self.save_wav()
                     user_input = self.transcribe_segment()
                     log.info(f"📝 Segment {self.segment_index} : {user_input}")
-                    ai_response = conversation.handle_user_input(user_input)
-                    log.info(f"📝 AI Response : {ai_response}")
+                    if user_input is not None:
+                        ai_response = conversation.handle_user_input(user_input)
+                        log.info(f"📝 AI Response : {ai_response}")
+                        self.play_tts_to_twilio(ai_response)
+
                     self.audio_buffer = bytearray()
                     self.segment_index += 1
                 self.silence_counter = 0
@@ -235,6 +252,88 @@ class TwilioMediaStream(WebSocketApplication):
 
         log.info(f"Saved WAV file: {file_path}")
 
+    def play_tts_to_twilio(self, text):
+        log.info(f"🎤 Generating and streaming TTS to Twilio: {text}")
+
+        # 1️⃣ Get TTS audio from ElevenLabs
+        audio_stream = eleven_client.text_to_speech.convert(
+            voice_id=VOICE_ID,
+            model_id=MODEL_ID,
+            text=text
+        )
+        audio_bytes = b"".join(audio_stream)
+
+        # 2️⃣ Decode MP3 → PCM
+        audio = AudioSegment.from_file(BytesIO(audio_bytes), format="mp3")
+
+        # 3️⃣ (Optional) Save the original full-quality WAV for debugging
+        os.makedirs("twilio_voice/recordings", exist_ok=True)
+        ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        debug_path = f"twilio_voice/recordings/tts_{ts}.wav"
+        audio.export(debug_path, format="wav")
+        log.info(f"💾 Saved TTS WAV for debugging: {debug_path}")
+
+        # 4️⃣ Downsample to 8 kHz mono (Twilio format)
+        audio = audio.set_frame_rate(8000).set_channels(1)
+        pcm_bytes = audio.raw_data
+
+        # 5️⃣ Convert PCM → μ-law 8 bit
+        ulaw_bytes = audioop.lin2ulaw(pcm_bytes, 2)
+
+        # 6️⃣ Send in ~20 ms chunks (160 bytes each)
+        samples_per_chunk = 160  # 20 ms @ 8 kHz
+        bytes_per_sample = 1  # μ-law 8 bit
+        chunk_size = samples_per_chunk * bytes_per_sample
+
+        log.info(f"🔊 Streaming {len(ulaw_bytes)} bytes of μ-law audio to Twilio...")
+
+        for i in range(0, len(ulaw_bytes), chunk_size):
+            chunk = ulaw_bytes[i:i + chunk_size]
+            payload = base64.b64encode(chunk).decode("utf-8")
+
+            self.ws.send(json.dumps({
+                "event": "media",
+                "streamSid": self.stream_sid,
+                "track": "outbound",  # 👈 REQUIRED for Twilio to play the audio
+                "media": {"payload": payload}
+            }))
+
+            time.sleep(0.02)  # simulate 20 ms real-time pacing
+
+        # 7️⃣ Optionally mark the end of playback
+        self.ws.send(json.dumps({"event": "mark", "mark": {"name": "tts_done"}}))
+        log.info("✅ Finished sending audio to Twilio.")
+
+    def play_test_tone(self):
+        if not self.stream_sid:
+            log.warning("No streamSid set; cannot send test tone.")
+            return
+
+        log.info("🔔 Playing test tone to Twilio...")
+
+        rate = 8000
+        duration = 1.0
+        freq = 440
+
+        samples = (np.sin(2 * np.pi * np.arange(rate * duration) * freq / rate) * 32767).astype(np.int16)
+        pcm_bytes = samples.tobytes()
+        ulaw_bytes = audioop.lin2ulaw(pcm_bytes, 2)
+
+        for i in range(0, len(ulaw_bytes), 160):
+            chunk = ulaw_bytes[i:i + 160]
+            payload = base64.b64encode(chunk).decode()
+
+            frame = {
+                "event": "media",
+                "streamSid": self.stream_sid,
+                "track": "outbound",  # 👈 IMPORTANT
+                "media": {"payload": payload}
+            }
+
+            self.ws.send(json.dumps(frame))
+            time.sleep(0.02)
+
+        log.info("✅ Finished sending test tone to Twilio.")
 
 # ---------------------------------------------------------
 # COMBINE FLASK + WEBSOCKET ROUTES

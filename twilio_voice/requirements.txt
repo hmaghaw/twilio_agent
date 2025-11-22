@@ -9,6 +9,8 @@ python-multipart>=0.0.5
 requests>=2.31.0
 pytz
 tzdata>=2022.1
+pydub>=0.25.1     # for audio processing and resampling
+
 # Conversation Manager dependencies
 redis>=4.5.0,<5.0.0
 langid>=1.1.6,<2.0.0
@@ -18,6 +20,7 @@ pydantic>=1.10.0,<2.0.0
 boto3>=1.34.0
 botocore>=1.34.0
 
+# Web framework and async server
 Flask==2.0.3
 gevent==22.10.2
 gevent-websocket==0.10.1
@@ -25,5 +28,7 @@ greenlet==2.0.2
 Werkzeug==2.0.3
 flask-socketio==5.3.6
 eventlet==0.33.3
+
+# AI and streaming
 elevenlabs>=1.5.0
 websockets==12.0

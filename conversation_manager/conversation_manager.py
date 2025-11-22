@@ -41,9 +41,9 @@ API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
 
 class ConversationManager():
     @log_execution_time
-    def __init__(self, call_sid, business_phone, customer_phone):
+    def __init__(self, openai_client, redis_pool, call_sid, business_phone, customer_phone):
         # Initialize the CallMeta parent class
-        
+        self.redis_pool = redis_pool
         self.call_sid = call_sid
         self.business_phone = business_phone
         self.customer_phone = customer_phone
@@ -57,6 +57,7 @@ class ConversationManager():
             
         # Initialize RedisCallManager
         self.redis = RedisCallManager(
+            redis_pool = redis_pool,
             call_sid=call_sid,
             business_phone=business_phone,
             customer_phone=customer_phone
@@ -74,13 +75,7 @@ class ConversationManager():
         self.timeout_seconds = int(os.getenv('OPENAI_TIMEOUT_SECONDS', DEFAULT_TIMEOUT_SECONDS))
 
         # Initialize OpenAI client with custom HTTP client for better timeout handling
-        self.client = OpenAI(
-            api_key=self.api_key,
-            http_client=httpx.Client(
-                timeout=httpx.Timeout(self.timeout_seconds, connect=10.0),
-                limits=httpx.Limits(max_keepalive_connections=5, max_connections=10)
-            )
-        )
+        self.client = openai_client
         self.call_meta = self.redis.get_call_meta()
         if not self.call_meta:
             self.call_meta = self.redis.create_call_meta()
@@ -99,70 +94,7 @@ class ConversationManager():
         if not self.call_messages:
             self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
             self.functions = self.extract_openai_function_fields()
-            self.prompt_class = RestaurantPrompt(call_sid, self.call_meta, self.enriched_functions)
-            if False:
-                order = {
-                    "externals_order_id": "DNM1T2X1EPCFE",
-                    "message": "Order created successfully",
-                    "order_data": {
-                        "business_id": 97,
-                        "customer_id": 33,
-                        "items": [
-                            {
-                                "base_price": 13.5,
-                                "item_id": 1163,
-                                "modifiers": [
-                                    {
-
-                                        "modifier_group_id": 131,
-                                        "modifier_id": 378,
-                                        "name": "Tomato Souce",
-                                        "price_delta": 2,
-                                        "quantity": 3
-                                    },
-                                    {
-
-                                        "modifier_group_id": 131,
-                                        "modifier_id": 379,
-                                        "name": "Hummus",
-                                        "price_delta": 2.5,
-                                        "quantity": 1
-                                    },
-                                    {
-
-                                        "modifier_group_id": 131,
-                                        "modifier_id": 377,
-                                        "name": "Cruncy Onion",
-                                        "price_delta": 3,
-                                        "quantity": 4
-                                    }
-                                ],
-                                "name": "Koshary",
-                                "note": "Do not Add Spices",
-                                "options": [],
-                                "price": 40.5,
-                                "quantity": 1
-                            },
-                            {
-                                "base_price": 10.25,
-                                "item_id": 1129,
-                                "modifiers": [],
-                                "name": "Basbousa",
-                                "note": "Extra sweet please",
-                                "options": [],
-                                "price": 10.25,
-                                "quantity": 1
-                            }
-                        ],
-                        "total": 50.75
-                    },
-                    "order_tax": 3.98,
-                    "order_total": 44.25,
-                    "polydial_order_id": 345,
-                    "status": "success"
-                }
-                items = order['order_data']['items']
-                x = self.prompt_class.prepare_invoice_lines(items, "en", False)
+            self.prompt_class = RestaurantPrompt(redis_pool, call_sid, self.call_meta, self.enriched_functions)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.hints = self.prompt_class.prepare_hints()
 
@@ -358,7 +290,6 @@ class ConversationManager():
             Dict containing the AI's response and role
         """
         self.call_messages = self.redis.get_call_conversation()
-        
         if not self.call_messages:
             return {"role": "assistant", "content": "I'm sorry, I couldn't retrieve the conversation history."}
             
@@ -392,7 +323,7 @@ class ConversationManager():
                 if self.business_type == "general":
                     self.prompt_class = GeneralPrompt(self.call_sid, self.call_meta, self.enriched_functions)
                 elif self.business_type == "restaurant":
-                    self.prompt_class = RestaurantPrompt(self.call_sid, self.call_meta, self.enriched_functions)
+                    self.prompt_class = RestaurantPrompt(self.redis_pool, self.call_sid, self.call_meta, self.enriched_functions)
                 # Execute the function call
 
                 result = self.prompt_class.dispatch_function_call(func_call)
@@ -519,16 +450,16 @@ class ConversationManager():
             return response.get("content", "I'm sorry, I couldn't process your request.")
 
     def sync_redis_with_db(self, timestamp, call_status="default", duration=-1, direction="inbound"):
-        redis_call_manager = RedisCallManager(self.call_sid)
+        #redis_call_manager = RedisCallManager(redis_pool=redis_pool, self.call_sid)
         self.call_meta['call_duration'] = duration
         self.call_meta['call_status'] = call_status
         self.call_meta['call_start'] = utils.convert_datetime(timestamp, "America/Toronto")
         self.call_meta['call_end'] = utils.convert_datetime(timestamp, "America/Toronto")
         self.call_meta['direction'] = direction
         self.save_call_meta_to_db(self.call_sid,self.call_meta)
-        redis_call_manager.delete_call_meta()
+        self.redis.delete_call_meta()
         self.save_conversation_to_db(self.call_sid,self.call_messages)
-        redis_call_manager.delete_call_conversation()
+        self.redis.delete_call_conversation()
 
     @log_execution_time
     def save_call_meta_to_db(self, call_sid, meta):

@@ -28,7 +28,7 @@ class RedisCallManager:
     Handles both call metadata and conversation storage in Redis.
     """
     
-    def __init__(self, call_sid: str, business_phone: str = None, customer_phone: str = None, 
+    def __init__(self, redis_pool, call_sid: str, business_phone: str = None, customer_phone: str = None,
                  redis_host: str = None, redis_port: int = None, redis_db: int = None):
         """
         Initialize the RedisCallManager with call details and Redis connection settings.
@@ -53,17 +53,17 @@ class RedisCallManager:
         self.redis_port = redis_port if redis_port is not None else DEFAULT_REDIS_PORT
         self.redis_db = redis_db if redis_db is not None else DEFAULT_REDIS_DB
         
-        # Initialize Redis connection
-        self.redis = redis.Redis(
-            host=self.redis_host,
-            port=self.redis_port,
-            db=self.redis_db,
-            decode_responses=True,
-            socket_connect_timeout=5,  # Add connection timeout
-            socket_timeout=5,          # Add socket timeout
-            retry_on_timeout=True      # Retry on timeout
-        )
-        
+        # # Initialize Redis connection
+        # self.redis = redis.Redis(
+        #     host=self.redis_host,
+        #     port=self.redis_port,
+        #     db=self.redis_db,
+        #     decode_responses=True,
+        #     socket_connect_timeout=5,  # Add connection timeout
+        #     socket_timeout=5,          # Add socket timeout
+        #     retry_on_timeout=True      # Retry on timeout
+        # )
+        self.redis  = redis.Redis(connection_pool=redis_pool)
         # Use provided base_url or fall back to environment variable or default
         self.base_url = API_BASE_URL
         auth_token = utils.generate_jwt_token()
