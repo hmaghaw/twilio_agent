@@ -350,7 +350,7 @@ class ConversationManager():
         return formatted_history
 
     @log_execution_time
-    async def get_ai_response(self):
+    def get_ai_response(self):
         """
         Get a response from the AI based on the current conversation history.
         
@@ -486,7 +486,7 @@ class ConversationManager():
         # Get AI response
         return ai_resp
 
-    async def handle_user_input(self, user_input: str) -> str:
+    def handle_user_input(self, user_input: str) -> str:
         """
         Handle user input and return the appropriate response.
         
@@ -496,7 +496,7 @@ class ConversationManager():
         Returns:
             str: The response to send back to the user
         """
-        ai_response = await self.process_user_input(user_input)
+        ai_response = self.process_user_input(user_input)
         
         if ai_response['role'] == "assistant":
             return ai_response['content']
@@ -515,8 +515,9 @@ class ConversationManager():
             #     return "update_customer_language"
             #
             # Get a follow-up response from the AI
-            response = await self.get_ai_response()
+            response = self.get_ai_response()
             return response.get("content", "I'm sorry, I couldn't process your request.")
+
     def sync_redis_with_db(self, timestamp, call_status="default", duration=-1, direction="inbound"):
         redis_call_manager = RedisCallManager(self.call_sid)
         self.call_meta['call_duration'] = duration
