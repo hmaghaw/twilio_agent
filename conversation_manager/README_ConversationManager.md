@@ -17,8 +17,7 @@ The `ConversationManager` class manages a call-based conversation history with a
 from conversation_manager import ConversationManager
 
 manager = ConversationManager(call_sid="CALL_SID_HERE")
-response = manager.process_user_input("Hello, how are you?")
-print(response)
+
 ```
 
 ---

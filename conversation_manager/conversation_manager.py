@@ -388,35 +388,6 @@ class ConversationManager():
             logger.error(f"Unexpected error in update_customer_language: {str(e)}")
             return "An unexpected error occurred while updating the language"
 
-    def process_user_input(self, user_input: str, source="voice") -> Dict:
-        """
-        Process user input, detect language, and return the AI's response.
-        
-        Args:
-            user_input: The user's input message
-            
-        Returns:
-            Dict containing the AI's response and role
-        """
-        if source == "text":
-            # Detect language and update if necessary
-            langid.set_languages(self.supported_languages)
-            language, confidence = langid.classify(user_input)
-
-            if self.call_meta['customer'].get('language') != language:
-                if language in self.supported_languages:
-                    self.update_customer_language(language)
-                    self.call_meta['customer']['language'] = language
-                    self.prompt_class.set_call_meta(self.call_meta)
-                    prompt = self.prompt_class.prepare_system_prompt()
-                    self.redis.update_system_prompt(prompt)
-        
-        # Add user message to conversation
-        self.redis.add_call_conversation(role="user", content=user_input)
-        ai_resp = self.get_ai_response()
-        # Get AI response
-        return ai_resp
-
     def handle_user_input(self, user_input: str) -> str:
         """
         Handle user input and return the appropriate response.
@@ -427,7 +398,8 @@ class ConversationManager():
         Returns:
             str: The response to send back to the user
         """
-        ai_response = self.process_user_input(user_input)
+        self.redis.add_call_conversation(role="user", content=user_input)
+        ai_response = self.get_ai_response()
         
         if ai_response['role'] == "assistant":
             return ai_response['content']
@@ -448,6 +420,7 @@ class ConversationManager():
             # Get a follow-up response from the AI
             response = self.get_ai_response()
             return response.get("content", "I'm sorry, I couldn't process your request.")
+        return ""
 
     def sync_redis_with_db(self, timestamp, call_status="default", duration=-1, direction="inbound"):
         #redis_call_manager = RedisCallManager(redis_pool=redis_pool, self.call_sid)
