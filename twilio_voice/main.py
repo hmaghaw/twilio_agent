@@ -2,6 +2,7 @@
 # PATCH FIRST — Required for WS to work Hany
 # ---------------------------------------------------------
 from gevent import monkey
+import gevent
 monkey.patch_all()
 from pathlib import Path
 from flask import Flask, request, Response
@@ -130,6 +131,7 @@ def twiml():
 class TwilioMediaStream(WebSocketApplication):
     SILENCE_THRESHOLD = 200         # RMS threshold
     SILENCE_FRAMES = 80             # 8 frames ≈ 1 second of silence
+    INTERRUPT_THRESHOLD = 30  # 🟢 ADDED (low threshold for barge-in)
     def on_open(self):
         self.audio_buffer = bytearray()
         self.silence_counter = 0
@@ -138,6 +140,10 @@ class TwilioMediaStream(WebSocketApplication):
         self.from_number = None
         self.to_number = None
         self.stream_sid = None  # 👈 ADD THIS
+        # AI speaking state
+        self.ai_speaking = False
+        self.interrupt_requested = False
+        self.tts_greenlet = None  # 🟢 ADDED
         log.info("WebSocket connected from Twilio")
 
     def on_message(self, message):
@@ -171,13 +177,27 @@ class TwilioMediaStream(WebSocketApplication):
             pcm = audioop.ulaw2lin(mulaw_audio, 2)
             # RMS (volume level)
             rms = audioop.rms(pcm, 2)
+
+            # INTERRUPT: User talks while AI is speaking
+            # 🔴 OLD: if self.ai_speaking and rms > self.SILENCE_THRESHOLD:
+            # if self.ai_speaking and rms > self.INTERRUPT_THRESHOLD:  # 🟡 MODIFIED
+            #     log.info("🚨 Interrupt: Caller started speaking during AI output")
+            #     self.interrupt_requested = True
+            #     self.audio_buffer = bytearray()
+            #     self.silence_counter = 0
+            #     return
+
             # Silence detection
             if rms < self.SILENCE_THRESHOLD:
                 self.silence_counter += 1
+                self.ai_speaking = False
+                self.interrupt_requested = False
             else:
                 self.silence_counter = 0
                 # Append to buffer
                 self.audio_buffer.extend(pcm)
+                self.ai_speaking = True
+                self.interrupt_requested = True
 
             # If silence period reached → split file
             if self.silence_counter >= self.SILENCE_FRAMES:
@@ -258,10 +278,20 @@ class TwilioMediaStream(WebSocketApplication):
         log.info(f"Saved WAV file: {file_path}")
 
     def play_tts_to_twilio(self, text):
+        """Generate TTS audio and stream it to Twilio in a separate greenlet."""
         log.info(f"🎤 Generating and streaming TTS to Twilio: {text}")
         log.info(f"🎤 Stream_sid: {self.stream_sid}")
 
-        # 1️⃣ Get TTS audio from ElevenLabs
+        # 🛑 1. STOP ANY PREVIOUS TTS IF IT'S STILL RUNNING
+        self.interrupt_requested = False
+        if self.tts_greenlet is not None and not self.tts_greenlet.dead:
+            log.info("🛑 Killing previous TTS greenlet")
+            gevent.sleep(0)  # give old greenlet a chance to exit
+
+        # reset for new TTS
+        #self.interrupt_requested = False
+
+        # 2️⃣ Generate TTS (blocking)
         audio_stream = eleven_client.text_to_speech.convert(
             voice_id=VOICE_ID,
             model_id=MODEL_ID,
@@ -269,31 +299,43 @@ class TwilioMediaStream(WebSocketApplication):
         )
         audio_bytes = b"".join(audio_stream)
 
-        # 2️⃣ Decode MP3 → PCM
+        # 3️⃣ Decode MP3 → PCM
         audio = AudioSegment.from_file(BytesIO(audio_bytes), format="mp3")
 
-        # 3️⃣ (Optional) Save the original full-quality WAV for debugging
+        # (optional) save original full-quality WAV
         os.makedirs("twilio_voice/recordings", exist_ok=True)
         ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
         debug_path = f"twilio_voice/recordings/tts_{ts}.wav"
         audio.export(debug_path, format="wav")
         log.info(f"💾 Saved TTS WAV for debugging: {debug_path}")
 
-        # 4️⃣ Downsample to 8 kHz mono (Twilio format)
+        # 4️⃣ Downsample to 8kHz mono (Twilio format)
         audio = audio.set_frame_rate(8000).set_channels(1)
         pcm_bytes = audio.raw_data
 
-        # 5️⃣ Convert PCM → μ-law 8 bit
+        # 5️⃣ Convert PCM → μ-law
         ulaw_bytes = audioop.lin2ulaw(pcm_bytes, 2)
 
-        # 6️⃣ Send in ~20 ms chunks (160 bytes each)
-        samples_per_chunk = 160  # 20 ms @ 8 kHz
-        bytes_per_sample = 1  # μ-law 8 bit
-        chunk_size = samples_per_chunk * bytes_per_sample
+        # 6️⃣ Mark the AI as speaking
+        self.ai_speaking = True
+        self.interrupt_requested = False
+
+        # 7️⃣ SPAWN THE TTS SENDER IN A SEPARATE GREENLET
+        self.tts_greenlet = gevent.spawn(self._tts_sender, ulaw_bytes)
+
+    # 🟢 ADDED NEW METHOD
+    def _tts_sender(self, ulaw_bytes):
+        chunk_size = 160  # 20ms at 8kHz μ-law
 
         log.info(f"🔊 Streaming {len(ulaw_bytes)} bytes of μ-law audio to Twilio...")
 
         for i in range(0, len(ulaw_bytes), chunk_size):
+
+            # 🟢 INTERRUPT SUPPORT
+            if self.interrupt_requested:
+                log.info("🛑 TTS stopped due to interrupt")
+                break
+
             chunk = ulaw_bytes[i:i + chunk_size]
             payload = base64.b64encode(chunk).decode("utf-8")
 
@@ -303,12 +345,7 @@ class TwilioMediaStream(WebSocketApplication):
                 "media": {"payload": payload}
             }))
 
-            time.sleep(0.02)  # simulate 20 ms real-time pacing
-
-        # 7️⃣ Optionally mark the end of playback
-        self.ws.send(json.dumps({"event": "mark", "mark": {"name": "tts_done"}}))
-        log.info("✅ Finished sending audio to Twilio.")
-
+            gevent.sleep(0.02)  # 🟢 allow on_message() to run
 
     def play_test_tone(self):
         if not self.stream_sid:
@@ -336,7 +373,7 @@ class TwilioMediaStream(WebSocketApplication):
             }
 
             self.ws.send(json.dumps(frame))
-            time.sleep(0.02)
+            gevent.sleep(0.02)
 
         log.info("✅ Finished sending test tone to Twilio.")
 

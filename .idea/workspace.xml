@@ -4,11 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="clean prompt_restaurant.py">
-      <change afterPath="$PROJECT_DIR$/nginx/README.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/nginx/polydial.config" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="remove unnecessary function">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -364,22 +363,6 @@
       <workItem from="1762977195923" duration="4228000" />
       <workItem from="1763039509567" duration="15381000" />
       <workItem from="1763472245143" duration="2025000" />
-    </task>
-    <task id="LOCAL-00217" summary="Pick Exact Item Name from menu and  when there is more than one similar item the user will be asked to choose">
-      <option name="closed" value="true" />
-      <created>1761489610208</created>
-      <option name="number" value="00217" />
-      <option name="presentableId" value="LOCAL-00217" />
-      <option name="project" value="LOCAL" />
-      <updated>1761489610208</updated>
-    </task>
-    <task id="LOCAL-00218" summary="Handle Ambigous Items like KABAB">
-      <option name="closed" value="true" />
-      <created>1761492473607</created>
-      <option name="number" value="00218" />
-      <option name="presentableId" value="LOCAL-00218" />
-      <option name="project" value="LOCAL" />
-      <updated>1761492473607</updated>
     </task>
     <task id="LOCAL-00219" summary="Better handling of linking item names and modifiers to their id's">
       <option name="closed" value="true" />
@@ -757,7 +740,23 @@
       <option name="project" value="LOCAL" />
       <updated>1763473179392</updated>
     </task>
-    <option name="localTasksCounter" value="266" />
+    <task id="LOCAL-00266" summary="Bidirectional websocket">
+      <option name="closed" value="true" />
+      <created>1763862249468</created>
+      <option name="number" value="00266" />
+      <option name="presentableId" value="LOCAL-00266" />
+      <option name="project" value="LOCAL" />
+      <updated>1763862249469</updated>
+    </task>
+    <task id="LOCAL-00267" summary="remove unnecessary function">
+      <option name="closed" value="true" />
+      <created>1763863466928</created>
+      <option name="number" value="00267" />
+      <option name="presentableId" value="LOCAL-00267" />
+      <option name="project" value="LOCAL" />
+      <updated>1763863466928</updated>
+    </task>
+    <option name="localTasksCounter" value="268" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -775,8 +774,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Cleanup&#10;- Remove comments and print Statements" />
-    <MESSAGE value="Remove Unnecessary function calls fro the init" />
     <MESSAGE value="Remove test code" />
     <MESSAGE value="First version of MCP Server" />
     <MESSAGE value="Fix issues with MCP Server" />
@@ -800,7 +797,9 @@
     <MESSAGE value="Fix noise problem" />
     <MESSAGE value="removed lang detect" />
     <MESSAGE value="clean prompt_restaurant.py" />
-    <option name="LAST_COMMIT_MESSAGE" value="clean prompt_restaurant.py" />
+    <MESSAGE value="Bidirectional websocket" />
+    <MESSAGE value="remove unnecessary function" />
+    <option name="LAST_COMMIT_MESSAGE" value="remove unnecessary function" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

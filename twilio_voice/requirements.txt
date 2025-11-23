@@ -22,8 +22,7 @@ botocore>=1.34.0
 
 # Web framework and async server
 Flask==2.0.3
-gevent==22.10.2
-gevent-websocket==0.10.1
+
 greenlet==2.0.2
 Werkzeug==2.0.3
 flask-socketio==5.3.6
@@ -32,3 +31,6 @@ eventlet==0.33.3
 # AI and streaming
 elevenlabs>=1.5.0
 websockets==12.0
+
+gevent==23.9.1
+gevent-websocket==0.10.1
