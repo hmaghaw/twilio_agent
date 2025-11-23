@@ -86,6 +86,7 @@ from ai_tools import ai_tools
 def twiml():
     global conversation
     global voice_response
+
     print("TwiML endpoint hit!")
     call_sid = request.form.get("CallSid")
     customer_phone = request.form.get("From")
@@ -95,28 +96,32 @@ def twiml():
     print(f"Caller  = {customer_phone}")
     print(f"Called  = {business_phone}")
 
-    conversation = ConversationManager(openai_client = openai_client,
-                                       redis_pool = redis_pool,
-                                       call_sid=call_sid,
-                                       business_phone=business_phone,
-                                       customer_phone=customer_phone)
-
-    voice_response = VoiceResponse()
-
-    voice_response.say(ai_tools.first_message())
-
-    voice_response.start().stream(
-        url="wss://twilio-websocket.polydial.com/stream",
-        track="both_tracks"  # ✅ absolutely required
+    conversation = ConversationManager(
+        openai_client=openai_client,
+        redis_pool=redis_pool,
+        call_sid=call_sid,
+        business_phone=business_phone,
+        customer_phone=customer_phone
     )
 
-    voice_response.pause(length=3600)
+    response = VoiceResponse()
+
+    # Optional: say a greeting *before* connecting the stream
+    response.say(ai_tools.first_message())
+
+    # 🔁 BIDIRECTIONAL stream
+    with response.connect() as connect:
+        connect.stream(
+            url="wss://twilio-websocket.polydial.com/stream"
+            # no track param here; for <Connect><Stream> you only get inbound audio
+        )
 
     print("===== TwiML Sent =====")
-    print(str(voice_response))
+    print(str(response))
     print("=======================")
 
-    return Response(str(voice_response), mimetype="text/xml")
+    return Response(str(response), mimetype="text/xml")
+
 
 
 # ---------------------------------------------------------
@@ -254,6 +259,7 @@ class TwilioMediaStream(WebSocketApplication):
 
     def play_tts_to_twilio(self, text):
         log.info(f"🎤 Generating and streaming TTS to Twilio: {text}")
+        log.info(f"🎤 Stream_sid: {self.stream_sid}")
 
         # 1️⃣ Get TTS audio from ElevenLabs
         audio_stream = eleven_client.text_to_speech.convert(
@@ -294,7 +300,6 @@ class TwilioMediaStream(WebSocketApplication):
             self.ws.send(json.dumps({
                 "event": "media",
                 "streamSid": self.stream_sid,
-                "track": "outbound",  # 👈 REQUIRED for Twilio to play the audio
                 "media": {"payload": payload}
             }))
 
@@ -303,6 +308,7 @@ class TwilioMediaStream(WebSocketApplication):
         # 7️⃣ Optionally mark the end of playback
         self.ws.send(json.dumps({"event": "mark", "mark": {"name": "tts_done"}}))
         log.info("✅ Finished sending audio to Twilio.")
+
 
     def play_test_tone(self):
         if not self.stream_sid:
@@ -326,7 +332,6 @@ class TwilioMediaStream(WebSocketApplication):
             frame = {
                 "event": "media",
                 "streamSid": self.stream_sid,
-                "track": "outbound",  # 👈 IMPORTANT
                 "media": {"payload": payload}
             }
 

@@ -4,15 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="A workin version with no reply in voice">
-      <change afterPath="$PROJECT_DIR$/twilio_voice/ai_tools.py" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="clean prompt_restaurant.py">
+      <change afterPath="$PROJECT_DIR$/nginx/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/nginx/polydial.config" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/redis_call_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/redis_call_manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/Dockerfile" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -53,7 +49,7 @@
     </favorite-branches>
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="master" />
+        <entry key="$PROJECT_DIR$" value="eleven-labs-agent" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -82,7 +78,6 @@
     &quot;Docker.ngrok: Compose Deployment (1).executor&quot;: &quot;Run&quot;,
     &quot;Docker.ngrok: Compose Deployment.executor&quot;: &quot;Run&quot;,
     &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python tests.Python tests in dummy.py.executor&quot;: &quot;Run&quot;,
     &quot;Python tests.Python tests in test_businesses.py.executor&quot;: &quot;Run&quot;,
     &quot;Python tests.Python tests in ws-test.py.executor&quot;: &quot;Run&quot;,
     &quot;Python tests.Python tests in ws-try.py.executor&quot;: &quot;Run&quot;,
@@ -97,7 +92,6 @@
     &quot;Python.create_env_file.executor&quot;: &quot;Run&quot;,
     &quot;Python.demo_api_workflow.executor&quot;: &quot;Debug&quot;,
     &quot;Python.dummy (1).executor&quot;: &quot;Run&quot;,
-    &quot;Python.dummy (2).executor&quot;: &quot;Run&quot;,
     &quot;Python.dummy.executor&quot;: &quot;Run&quot;,
     &quot;Python.eleven_labs_chat.executor&quot;: &quot;Run&quot;,
     &quot;Python.eleven_labs_tools.executor&quot;: &quot;Run&quot;,
@@ -278,10 +272,10 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Python.speach_to_text" />
-        <item itemvalue="Python.dummy (2)" />
         <item itemvalue="Python tests.Python tests in dummy.py" />
+        <item itemvalue="Python.speach_to_text" />
         <item itemvalue="Python.main" />
+        <item itemvalue="Python.dummy (2)" />
         <item itemvalue="Python.dummy (1)" />
       </list>
     </recent_temporary>
@@ -370,7 +364,70 @@
       <workItem from="1762977195923" duration="4228000" />
       <workItem from="1763039509567" duration="15381000" />
       <workItem from="1763472245143" duration="2025000" />
-      <workItem from="1763844915295" duration="1440000" />
+    </task>
+    <task id="LOCAL-00217" summary="Pick Exact Item Name from menu and  when there is more than one similar item the user will be asked to choose">
+      <option name="closed" value="true" />
+      <created>1761489610208</created>
+      <option name="number" value="00217" />
+      <option name="presentableId" value="LOCAL-00217" />
+      <option name="project" value="LOCAL" />
+      <updated>1761489610208</updated>
+    </task>
+    <task id="LOCAL-00218" summary="Handle Ambigous Items like KABAB">
+      <option name="closed" value="true" />
+      <created>1761492473607</created>
+      <option name="number" value="00218" />
+      <option name="presentableId" value="LOCAL-00218" />
+      <option name="project" value="LOCAL" />
+      <updated>1761492473607</updated>
+    </task>
+    <task id="LOCAL-00219" summary="Better handling of linking item names and modifiers to their id's">
+      <option name="closed" value="true" />
+      <created>1761493144554</created>
+      <option name="number" value="00219" />
+      <option name="presentableId" value="LOCAL-00219" />
+      <option name="project" value="LOCAL" />
+      <updated>1761493144554</updated>
+    </task>
+    <task id="LOCAL-00220" summary="Precice calculation of the grand total including tax">
+      <option name="closed" value="true" />
+      <created>1761582731973</created>
+      <option name="number" value="00220" />
+      <option name="presentableId" value="LOCAL-00220" />
+      <option name="project" value="LOCAL" />
+      <updated>1761582731973</updated>
+    </task>
+    <task id="LOCAL-00221" summary="Modify the order of the item parameters in the menu">
+      <option name="closed" value="true" />
+      <created>1761596229072</created>
+      <option name="number" value="00221" />
+      <option name="presentableId" value="LOCAL-00221" />
+      <option name="project" value="LOCAL" />
+      <updated>1761596229072</updated>
+    </task>
+    <task id="LOCAL-00222" summary="Add Koshary in the list of mapping">
+      <option name="closed" value="true" />
+      <created>1761596835372</created>
+      <option name="number" value="00222" />
+      <option name="presentableId" value="LOCAL-00222" />
+      <option name="project" value="LOCAL" />
+      <updated>1761596835372</updated>
+    </task>
+    <task id="LOCAL-00223" summary="remove redundent function definition">
+      <option name="closed" value="true" />
+      <created>1761670155689</created>
+      <option name="number" value="00223" />
+      <option name="presentableId" value="LOCAL-00223" />
+      <option name="project" value="LOCAL" />
+      <updated>1761670155689</updated>
+    </task>
+    <task id="LOCAL-00224" summary="Streamline language switch">
+      <option name="closed" value="true" />
+      <created>1761670185958</created>
+      <option name="number" value="00224" />
+      <option name="presentableId" value="LOCAL-00224" />
+      <option name="project" value="LOCAL" />
+      <updated>1761670185958</updated>
     </task>
     <task id="LOCAL-00225" summary="Structure the prompt">
       <option name="closed" value="true" />
@@ -700,71 +757,7 @@
       <option name="project" value="LOCAL" />
       <updated>1763473179392</updated>
     </task>
-    <task id="LOCAL-00266" summary="There is an initial success">
-      <option name="closed" value="true" />
-      <created>1763561077104</created>
-      <option name="number" value="00266" />
-      <option name="presentableId" value="LOCAL-00266" />
-      <option name="project" value="LOCAL" />
-      <updated>1763561077105</updated>
-    </task>
-    <task id="LOCAL-00267" summary="Websocket connectivity is working">
-      <option name="closed" value="true" />
-      <created>1763580308739</created>
-      <option name="number" value="00267" />
-      <option name="presentableId" value="LOCAL-00267" />
-      <option name="project" value="LOCAL" />
-      <updated>1763580308739</updated>
-    </task>
-    <task id="LOCAL-00268" summary="Save wave file at the end of the call">
-      <option name="closed" value="true" />
-      <created>1763581568445</created>
-      <option name="number" value="00268" />
-      <option name="presentableId" value="LOCAL-00268" />
-      <option name="project" value="LOCAL" />
-      <updated>1763581568445</updated>
-    </task>
-    <task id="LOCAL-00269" summary="split files by size">
-      <option name="closed" value="true" />
-      <created>1763734046898</created>
-      <option name="number" value="00269" />
-      <option name="presentableId" value="LOCAL-00269" />
-      <option name="project" value="LOCAL" />
-      <updated>1763734046898</updated>
-    </task>
-    <task id="LOCAL-00270" summary="Split files by silence periods">
-      <option name="closed" value="true" />
-      <created>1763737647310</created>
-      <option name="number" value="00270" />
-      <option name="presentableId" value="LOCAL-00270" />
-      <option name="project" value="LOCAL" />
-      <updated>1763737647310</updated>
-    </task>
-    <task id="LOCAL-00271" summary="Update the creator of .env">
-      <option name="closed" value="true" />
-      <created>1763741825154</created>
-      <option name="number" value="00271" />
-      <option name="presentableId" value="LOCAL-00271" />
-      <option name="project" value="LOCAL" />
-      <updated>1763741825154</updated>
-    </task>
-    <task id="LOCAL-00272" summary="Transcribe correctly with 11labs">
-      <option name="closed" value="true" />
-      <created>1763757609980</created>
-      <option name="number" value="00272" />
-      <option name="presentableId" value="LOCAL-00272" />
-      <option name="project" value="LOCAL" />
-      <updated>1763757609982</updated>
-    </task>
-    <task id="LOCAL-00273" summary="A workin version with no reply in voice">
-      <option name="closed" value="true" />
-      <created>1763835670898</created>
-      <option name="number" value="00273" />
-      <option name="presentableId" value="LOCAL-00273" />
-      <option name="project" value="LOCAL" />
-      <updated>1763835670898</updated>
-    </task>
-    <option name="localTasksCounter" value="274" />
+    <option name="localTasksCounter" value="266" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -782,6 +775,14 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
+    <MESSAGE value="Cleanup&#10;- Remove comments and print Statements" />
+    <MESSAGE value="Remove Unnecessary function calls fro the init" />
+    <MESSAGE value="Remove test code" />
+    <MESSAGE value="First version of MCP Server" />
+    <MESSAGE value="Fix issues with MCP Server" />
+    <MESSAGE value="Another Fix for an issues with MCP Server" />
+    <MESSAGE value="Fix the .env Creator" />
+    <MESSAGE value="Add simulation file for testing elevenlabs" />
     <MESSAGE value="Talking in both directions" />
     <MESSAGE value="Eleven labs didrtectional with auto detect to silence" />
     <MESSAGE value="Adding eleven labs ws" />
@@ -799,15 +800,7 @@
     <MESSAGE value="Fix noise problem" />
     <MESSAGE value="removed lang detect" />
     <MESSAGE value="clean prompt_restaurant.py" />
-    <MESSAGE value="There is an initial success" />
-    <MESSAGE value="Websocket connectivity is working" />
-    <MESSAGE value="Save wave file at the end of the call" />
-    <MESSAGE value="split files by size" />
-    <MESSAGE value="Split files by silence periods" />
-    <MESSAGE value="Update the creator of .env" />
-    <MESSAGE value="Transcribe correctly with 11labs" />
-    <MESSAGE value="A workin version with no reply in voice" />
-    <option name="LAST_COMMIT_MESSAGE" value="A workin version with no reply in voice" />
+    <option name="LAST_COMMIT_MESSAGE" value="clean prompt_restaurant.py" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -828,16 +821,6 @@
           <option name="timeStamp" value="188" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>172</line>
-          <option name="timeStamp" value="266" />
-        </line-breakpoint>
-        <line-breakpoint suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>450</line>
-          <option name="timeStamp" value="267" />
-        </line-breakpoint>
-        <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_general.py</url>
           <line>254</line>
           <option name="timeStamp" value="270" />
@@ -853,21 +836,6 @@
           <option name="timeStamp" value="276" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>408</line>
-          <option name="timeStamp" value="283" />
-        </line-breakpoint>
-        <line-breakpoint suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>407</line>
-          <option name="timeStamp" value="284" />
-        </line-breakpoint>
-        <line-breakpoint suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>85</line>
-          <option name="timeStamp" value="299" />
-        </line-breakpoint>
-        <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_general.py</url>
           <line>184</line>
           <option name="timeStamp" value="307" />
@@ -876,11 +844,6 @@
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_general.py</url>
           <line>31</line>
           <option name="timeStamp" value="345" />
-        </line-breakpoint>
-        <line-breakpoint suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>116</line>
-          <option name="timeStamp" value="435" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/dummy.py</url>
@@ -917,36 +880,6 @@
           <line>33</line>
           <option name="timeStamp" value="489" />
         </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>356</line>
-          <option name="timeStamp" value="494" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>342</line>
-          <option name="timeStamp" value="495" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>291</line>
-          <option name="timeStamp" value="496" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>307</line>
-          <option name="timeStamp" value="497" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>452</line>
-          <option name="timeStamp" value="498" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>326</line>
-          <option name="timeStamp" value="500" />
-        </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
         <breakpoint type="python-exception">
@@ -965,8 +898,8 @@
     </watches-manager>
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
+    <SUITE FILE_PATH="coverage/windsurf_01$speach_to_text.coverage" NAME="speach_to_text Coverage Results" MODIFIED="1762431663629" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
     <SUITE FILE_PATH="coverage/windsurf_01$dummy.coverage" NAME="dummy Coverage Results" MODIFIED="1762620430874" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$speach_to_text.coverage" NAME="speach_to_text Coverage Results" MODIFIED="1763737906187" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
     <SUITE FILE_PATH="coverage/windsurf_01$ws_try.coverage" NAME="ws-try Coverage Results" MODIFIED="1762287995383" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/mcp_server/mcp_server" />
     <SUITE FILE_PATH="coverage/windsurf_01$test_businesses.coverage" NAME="test_businesses Coverage Results" MODIFIED="1749411328028" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests" />
     <SUITE FILE_PATH="coverage/windsurf_01$eleven_labs_tools.coverage" NAME="eleven_labs_tools Coverage Results" MODIFIED="1762701485924" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
@@ -980,11 +913,10 @@
     <SUITE FILE_PATH="coverage/windsurf_01$conversation_manager__1_.coverage" NAME="conversation_manager (1) Coverage Results" MODIFIED="1752248519118" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/conversation_manager" />
     <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot.coverage" NAME="twilio_voice_bot Coverage Results" MODIFIED="1749403839416" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$api_demo.coverage" NAME="api_demo Coverage Results" MODIFIED="1749576376674" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$dummy__2_.coverage" NAME="dummy (2) Coverage Results" MODIFIED="1763563119260" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1763480202193" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$websocket_server.coverage" NAME="websocket_server Coverage Results" MODIFIED="1753562500023" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/lang_detect_websocket" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$.coverage" NAME=" Coverage Results" MODIFIED="1763563016846" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$.coverage" NAME=" Coverage Results" MODIFIED="1762264593288" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/mcp_server/mcp_server" />
     <SUITE FILE_PATH="coverage/windsurf_01$multi_context_websocket.coverage" NAME="multi_context_websocket Coverage Results" MODIFIED="1762436100496" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
     <SUITE FILE_PATH="coverage/windsurf_01$text_to_speach.coverage" NAME="text_to_speach Coverage Results" MODIFIED="1762440235294" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
     <SUITE FILE_PATH="coverage/windsurf_01$main.coverage" NAME="main Coverage Results" MODIFIED="1763224565954" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
