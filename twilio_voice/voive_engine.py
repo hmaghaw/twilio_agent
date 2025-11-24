@@ -24,20 +24,32 @@ for env_path in possible_paths:
 class VoiceEngine:
     def __init__(self):
         self.tts_engine = os.getenv("TTS_ENGINE", "elevenlabs")
+        self.stt_engine = os.getenv("STT_ENGINE", "elevenlabs")
         self.log = logging.getLogger("VoiceEngine")
 
         # Initialize TTS clients based on engine
-        if self.tts_engine == "polly":
+        if self.tts_engine == "polly" or self.stt_engine == "polly":
             self.polly = boto3.client("polly", region_name="us-east-1")
-        elif self.tts_engine == "elevenlabs":
+
+        if self.tts_engine == "elevenlabs" or self.stt_engine == "elevenlabs":
             api_key = os.getenv("ELEVENLABS_API_KEY")
             if not api_key:
                 raise ValueError("ELEVENLABS_API_KEY environment variable is required")
             self.eleven_client = ElevenLabs(api_key=api_key)
             self.voice_id = os.getenv("ELEVENLABS_VOICE_ID", "OFHP1Qg30FPoNfkUFFlA")
             self.model_id = os.getenv("ELEVENLABS_MODEL_ID", "eleven_flash_v2_5")
-        else:
-            raise ValueError(f"Unsupported TTS_ENGINE: {self.tts_engine}")
+
+    def transcribe(self, wav_buffer ):
+        transcription = self.eleven_client.speech_to_text.convert(
+            file=wav_buffer,
+            model_id="scribe_v1",  # or scribe_v2 / whichever you prefer
+            language_code="eng",  # or None for auto-detect
+            diarize=False,  # you can enable if you want
+            tag_audio_events=False,
+        )
+        # The SDK returns a structured object; logging is easiest:
+        return transcription.text
+
 
     def generate_tts_bytes(self, text):
         """

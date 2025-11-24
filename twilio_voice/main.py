@@ -29,8 +29,6 @@ import numpy as np, base64, audioop, json, time
 import boto3
 from voive_engine import voice_engine
 
-#TTS_ENGINE = "polly"
-TTS_ENGINE = "elevenlabs"
 AUDIO_DIR = "recordings"
 os.makedirs(AUDIO_DIR, exist_ok=True)
 
@@ -255,16 +253,18 @@ class TwilioMediaStream(WebSocketApplication):
             self.save_wav(wav_buffer)
 
         try:
-            transcription = eleven_client.speech_to_text.convert(
-                file=wav_buffer,
-                model_id="scribe_v1",       # or scribe_v2 / whichever you prefer
-                language_code="eng",        # or None for auto-detect
-                diarize=False,              # you can enable if you want
-                tag_audio_events=False,
-            )
-            # The SDK returns a structured object; logging is easiest:
-            log.info(f"📝 Segment {self.segment_index} text: {transcription.text}")
-            return transcription.text
+            transcription_text = voice_engine.transcribe(wav_buffer)
+            # transcription = eleven_client.speech_to_text.convert(
+            #     file=wav_buffer,
+            #     model_id="scribe_v1",       # or scribe_v2 / whichever you prefer
+            #     language_code="eng",        # or None for auto-detect
+            #     diarize=False,              # you can enable if you want
+            #     tag_audio_events=False,
+            # )
+            # # The SDK returns a structured object; logging is easiest:
+            # log.info(f"📝 Segment {self.segment_index} text: {transcription.text}")
+            log.info(f"📝 Segment {self.segment_index} text: {transcription_text}")
+            return transcription_text
         except Exception as e:
             log.error(f"Error calling ElevenLabs STT: {e}")
 
@@ -322,37 +322,6 @@ class TwilioMediaStream(WebSocketApplication):
         # 7️⃣ SPAWN THE TTS SENDER IN A SEPARATE GREENLET
         self.tts_greenlet = gevent.spawn(self._tts_sender, ulaw_bytes)
 
-    # # ----------------------------------------------------------
-    # # 🎧 Internal method: choose engine and fetch MP3 bytes
-    # # ----------------------------------------------------------
-    # def _generate_tts_bytes(self, text):
-    #     if TTS_ENGINE == "polly":
-    #         VOICE_ID = os.getenv("POLLY_VOICE_ID", "Joanna")
-    #         ENGINE = os.getenv("POLLY_ENGINE", "neural")
-    #         LANGUAGE = os.getenv("POLLY_LANG", "en-US")
-    #
-    #         log.info(f"🧠 Using Amazon Polly (voice={VOICE_ID}, engine={ENGINE})")
-    #         response = self.polly.synthesize_speech(
-    #             Text=text,
-    #             VoiceId=VOICE_ID,
-    #             OutputFormat="mp3",
-    #             Engine=ENGINE,
-    #             LanguageCode=LANGUAGE
-    #         )
-    #         return response["AudioStream"].read()
-    #
-    #     elif TTS_ENGINE == "elevenlabs":
-    #         VOICE_ID = "OFHP1Qg30FPoNfkUFFlA"
-    #         MODEL_ID = "eleven_flash_v2_5"
-    #         log.info(f"🧠 Using ElevenLabs (voice={VOICE_ID}, model={MODEL_ID})")
-    #         audio_stream = eleven_client.text_to_speech.convert(
-    #             voice_id=VOICE_ID,
-    #             model_id=MODEL_ID,
-    #             text=text
-    #         )
-    #         return b"".join(audio_stream)
-    #     else:
-    #         raise ValueError(f"Unsupported TTS_ENGINE: {TTS_ENGINE}")
 
     # 🟢 ADDED NEW METHOD
     def _tts_sender(self, ulaw_bytes):
