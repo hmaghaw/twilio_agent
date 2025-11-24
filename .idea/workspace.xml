@@ -4,11 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Separate the make the main TTS ignostic">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/create_env_file.py" beforeDir="false" afterPath="$PROJECT_DIR$/create_env_file.py" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Separate the make the main STT ignostic">
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/voive_engine.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/voive_engine.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -364,14 +361,6 @@
       <workItem from="1762977195923" duration="4228000" />
       <workItem from="1763039509567" duration="15381000" />
       <workItem from="1763472245143" duration="2025000" />
-    </task>
-    <task id="LOCAL-00222" summary="Add Koshary in the list of mapping">
-      <option name="closed" value="true" />
-      <created>1761596835372</created>
-      <option name="number" value="00222" />
-      <option name="presentableId" value="LOCAL-00222" />
-      <option name="project" value="LOCAL" />
-      <updated>1761596835372</updated>
     </task>
     <task id="LOCAL-00223" summary="remove redundent function definition">
       <option name="closed" value="true" />
@@ -757,7 +746,15 @@
       <option name="project" value="LOCAL" />
       <updated>1763996296177</updated>
     </task>
-    <option name="localTasksCounter" value="271" />
+    <task id="LOCAL-00271" summary="Separate the make the main STT ignostic">
+      <option name="closed" value="true" />
+      <created>1763997785598</created>
+      <option name="number" value="00271" />
+      <option name="presentableId" value="LOCAL-00271" />
+      <option name="project" value="LOCAL" />
+      <updated>1763997785599</updated>
+    </task>
+    <option name="localTasksCounter" value="272" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -775,7 +772,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Another Fix for an issues with MCP Server" />
     <MESSAGE value="Fix the .env Creator" />
     <MESSAGE value="Add simulation file for testing elevenlabs" />
     <MESSAGE value="Talking in both directions" />
@@ -800,7 +796,8 @@
     <MESSAGE value="Speaking with some sort of interruption" />
     <MESSAGE value="Adopt both polly and elevenlabs TTS" />
     <MESSAGE value="Separate the make the main TTS ignostic" />
-    <option name="LAST_COMMIT_MESSAGE" value="Separate the make the main TTS ignostic" />
+    <MESSAGE value="Separate the make the main STT ignostic" />
+    <option name="LAST_COMMIT_MESSAGE" value="Separate the make the main STT ignostic" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

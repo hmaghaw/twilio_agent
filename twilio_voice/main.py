@@ -27,7 +27,7 @@ from pydub import AudioSegment
 import time
 import numpy as np, base64, audioop, json, time
 import boto3
-from voive_engine import voice_engine
+from voice_engine import voice_engine
 
 AUDIO_DIR = "recordings"
 os.makedirs(AUDIO_DIR, exist_ok=True)
@@ -72,14 +72,8 @@ app = Flask(__name__)
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("MediaWS")
 
-ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY")
-log.info(f"env_path:{env_path}")
-log.info(f"ELEVENLABS_API_KEY: {ELEVENLABS_API_KEY}")
-eleven_client = ElevenLabs(api_key=ELEVENLABS_API_KEY)
 voice_response = None
 
-VOICE_ID = "OFHP1Qg30FPoNfkUFFlA"
-MODEL_ID = "eleven_flash_v2_5"
 
 from ai_tools import ai_tools
 # ---------------------------------------------------------
@@ -254,15 +248,6 @@ class TwilioMediaStream(WebSocketApplication):
 
         try:
             transcription_text = voice_engine.transcribe(wav_buffer)
-            # transcription = eleven_client.speech_to_text.convert(
-            #     file=wav_buffer,
-            #     model_id="scribe_v1",       # or scribe_v2 / whichever you prefer
-            #     language_code="eng",        # or None for auto-detect
-            #     diarize=False,              # you can enable if you want
-            #     tag_audio_events=False,
-            # )
-            # # The SDK returns a structured object; logging is easiest:
-            # log.info(f"📝 Segment {self.segment_index} text: {transcription.text}")
             log.info(f"📝 Segment {self.segment_index} text: {transcription_text}")
             return transcription_text
         except Exception as e:
