@@ -193,7 +193,7 @@ class TwilioMediaStream(WebSocketApplication):
                 # Append to buffer
                 self.audio_buffer.extend(pcm)
                 self.ai_speaking = True
-                self.interrupt_requested = True
+                #self.interrupt_requested = True
 
             # If silence period reached → split file
             if self.silence_counter >= self.SILENCE_FRAMES:
@@ -243,7 +243,6 @@ class TwilioMediaStream(WebSocketApplication):
         # 2) Only save to disk if we have a valid buffer
         if wav_buffer is not None:
             self.save_wav(wav_buffer)
-
         try:
             transcription_text = voice_engine.transcribe(wav_buffer)
             log.info(f"📝 Segment {self.segment_index} text: {transcription_text}")

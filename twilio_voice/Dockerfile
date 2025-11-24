@@ -10,6 +10,8 @@ COPY twilio_voice/requirements.txt ./twilio_requirements.txt
 RUN pip install --no-cache-dir -r twilio_requirements.txt \
     langid==1.1.6 python-dotenv gunicorn uvicorn
 
+RUN pip install -U google-genai
+
 COPY . .
 
 ENV PYTHONPATH=/app

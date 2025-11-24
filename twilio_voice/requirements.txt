@@ -37,3 +37,7 @@ gevent-websocket==0.10.1
 
 boto3
 amazon-transcribe
+
+# Audio handling
+soundfile
+numpy

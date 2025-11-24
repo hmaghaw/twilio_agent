@@ -37,7 +37,8 @@ DEFAULT_TEMPERATURE=0.7
 JWT_SECRET_KEY=
 ELEVENLABS_API_KEY=
 TTS_ENGINE=polly
-STT_ENGINE=elevenlabs
+STT_ENGINE=gemini
+GOOGLE_API_KEY=
 """
 
 DEV_TEMPLATE = """
@@ -81,6 +82,7 @@ JWT_SECRET_KEY=
 ELEVENLABS_API_KEY=
 TTS_ENGINE=polly
 STT_ENGINE=elevenlabs
+GOOGLE_API_KEY=
 """
 
 def create_env_from_template(secret_data, environment="production", output_file=".env"):
