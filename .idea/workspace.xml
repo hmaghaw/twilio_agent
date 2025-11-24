@@ -4,12 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Speaking with some sort of interruption">
-      <change afterPath="$PROJECT_DIR$/stt_and_tts_trials/aws/main.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/stt_and_tts_trials/aws/speach_engine.py" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Adopt both polly and elevenlabs TTS">
+      <change afterPath="$PROJECT_DIR$/twilio_voice/voive_engine.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/create_env_file.py" beforeDir="false" afterPath="$PROJECT_DIR$/create_env_file.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -365,14 +364,6 @@
       <workItem from="1762977195923" duration="4228000" />
       <workItem from="1763039509567" duration="15381000" />
       <workItem from="1763472245143" duration="2025000" />
-    </task>
-    <task id="LOCAL-00220" summary="Precice calculation of the grand total including tax">
-      <option name="closed" value="true" />
-      <created>1761582731973</created>
-      <option name="number" value="00220" />
-      <option name="presentableId" value="LOCAL-00220" />
-      <option name="project" value="LOCAL" />
-      <updated>1761582731973</updated>
     </task>
     <task id="LOCAL-00221" summary="Modify the order of the item parameters in the menu">
       <option name="closed" value="true" />
@@ -758,7 +749,15 @@
       <option name="project" value="LOCAL" />
       <updated>1763867948658</updated>
     </task>
-    <option name="localTasksCounter" value="269" />
+    <task id="LOCAL-00269" summary="Adopt both polly and elevenlabs TTS">
+      <option name="closed" value="true" />
+      <created>1763994245681</created>
+      <option name="number" value="00269" />
+      <option name="presentableId" value="LOCAL-00269" />
+      <option name="project" value="LOCAL" />
+      <updated>1763994245681</updated>
+    </task>
+    <option name="localTasksCounter" value="270" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -776,7 +775,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="First version of MCP Server" />
     <MESSAGE value="Fix issues with MCP Server" />
     <MESSAGE value="Another Fix for an issues with MCP Server" />
     <MESSAGE value="Fix the .env Creator" />
@@ -801,7 +799,8 @@
     <MESSAGE value="Bidirectional websocket" />
     <MESSAGE value="remove unnecessary function" />
     <MESSAGE value="Speaking with some sort of interruption" />
-    <option name="LAST_COMMIT_MESSAGE" value="Speaking with some sort of interruption" />
+    <MESSAGE value="Adopt both polly and elevenlabs TTS" />
+    <option name="LAST_COMMIT_MESSAGE" value="Adopt both polly and elevenlabs TTS" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -888,7 +887,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>33</line>
+          <line>34</line>
           <option name="timeStamp" value="592" />
         </line-breakpoint>
       </breakpoints>

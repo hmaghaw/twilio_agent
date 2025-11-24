@@ -36,6 +36,7 @@ DEFAULT_TEMPERATURE=0.7
 # Authentication
 JWT_SECRET_KEY=
 ELEVENLABS_API_KEY=
+TTS_ENGINE=polly
 """
 
 DEV_TEMPLATE = """
@@ -77,6 +78,7 @@ DEFAULT_TEMPERATURE=0.7
 # Authentication
 JWT_SECRET_KEY=
 ELEVENLABS_API_KEY=
+TTS_ENGINE=polly
 """
 
 def create_env_from_template(secret_data, environment="production", output_file=".env"):
