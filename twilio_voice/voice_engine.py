@@ -40,6 +40,17 @@ class VoiceEngine:
             self.model_id = os.getenv("ELEVENLABS_MODEL_ID", "eleven_flash_v2_5")
 
     def transcribe(self, wav_buffer ):
+        if self.stt_engine == "polly":
+            return self._transcribe_polly(wav_buffer)
+        elif self.stt_engine == "elevenlabs":
+            return self._transcribe_elevenlabs(wav_buffer)
+        else:
+            raise ValueError(f"Unsupported TTS_ENGINE: {self.tts_engine}")
+
+    def _transcribe_polly(self, wav_buffer):
+        return "Under construction"
+
+    def _transcribe_elevenlabs (self, wav_buffer ):
         transcription = self.eleven_client.speech_to_text.convert(
             file=wav_buffer,
             model_id="scribe_v1",  # or scribe_v2 / whichever you prefer

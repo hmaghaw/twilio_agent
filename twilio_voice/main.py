@@ -26,7 +26,6 @@ import httpx
 from pydub import AudioSegment
 import time
 import numpy as np, base64, audioop, json, time
-import boto3
 from voice_engine import voice_engine
 
 AUDIO_DIR = "recordings"
@@ -141,7 +140,6 @@ class TwilioMediaStream(WebSocketApplication):
         self.interrupt_requested = False
         self.tts_greenlet = None  # 🟢 ADDED
         log.info("WebSocket connected from Twilio")
-        self.polly = boto3.client("polly", region_name="us-east-1")
 
 
     def on_message(self, message):

@@ -4,8 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Separate the make the main STT ignostic">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="fix the file name typo">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/voice_engine.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/voice_engine.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -62,80 +65,81 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Docker.docker-compose.yml.app: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.docker-compose.yml.db: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.docker-compose.yml.ngrok: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.docker-compose.yml.redis: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.docker-compose.yml.redis_ui: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.docker-compose.yml.redisinsight: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.docker-compose.yml.twilio_voice: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.ngrok.ngrok: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Docker.ngrok: Compose Deployment (1).executor&quot;: &quot;Run&quot;,
-    &quot;Docker.ngrok: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python tests.Python tests in test_businesses.py.executor&quot;: &quot;Run&quot;,
-    &quot;Python tests.Python tests in ws-test.py.executor&quot;: &quot;Run&quot;,
-    &quot;Python tests.Python tests in ws-try.py.executor&quot;: &quot;Run&quot;,
-    &quot;Python.ai_time_tool.executor&quot;: &quot;Run&quot;,
-    &quot;Python.api_demo.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.api_tools.executor&quot;: &quot;Run&quot;,
-    &quot;Python.app.executor&quot;: &quot;Run&quot;,
-    &quot;Python.chat_cli.executor&quot;: &quot;Run&quot;,
-    &quot;Python.conversation.executor&quot;: &quot;Run&quot;,
-    &quot;Python.conversation_manager (1).executor&quot;: &quot;Debug&quot;,
-    &quot;Python.conversation_manager.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.create_env_file.executor&quot;: &quot;Run&quot;,
-    &quot;Python.demo_api_workflow.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.dummy (1).executor&quot;: &quot;Run&quot;,
-    &quot;Python.dummy.executor&quot;: &quot;Run&quot;,
-    &quot;Python.eleven_labs_chat.executor&quot;: &quot;Run&quot;,
-    &quot;Python.eleven_labs_tools.executor&quot;: &quot;Run&quot;,
-    &quot;Python.eleven_labs_websocket.executor&quot;: &quot;Run&quot;,
-    &quot;Python.example.executor&quot;: &quot;Run&quot;,
-    &quot;Python.fresh_ws.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.main (1).executor&quot;: &quot;Run&quot;,
-    &quot;Python.main.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.main_bidirectional.executor&quot;: &quot;Run&quot;,
-    &quot;Python.main_one_direction.executor&quot;: &quot;Run&quot;,
-    &quot;Python.main_with_elevenlabs.executor&quot;: &quot;Run&quot;,
-    &quot;Python.mcp_server.executor&quot;: &quot;Run&quot;,
-    &quot;Python.mcp_ws_server.executor&quot;: &quot;Run&quot;,
-    &quot;Python.multi_context_websocket.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.restaurant_mcp_server.executor&quot;: &quot;Run&quot;,
-    &quot;Python.speach_to_text.executor&quot;: &quot;Run&quot;,
-    &quot;Python.stream.executor&quot;: &quot;Run&quot;,
-    &quot;Python.test_businesses.executor&quot;: &quot;Run&quot;,
-    &quot;Python.text_to_speach.executor&quot;: &quot;Run&quot;,
-    &quot;Python.twilio_voice_bot (1).executor&quot;: &quot;Debug&quot;,
-    &quot;Python.twilio_voice_bot.executor&quot;: &quot;Run&quot;,
-    &quot;Python.utility (1).executor&quot;: &quot;Run&quot;,
-    &quot;Python.websocket_server.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.ws-try.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;WebServerToolWindowPanel.toolwindow.highlight.mappings&quot;: &quot;true&quot;,
-    &quot;WebServerToolWindowPanel.toolwindow.highlight.symlinks&quot;: &quot;true&quot;,
-    &quot;WebServerToolWindowPanel.toolwindow.show.date&quot;: &quot;false&quot;,
-    &quot;WebServerToolWindowPanel.toolwindow.show.permissions&quot;: &quot;false&quot;,
-    &quot;WebServerToolWindowPanel.toolwindow.show.size&quot;: &quot;false&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/HanyE/PycharmProjects/windsurf-01/audio&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;two.files.diff.last.used.file&quot;: &quot;C:/Users/HanyE/PycharmProjects/windsurf-01/twilio_voice/main_one_direction.py&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Docker.docker-compose.yml.app: Compose Deployment.executor": "Run",
+    "Docker.docker-compose.yml.db: Compose Deployment.executor": "Run",
+    "Docker.docker-compose.yml.ngrok: Compose Deployment.executor": "Run",
+    "Docker.docker-compose.yml.redis: Compose Deployment.executor": "Run",
+    "Docker.docker-compose.yml.redis_ui: Compose Deployment.executor": "Run",
+    "Docker.docker-compose.yml.redisinsight: Compose Deployment.executor": "Run",
+    "Docker.docker-compose.yml.twilio_voice: Compose Deployment.executor": "Run",
+    "Docker.ngrok.ngrok: Compose Deployment.executor": "Run",
+    "Docker.ngrok: Compose Deployment (1).executor": "Run",
+    "Docker.ngrok: Compose Deployment.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python tests.Python tests in test_businesses.py.executor": "Run",
+    "Python tests.Python tests in ws-test.py.executor": "Run",
+    "Python tests.Python tests in ws-try.py.executor": "Run",
+    "Python.ai_time_tool.executor": "Run",
+    "Python.api_demo.executor": "Debug",
+    "Python.api_tools.executor": "Run",
+    "Python.app.executor": "Run",
+    "Python.chat_cli.executor": "Run",
+    "Python.conversation.executor": "Run",
+    "Python.conversation_manager (1).executor": "Debug",
+    "Python.conversation_manager.executor": "Debug",
+    "Python.create_env_file.executor": "Run",
+    "Python.demo_api_workflow.executor": "Debug",
+    "Python.dummy (1).executor": "Run",
+    "Python.dummy.executor": "Run",
+    "Python.eleven_labs_chat.executor": "Run",
+    "Python.eleven_labs_tools.executor": "Run",
+    "Python.eleven_labs_websocket.executor": "Run",
+    "Python.example.executor": "Run",
+    "Python.fresh_ws.executor": "Debug",
+    "Python.main (1).executor": "Run",
+    "Python.main.executor": "Debug",
+    "Python.main_bidirectional.executor": "Run",
+    "Python.main_one_direction.executor": "Run",
+    "Python.main_with_elevenlabs.executor": "Run",
+    "Python.mcp_server.executor": "Run",
+    "Python.mcp_ws_server.executor": "Run",
+    "Python.multi_context_websocket.executor": "Debug",
+    "Python.restaurant_mcp_server.executor": "Run",
+    "Python.speach_to_text.executor": "Run",
+    "Python.stream.executor": "Run",
+    "Python.test_businesses.executor": "Run",
+    "Python.text_to_speach.executor": "Run",
+    "Python.transb.executor": "Run",
+    "Python.twilio_voice_bot (1).executor": "Debug",
+    "Python.twilio_voice_bot.executor": "Run",
+    "Python.utility (1).executor": "Run",
+    "Python.websocket_server.executor": "Debug",
+    "Python.ws-try.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "WebServerToolWindowPanel.toolwindow.highlight.mappings": "true",
+    "WebServerToolWindowPanel.toolwindow.highlight.symlinks": "true",
+    "WebServerToolWindowPanel.toolwindow.show.date": "false",
+    "WebServerToolWindowPanel.toolwindow.show.permissions": "false",
+    "WebServerToolWindowPanel.toolwindow.show.size": "false",
+    "last_opened_file_path": "C:/Users/HanyE/PycharmProjects/windsurf-01/audio",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "two.files.diff.last.used.file": "C:/Users/HanyE/PycharmProjects/windsurf-01/twilio_voice/main_one_direction.py",
+    "vue.rearranger.settings.migration": "true"
   },
-  &quot;keyToStringList&quot;: {
-    &quot;DatabaseDriversLRU&quot;: [
-      &quot;mysql&quot;
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "mysql"
     ]
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\audio" />
@@ -152,30 +156,7 @@
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\appointment_system" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.main (1)">
-    <configuration name="dummy (2)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="windsurf-01" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/twilio_voice" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/twilio_voice/dummy.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
+  <component name="RunManager" selected="Python.transb">
     <configuration name="main (1)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
@@ -245,6 +226,29 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="transb" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="windsurf-01" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/stt_and_tts_trials/aws" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/stt_and_tts_trials/aws/transb.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <configuration default="true" type="docker-deploy" factoryName="docker-compose.yml" temporary="true">
       <deployment type="docker-compose.yml">
         <settings />
@@ -269,11 +273,11 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.transb" />
         <item itemvalue="Python.main (1)" />
         <item itemvalue="Python tests.Python tests in dummy.py" />
         <item itemvalue="Python.speach_to_text" />
         <item itemvalue="Python.main" />
-        <item itemvalue="Python.dummy (2)" />
       </list>
     </recent_temporary>
   </component>
@@ -361,14 +365,6 @@
       <workItem from="1762977195923" duration="4228000" />
       <workItem from="1763039509567" duration="15381000" />
       <workItem from="1763472245143" duration="2025000" />
-    </task>
-    <task id="LOCAL-00223" summary="remove redundent function definition">
-      <option name="closed" value="true" />
-      <created>1761670155689</created>
-      <option name="number" value="00223" />
-      <option name="presentableId" value="LOCAL-00223" />
-      <option name="project" value="LOCAL" />
-      <updated>1761670155689</updated>
     </task>
     <task id="LOCAL-00224" summary="Streamline language switch">
       <option name="closed" value="true" />
@@ -754,7 +750,15 @@
       <option name="project" value="LOCAL" />
       <updated>1763997785599</updated>
     </task>
-    <option name="localTasksCounter" value="272" />
+    <task id="LOCAL-00272" summary="fix the file name typo">
+      <option name="closed" value="true" />
+      <created>1763998191476</created>
+      <option name="number" value="00272" />
+      <option name="presentableId" value="LOCAL-00272" />
+      <option name="project" value="LOCAL" />
+      <updated>1763998191476</updated>
+    </task>
+    <option name="localTasksCounter" value="273" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -772,7 +776,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Fix the .env Creator" />
     <MESSAGE value="Add simulation file for testing elevenlabs" />
     <MESSAGE value="Talking in both directions" />
     <MESSAGE value="Eleven labs didrtectional with auto detect to silence" />
@@ -797,7 +800,8 @@
     <MESSAGE value="Adopt both polly and elevenlabs TTS" />
     <MESSAGE value="Separate the make the main TTS ignostic" />
     <MESSAGE value="Separate the make the main STT ignostic" />
-    <option name="LAST_COMMIT_MESSAGE" value="Separate the make the main STT ignostic" />
+    <MESSAGE value="fix the file name typo" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix the file name typo" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -884,7 +888,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>32</line>
+          <line>31</line>
           <option name="timeStamp" value="592" />
         </line-breakpoint>
       </breakpoints>
@@ -921,6 +925,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot.coverage" NAME="twilio_voice_bot Coverage Results" MODIFIED="1749403839416" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$api_demo.coverage" NAME="api_demo Coverage Results" MODIFIED="1749576376674" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1763480202193" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$transb.coverage" NAME="transb Coverage Results" MODIFIED="1764000109681" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
     <SUITE FILE_PATH="coverage/windsurf_01$websocket_server.coverage" NAME="websocket_server Coverage Results" MODIFIED="1753562500023" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/lang_detect_websocket" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$.coverage" NAME=" Coverage Results" MODIFIED="1762264593288" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/mcp_server/mcp_server" />
