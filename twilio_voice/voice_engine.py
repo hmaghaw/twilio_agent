@@ -11,6 +11,7 @@ from amazon_transcribe.client import TranscribeStreamingClient
 from amazon_transcribe.handlers import TranscriptResultStreamHandler
 from amazon_transcribe.model import TranscriptEvent
 from google import genai
+from google.cloud import texttospeech
 # ------------------------------------------------------------
 # ENV Loader (unchanged)
 # ------------------------------------------------------------
@@ -45,6 +46,11 @@ class VoiceEngine:
         if self.tts_engine == "gemini" or self.stt_engine == "gemini":
             api_key = os.getenv("GOOGLE_API_KEY")
             self.gemini_client = genai.Client(api_key=api_key)
+            self.tts_client = texttospeech.TextToSpeechClient(api_key=api_key)
+            self.voice_name = "en-US-Neural2-C"
+            self.language_code = "en-US"
+            self.log = logging.getLogger("VoiceEngine")
+
 
         if self.tts_engine == "elevenlabs" or self.stt_engine == "elevenlabs":
             api_key = os.getenv("ELEVENLABS_API_KEY")
@@ -160,6 +166,8 @@ class VoiceEngine:
             return self._generate_polly_tts(text)
         elif self.tts_engine == "elevenlabs":
             return self._generate_elevenlabs_tts(text)
+        elif self.tts_engine == "gemini":
+            return self._generate_gemini_tts(text)
         else:
             raise ValueError(f"Unsupported TTS_ENGINE: {self.tts_engine}")
 
@@ -189,4 +197,29 @@ class VoiceEngine:
         )
         return b"".join(audio_stream)
 
+    def _generate_gemini_tts(self, text: str) -> bytes:
+        """Generate TTS using Google Cloud Text-to-Speech (Gemini ecosystem)"""
+        self.log.info(f"🧠 Using Google Cloud TTS (voice={self.voice_name}, lang={self.language_code})")
+
+        synthesis_input = texttospeech.SynthesisInput(text=text)
+
+        voice_params = texttospeech.VoiceSelectionParams(
+            language_code=self.language_code,
+            name=self.voice_name,
+            ssml_gender=texttospeech.SsmlVoiceGender.NEUTRAL,
+        )
+
+        audio_config = texttospeech.AudioConfig(
+            audio_encoding=texttospeech.AudioEncoding.LINEAR16,  # WAV/PCM
+            speaking_rate=1.0,
+        )
+
+        response = self.tts_client.synthesize_speech(
+            input=synthesis_input,
+            voice=voice_params,
+            audio_config=audio_config,
+        )
+
+        # Return audio bytes (like ElevenLabs)
+        return response.audio_content
 voice_engine = VoiceEngine()

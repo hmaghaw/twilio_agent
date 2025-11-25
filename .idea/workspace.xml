@@ -4,11 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="make transcribe dispatcher">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="ADD Gimini Transcribe">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/create_env_file.py" beforeDir="false" afterPath="$PROJECT_DIR$/create_env_file.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/Dockerfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/requirements.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/voice_engine.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/voice_engine.py" afterDir="false" />
     </list>
@@ -376,14 +374,6 @@
       <workItem from="1762977195923" duration="4228000" />
       <workItem from="1763039509567" duration="15381000" />
       <workItem from="1763472245143" duration="2025000" />
-    </task>
-    <task id="LOCAL-00225" summary="Structure the prompt">
-      <option name="closed" value="true" />
-      <created>1761671121444</created>
-      <option name="number" value="00225" />
-      <option name="presentableId" value="LOCAL-00225" />
-      <option name="project" value="LOCAL" />
-      <updated>1761671121444</updated>
     </task>
     <task id="LOCAL-00226" summary="Make responses Brief">
       <option name="closed" value="true" />
@@ -769,7 +759,15 @@
       <option name="project" value="LOCAL" />
       <updated>1764000706715</updated>
     </task>
-    <option name="localTasksCounter" value="274" />
+    <task id="LOCAL-00274" summary="ADD Gimini Transcribe">
+      <option name="closed" value="true" />
+      <created>1764017919202</created>
+      <option name="number" value="00274" />
+      <option name="presentableId" value="LOCAL-00274" />
+      <option name="project" value="LOCAL" />
+      <updated>1764017919203</updated>
+    </task>
+    <option name="localTasksCounter" value="275" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -787,7 +785,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Talking in both directions" />
     <MESSAGE value="Eleven labs didrtectional with auto detect to silence" />
     <MESSAGE value="Adding eleven labs ws" />
     <MESSAGE value="Add Websocket" />
@@ -812,7 +809,8 @@
     <MESSAGE value="Separate the make the main STT ignostic" />
     <MESSAGE value="fix the file name typo" />
     <MESSAGE value="make transcribe dispatcher" />
-    <option name="LAST_COMMIT_MESSAGE" value="make transcribe dispatcher" />
+    <MESSAGE value="ADD Gimini Transcribe" />
+    <option name="LAST_COMMIT_MESSAGE" value="ADD Gimini Transcribe" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -904,7 +902,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/voice_engine.py</url>
-          <line>73</line>
+          <line>79</line>
           <option name="timeStamp" value="593" />
         </line-breakpoint>
       </breakpoints>
