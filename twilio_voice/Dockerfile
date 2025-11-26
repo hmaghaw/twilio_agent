@@ -1,4 +1,4 @@
-FROM python:3.9-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -6,7 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc python3-dev curl ffmpeg && rm -rf /var/lib/apt/lists/*
 
 COPY twilio_voice/requirements.txt ./twilio_requirements.txt
-
+RUN pip install --upgrade pip
+RUN pip install --upgrade pip setuptools wheel
 RUN pip install --no-cache-dir -r twilio_requirements.txt \
     langid==1.1.6 python-dotenv gunicorn uvicorn
 
