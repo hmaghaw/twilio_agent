@@ -46,7 +46,7 @@ class VoiceEngine:
         if self.tts_engine == "gemini" or self.stt_engine == "gemini":
             api_key = os.getenv("GOOGLE_API_KEY")
             self.gemini_client = genai.Client(api_key=api_key)
-            self.tts_client = texttospeech.TextToSpeechClient(api_key=api_key)
+            #self.tts_client = texttospeech.TextToSpeechClient(api_key=api_key)
             self.voice_name = "en-US-Neural2-C"
             self.language_code = "en-US"
             self.log = logging.getLogger("VoiceEngine")
@@ -130,23 +130,21 @@ class VoiceEngine:
         )
         return transcription.text
 
-    def _transcribe_gemini(self, wav_buffer) :
+    def _transcribe_gemini(self, wav_buffer):
         """
         Transcribes audio from an in-memory WAV buffer using Gemini 2.5.
         Returns plain text transcription.
         """
-        # Upload buffer to Gemini Files API
-        uploaded = self.gemini_client.files.upload(file=wav_buffer,
-                                                    config = {'mimeType': 'audio/wav'}
-                                                    )
+        # 1️⃣ Upload the audio file
+        uploaded = self.gemini_client.files.upload(file=wav_buffer)
 
-        # Request transcription
+        # 2️⃣ Request transcription
         response = self.gemini_client.models.generate_content(
-            model="gemini-2.5-flash",  # or gemini-2.5-pro for higher accuracy
-            contents=["Transcribe this audio:", uploaded],
+            model="gemini-2.5-flash",
+            contents=["Transcribe this audio precisely and return only the text.", uploaded],
         )
 
-        # Return just the text output
+        # 3️⃣ Extract plain text
         return response.text.strip() if response and response.text else ""
 
     # ------------------------------------------------------------
