@@ -27,6 +27,7 @@ from pydub import AudioSegment
 import time
 import numpy as np, base64, audioop, json, time
 from voice_engine import voice_engine
+from collections import OrderedDict
 
 AUDIO_DIR = "recordings"
 os.makedirs(AUDIO_DIR, exist_ok=True)
@@ -103,7 +104,7 @@ def twiml():
     response = VoiceResponse()
 
     # Optional: say a greeting *before* connecting the stream
-    response.say(ai_tools.first_message())
+    #response.say(ai_tools.first_message())
 
     # 🔁 BIDIRECTIONAL stream
     with response.connect() as connect:
@@ -124,7 +125,7 @@ def twiml():
 # WebSocket HANDLER (NO FLASK ROUTE)
 # ---------------------------------------------------------
 class TwilioMediaStream(WebSocketApplication):
-    SILENCE_THRESHOLD = 200         # RMS threshold
+    SILENCE_THRESHOLD = 200         # volume_level threshold
     SILENCE_FRAMES = 80             # 8 frames ≈ 1 second of silence
     INTERRUPT_THRESHOLD = 30  # 🟢 ADDED (low threshold for barge-in)
     def on_open(self):
@@ -163,36 +164,29 @@ class TwilioMediaStream(WebSocketApplication):
             log.info(f"Start Event:")
             log.info(f"  CallSid = {self.call_sid}")
             log.info(f"  StreamSid = {self.stream_sid}")
-            self.play_test_tone()
+            self.play_tts_to_twilio(ai_tools.first_message())
+            #self.play_test_tone()
 
         elif event == "media":
             # Extract base64 payload
             payload = data["media"]["payload"]
             mulaw_audio = base64.b64decode(payload)
             # Convert μ-law → PCM16
-            pcm = audioop.ulaw2lin(mulaw_audio, 2)
+            audio_sample_16_bit = audioop.ulaw2lin(mulaw_audio, 2)
             # RMS (volume level)
-            rms = audioop.rms(pcm, 2)
-
-            # INTERRUPT: User talks while AI is speaking
-            # 🔴 OLD: if self.ai_speaking and rms > self.SILENCE_THRESHOLD:
-            # if self.ai_speaking and rms > self.INTERRUPT_THRESHOLD:  # 🟡 MODIFIED
-            #     log.info("🚨 Interrupt: Caller started speaking during AI output")
-            #     self.interrupt_requested = True
-            #     self.audio_buffer = bytearray()
-            #     self.silence_counter = 0
-            #     return
+            volume_level = audioop.rms(audio_sample_16_bit, 2)
+            log.info(f"📝 Volume {self.silence_counter}: {volume_level}")
 
             # Silence detection
-            if rms < self.SILENCE_THRESHOLD:
+            if volume_level < self.SILENCE_THRESHOLD:
                 self.silence_counter += 1
                 self.ai_speaking = False
                 self.interrupt_requested = False
             else:
                 self.silence_counter = 0
                 # Append to buffer
-                self.audio_buffer.extend(pcm)
-                self.ai_speaking = True
+                self.audio_buffer.extend(audio_sample_16_bit)
+                self.ai_speaking = False
                 #self.interrupt_requested = True
 
             # If silence period reached → split file
@@ -243,12 +237,13 @@ class TwilioMediaStream(WebSocketApplication):
         # 2) Only save to disk if we have a valid buffer
         if wav_buffer is not None:
             self.save_wav(wav_buffer)
+
         try:
             transcription_text = voice_engine.transcribe(wav_buffer)
             log.info(f"📝 Segment {self.segment_index} text: {transcription_text}")
             return transcription_text
         except Exception as e:
-            log.error(f"Error calling ElevenLabs STT: {e}")
+            log.error(f"Error calling STT: {e}")
 
     def save_wav(self, wav_buffer):
         """Save buffered audio as a proper WAV file."""
@@ -280,7 +275,7 @@ class TwilioMediaStream(WebSocketApplication):
         # 2️⃣ Generate TTS audio (MP3)
         audio_bytes = voice_engine.generate_tts_bytes(text)
 
-        # 3️⃣ Decode MP3 → PCM
+        # 3️⃣ Decode MP3 → audio_sample_16_bit
         audio = AudioSegment.from_file(BytesIO(audio_bytes), format="mp3")
 
         # (optional) save original full-quality WAV
@@ -292,10 +287,10 @@ class TwilioMediaStream(WebSocketApplication):
 
         # 4️⃣ Downsample to 8kHz mono (Twilio format)
         audio = audio.set_frame_rate(8000).set_channels(1)
-        pcm_bytes = audio.raw_data
+        audio_sample_bytes = audio.raw_data
 
-        # 5️⃣ Convert PCM → μ-law
-        ulaw_bytes = audioop.lin2ulaw(pcm_bytes, 2)
+        # 5️⃣ Convert audio_sample_16_bit → μ-law
+        ulaw_bytes = audioop.lin2ulaw(audio_sample_bytes, 2)
 
         # 6️⃣ Mark the AI as speaking
         self.ai_speaking = True
@@ -341,8 +336,8 @@ class TwilioMediaStream(WebSocketApplication):
         freq = 440
 
         samples = (np.sin(2 * np.pi * np.arange(rate * duration) * freq / rate) * 32767).astype(np.int16)
-        pcm_bytes = samples.tobytes()
-        ulaw_bytes = audioop.lin2ulaw(pcm_bytes, 2)
+        audio_sample_bytes = samples.tobytes()
+        ulaw_bytes = audioop.lin2ulaw(audio_sample_bytes, 2)
 
         for i in range(0, len(ulaw_bytes), 160):
             chunk = ulaw_bytes[i:i + 160]
@@ -362,10 +357,10 @@ class TwilioMediaStream(WebSocketApplication):
 # ---------------------------------------------------------
 # COMBINE FLASK + WEBSOCKET ROUTES
 # ---------------------------------------------------------
-ws_app = Resource({
-    '/twiml': app,                 # HTTP → Flask
-    '/stream': TwilioMediaStream   # WS → WebSocket handler
-})
+ws_app = Resource(OrderedDict([
+    ('/twiml', app),                 # HTTP → Flask
+    ('/stream', TwilioMediaStream),  # WS → WebSocket handler
+]))
 
 
 # ---------------------------------------------------------
