@@ -4,9 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Rename variables to be more readable and understandable">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="MANAGING THE SILENCE AND TALKING IN A GOOD WAY">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/create_env_file.py" beforeDir="false" afterPath="$PROJECT_DIR$/create_env_file.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ngrok/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/ngrok/docker-compose.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -99,7 +100,7 @@
     "Python.fresh_ws.executor": "Debug",
     "Python.froms3.executor": "Run",
     "Python.gemini.executor": "Run",
-    "Python.main (1).executor": "Run",
+    "Python.main (1).executor": "Debug",
     "Python.main.executor": "Run",
     "Python.main_bidirectional.executor": "Run",
     "Python.main_one_direction.executor": "Run",
@@ -158,30 +159,7 @@
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\appointment_system" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.gemini">
-    <configuration name="froms3" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="windsurf-01" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/stt_and_tts_trials/aws" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/stt_and_tts_trials/aws/froms3.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
+  <component name="RunManager" selected="Python.main (1)">
     <configuration name="gemini" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
@@ -205,6 +183,29 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="main (1)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="windsurf-01" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/twilio_voice" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/twilio_voice/main.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <configuration name="main" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
@@ -220,29 +221,6 @@
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/stt_and_tts_trials/google/main.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
-    <configuration name="transb" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="windsurf-01" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/stt_and_tts_trials/aws" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/stt_and_tts_trials/aws/transb.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -280,13 +258,21 @@
       </deployment>
       <method v="2" />
     </configuration>
+    <configuration name="ngrok: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
+      <deployment type="docker-compose.yml">
+        <settings>
+          <option name="sourceFilePath" value="ngrok/docker-compose.yml" />
+        </settings>
+      </deployment>
+      <method v="2" />
+    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.main (1)" />
+        <item itemvalue="Docker.ngrok: Compose Deployment" />
         <item itemvalue="Python.gemini" />
         <item itemvalue="Python.transcribe" />
         <item itemvalue="Python.main" />
-        <item itemvalue="Python.froms3" />
-        <item itemvalue="Python.transb" />
       </list>
     </recent_temporary>
   </component>
@@ -374,14 +360,6 @@
       <workItem from="1762977195923" duration="4228000" />
       <workItem from="1763039509567" duration="15381000" />
       <workItem from="1763472245143" duration="2025000" />
-    </task>
-    <task id="LOCAL-00230" summary="Handle lines with multiple items and add general rules">
-      <option name="closed" value="true" />
-      <created>1761763453915</created>
-      <option name="number" value="00230" />
-      <option name="presentableId" value="LOCAL-00230" />
-      <option name="project" value="LOCAL" />
-      <updated>1761763453915</updated>
     </task>
     <task id="LOCAL-00231" summary="Handle Multiple Items in a more effecient way">
       <option name="closed" value="true" />
@@ -767,7 +745,15 @@
       <option name="project" value="LOCAL" />
       <updated>1764178571637</updated>
     </task>
-    <option name="localTasksCounter" value="279" />
+    <task id="LOCAL-00279" summary="MANAGING THE SILENCE AND TALKING IN A GOOD WAY">
+      <option name="closed" value="true" />
+      <created>1764187240840</created>
+      <option name="number" value="00279" />
+      <option name="presentableId" value="LOCAL-00279" />
+      <option name="project" value="LOCAL" />
+      <updated>1764187240840</updated>
+    </task>
+    <option name="localTasksCounter" value="280" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -785,7 +771,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Add one direction" />
     <MESSAGE value="A version that transcribe and generate tts at the end of the call" />
     <MESSAGE value="Refactor the code to separate concerns.&#10;- eleven_labs_tools.py&#10;- twilio_tools.py" />
     <MESSAGE value="Fixing the issue of the noise" />
@@ -810,7 +795,8 @@
     <MESSAGE value="ADD Gimini TTS" />
     <MESSAGE value="Update dependancies to work with python:3.11-slim" />
     <MESSAGE value="Rename variables to be more readable and understandable" />
-    <option name="LAST_COMMIT_MESSAGE" value="Rename variables to be more readable and understandable" />
+    <MESSAGE value="MANAGING THE SILENCE AND TALKING IN A GOOD WAY" />
+    <option name="LAST_COMMIT_MESSAGE" value="MANAGING THE SILENCE AND TALKING IN A GOOD WAY" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -896,11 +882,6 @@
           <option name="timeStamp" value="591" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>32</line>
-          <option name="timeStamp" value="592" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/voice_engine.py</url>
           <line>79</line>
           <option name="timeStamp" value="593" />
@@ -960,7 +941,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$conversation_manager.coverage" NAME="conversation_manager Coverage Results" MODIFIED="1750394453850" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$main_with_elevenlabs.coverage" NAME="main_with_elevenlabs Coverage Results" MODIFIED="1762460877587" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$main_bidirectional.coverage" NAME="main_bidirectional Coverage Results" MODIFIED="1762694872209" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$main__1_.coverage" NAME="main (1) Coverage Results" MODIFIED="1763991810594" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
+    <SUITE FILE_PATH="coverage/windsurf_01$main__1_.coverage" NAME="main (1) Coverage Results" MODIFIED="1764192653685" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$eleven_labs_websocket.coverage" NAME="eleven_labs_websocket Coverage Results" MODIFIED="1762444448842" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
   </component>
 </project>

@@ -2,8 +2,8 @@
 # PATCH FIRST — Required for WS to work Hany
 # ---------------------------------------------------------
 from gevent import monkey
-import gevent
 monkey.patch_all()
+import gevent
 from pathlib import Path
 from flask import Flask, request, Response
 from gevent import pywsgi
@@ -105,11 +105,11 @@ def twiml():
 
     # Optional: say a greeting *before* connecting the stream
     #response.say(ai_tools.first_message())
-
+    TWILIO_WEBSOCKET_URL = os.getenv("TWILIO_WEBSOCKET_URL")
     # 🔁 BIDIRECTIONAL stream
     with response.connect() as connect:
         connect.stream(
-            url="wss://twilio-websocket.polydial.com/stream"
+            url=f"wss://{TWILIO_WEBSOCKET_URL}/stream"
             # no track param here; for <Connect><Stream> you only get inbound audio
         )
 
@@ -126,8 +126,8 @@ def twiml():
 # ---------------------------------------------------------
 class TwilioMediaStream(WebSocketApplication):
     SILENCE_THRESHOLD = 200         # volume_level threshold
-    SILENCE_FRAMES = 80             # 8 frames ≈ 1 second of silence
-    TALKING_FRAMES = 20             # 8 frames ≈ 1 second of silence
+    SILENCE_FRAMES = 40             # 8 frames ≈ 1 second of silence
+    TALKING_FRAMES = 10             # 8 frames ≈ 1 second of silence
     INTERRUPT_THRESHOLD = 30  # 🟢 ADDED (low threshold for barge-in)
     def on_open(self):
         self.talking_buffer = bytearray()
@@ -266,11 +266,11 @@ class TwilioMediaStream(WebSocketApplication):
         log.info(f"🎤 Generating and streaming TTS to Twilio: {text}")
         log.info(f"🎤 Stream_sid: {self.stream_sid}")
 
-        # 🛑 1. STOP ANY PREVIOUS TTS IF IT'S STILL RUNNING
-        self.interrupt_requested = False
-        if self.tts_greenlet is not None and not self.tts_greenlet.dead:
-            log.info("🛑 Killing previous TTS greenlet")
-            gevent.sleep(0)  # give old greenlet a chance to exit
+        # # 🛑 1. STOP ANY PREVIOUS TTS IF IT'S STILL RUNNING
+        # self.interrupt_requested = False
+        # if self.tts_greenlet is not None and not self.tts_greenlet.dead:
+        #     log.info("🛑 Killing previous TTS greenlet")
+        #     gevent.sleep(0)  # give old greenlet a chance to exit
 
 
         # 2️⃣ Generate TTS audio (MP3)
