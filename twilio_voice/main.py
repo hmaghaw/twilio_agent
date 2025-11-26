@@ -127,15 +127,19 @@ def twiml():
 class TwilioMediaStream(WebSocketApplication):
     SILENCE_THRESHOLD = 200         # volume_level threshold
     SILENCE_FRAMES = 80             # 8 frames ≈ 1 second of silence
+    TALKING_FRAMES = 20             # 8 frames ≈ 1 second of silence
     INTERRUPT_THRESHOLD = 30  # 🟢 ADDED (low threshold for barge-in)
     def on_open(self):
-        self.audio_buffer = bytearray()
+        self.talking_buffer = bytearray()
+        self.silence_buffer = bytearray()
         self.silence_counter = 0
+        self.talking_counter = 0
         self.segment_index = 1
         self.call_sid = None
         self.from_number = None
         self.to_number = None
         self.stream_sid = None  # 👈 ADD THIS
+        self.customer_talking = False
         # AI speaking state
         self.ai_speaking = False
         self.interrupt_requested = False
@@ -175,36 +179,33 @@ class TwilioMediaStream(WebSocketApplication):
             audio_sample_16_bit = audioop.ulaw2lin(mulaw_audio, 2)
             # RMS (volume level)
             volume_level = audioop.rms(audio_sample_16_bit, 2)
-            log.info(f"📝 Volume {self.silence_counter}: {volume_level}")
-
+            #log.info(f"📝 Volume {self.silence_counter}: {volume_level}")
+            self.interrupt_requested = False
+            self.ai_speaking = False
             # Silence detection
             if volume_level < self.SILENCE_THRESHOLD:
                 self.silence_counter += 1
-                self.ai_speaking = False
-                self.interrupt_requested = False
+                self.silence_buffer.extend(audio_sample_16_bit)
             else:
+                self.talking_counter += 1
+                if len(self.silence_buffer) > 0:
+                    self.talking_buffer.extend(self.silence_buffer)
+                self.talking_buffer.extend(audio_sample_16_bit)
                 self.silence_counter = 0
-                # Append to buffer
-                self.audio_buffer.extend(audio_sample_16_bit)
-                self.ai_speaking = False
-                #self.interrupt_requested = True
+                self.silence_buffer = bytearray()
 
-            # If silence period reached → split file
             if self.silence_counter >= self.SILENCE_FRAMES:
-                if len(self.audio_buffer) > 0:
-                    log.info(f"Transcribe Segment :")
-                    log.info(f"  CallSid = {self.call_sid}")
-                    #self.save_wav()
+                if self.talking_counter >= self.TALKING_FRAMES:
+                    self.talking_buffer.extend(self.silence_buffer)
                     user_input = self.transcribe_segment()
-                    log.info(f"📝 Segment {self.segment_index} : {user_input}")
-                    if user_input is not None:
-                        ai_response = conversation.handle_user_input(user_input)
-                        log.info(f"📝 AI Response : {ai_response}")
-                        self.play_tts_to_twilio(ai_response)
-
-                    self.audio_buffer = bytearray()
-                    self.segment_index += 1
+                    ai_response = conversation.handle_user_input(user_input)
+                    log.info(f"📝 AI Response : {ai_response}")
+                    self.play_tts_to_twilio(ai_response)
                 self.silence_counter = 0
+                self.talking_counter = 0
+                self.silence_buffer = bytearray()
+                self.talking_buffer = bytearray()
+
 
         elif event == "stop":
             log.info("Twilio ended stream — saving WAV")
@@ -221,7 +222,7 @@ class TwilioMediaStream(WebSocketApplication):
         - Optionally save WAV for debugging
         """
         # Skip very short segments (<0.5 sec)
-        if len(self.audio_buffer) < 8000:  # 8000 bytes ≈ 0.5 sec at 8kHz mono 16-bit
+        if len(self.talking_buffer) < 8000:  # 8000 bytes ≈ 0.5 sec at 8kHz mono 16-bit
             log.info("Skipping very short segment")
             return
 
@@ -231,7 +232,7 @@ class TwilioMediaStream(WebSocketApplication):
             wf.setnchannels(1)      # mono
             wf.setsampwidth(2)      # 16-bit
             wf.setframerate(8000)   # Twilio sample rate
-            wf.writeframes(self.audio_buffer)
+            wf.writeframes(self.talking_buffer)
 
         wav_buffer.seek(0)
         # 2) Only save to disk if we have a valid buffer

@@ -4,13 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="ADD Gimini TTS">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Rename variables to be more readable and understandable">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/create_env_file.py" beforeDir="false" afterPath="$PROJECT_DIR$/create_env_file.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/Dockerfile" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/requirements.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/voice_engine.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/voice_engine.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -377,30 +374,6 @@
       <workItem from="1762977195923" duration="4228000" />
       <workItem from="1763039509567" duration="15381000" />
       <workItem from="1763472245143" duration="2025000" />
-    </task>
-    <task id="LOCAL-00227" summary="Preven Hallucination and inventing items not in the menu">
-      <option name="closed" value="true" />
-      <created>1761694116042</created>
-      <option name="number" value="00227" />
-      <option name="presentableId" value="LOCAL-00227" />
-      <option name="project" value="LOCAL" />
-      <updated>1761694116043</updated>
-    </task>
-    <task id="LOCAL-00228" summary="Fix the TRANSCRIPTION CORRECTIONS">
-      <option name="closed" value="true" />
-      <created>1761743868324</created>
-      <option name="number" value="00228" />
-      <option name="presentableId" value="LOCAL-00228" />
-      <option name="project" value="LOCAL" />
-      <updated>1761743868324</updated>
-    </task>
-    <task id="LOCAL-00229" summary="Remove resundunt sections that can cause conflect">
-      <option name="closed" value="true" />
-      <created>1761744834599</created>
-      <option name="number" value="00229" />
-      <option name="presentableId" value="LOCAL-00229" />
-      <option name="project" value="LOCAL" />
-      <updated>1761744834599</updated>
     </task>
     <task id="LOCAL-00230" summary="Handle lines with multiple items and add general rules">
       <option name="closed" value="true" />
@@ -770,7 +743,31 @@
       <option name="project" value="LOCAL" />
       <updated>1764032257695</updated>
     </task>
-    <option name="localTasksCounter" value="276" />
+    <task id="LOCAL-00276" summary="Update dependancies to work with python:3.11-slim">
+      <option name="closed" value="true" />
+      <created>1764177242413</created>
+      <option name="number" value="00276" />
+      <option name="presentableId" value="LOCAL-00276" />
+      <option name="project" value="LOCAL" />
+      <updated>1764177242413</updated>
+    </task>
+    <task id="LOCAL-00277" summary="Rename variables to be more readable and understandable">
+      <option name="closed" value="true" />
+      <created>1764177315876</created>
+      <option name="number" value="00277" />
+      <option name="presentableId" value="LOCAL-00277" />
+      <option name="project" value="LOCAL" />
+      <updated>1764177315877</updated>
+    </task>
+    <task id="LOCAL-00278" summary="Rename variables to be more readable and understandable">
+      <option name="closed" value="true" />
+      <created>1764178571637</created>
+      <option name="number" value="00278" />
+      <option name="presentableId" value="LOCAL-00278" />
+      <option name="project" value="LOCAL" />
+      <updated>1764178571637</updated>
+    </task>
+    <option name="localTasksCounter" value="279" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -788,8 +785,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Adding eleven labs ws" />
-    <MESSAGE value="Add Websocket" />
     <MESSAGE value="Add one direction" />
     <MESSAGE value="A version that transcribe and generate tts at the end of the call" />
     <MESSAGE value="Refactor the code to separate concerns.&#10;- eleven_labs_tools.py&#10;- twilio_tools.py" />
@@ -813,7 +808,9 @@
     <MESSAGE value="make transcribe dispatcher" />
     <MESSAGE value="ADD Gimini Transcribe" />
     <MESSAGE value="ADD Gimini TTS" />
-    <option name="LAST_COMMIT_MESSAGE" value="ADD Gimini TTS" />
+    <MESSAGE value="Update dependancies to work with python:3.11-slim" />
+    <MESSAGE value="Rename variables to be more readable and understandable" />
+    <option name="LAST_COMMIT_MESSAGE" value="Rename variables to be more readable and understandable" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
