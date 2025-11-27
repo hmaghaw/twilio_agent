@@ -36,9 +36,10 @@ DEFAULT_TEMPERATURE=0.7
 # Authentication
 JWT_SECRET_KEY=
 ELEVENLABS_API_KEY=
-TTS_ENGINE=gemini
-STT_ENGINE=gemini
+TTS_ENGINE=polly
+STT_ENGINE=elevenlabs
 GOOGLE_API_KEY=
+TWILIO_WEBSOCKET_URL=twilio-websocket.polydial.com
 """
 
 DEV_TEMPLATE = """
@@ -83,6 +84,7 @@ ELEVENLABS_API_KEY=
 TTS_ENGINE=polly
 STT_ENGINE=elevenlabs
 GOOGLE_API_KEY=
+TWILIO_WEBSOCKET_URL=
 """
 
 def create_env_from_template(secret_data, environment="production", output_file=".env"):

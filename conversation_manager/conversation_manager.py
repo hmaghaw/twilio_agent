@@ -94,7 +94,7 @@ class ConversationManager():
         if not self.call_messages:
             self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
             self.functions = self.extract_openai_function_fields()
-            self.prompt_class = RestaurantPrompt(redis_pool, call_sid, self.call_meta, self.enriched_functions)
+            self.prompt_class = RestaurantPrompt(self.redis, call_sid, self.call_meta, self.enriched_functions)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.hints = self.prompt_class.prepare_hints()
 
@@ -320,10 +320,10 @@ class ConversationManager():
 
                 self.functions = self.redis.get_value(f"{self.call_sid}-functions")
                 self.enriched_functions = self.redis.get_value(f"{self.call_sid}-enriched_functions")
-                if self.business_type == "general":
-                    self.prompt_class = GeneralPrompt(self.call_sid, self.call_meta, self.enriched_functions)
-                elif self.business_type == "restaurant":
-                    self.prompt_class = RestaurantPrompt(self.redis_pool, self.call_sid, self.call_meta, self.enriched_functions)
+                # if self.business_type == "general":
+                #     self.prompt_class = GeneralPrompt(self.call_sid, self.call_meta, self.enriched_functions)
+                # elif self.business_type == "restaurant":
+                #     self.prompt_class = RestaurantPrompt(self.redis_pool, self.call_sid, self.call_meta, self.enriched_functions)
                 # Execute the function call
 
                 result = self.prompt_class.dispatch_function_call(func_call)

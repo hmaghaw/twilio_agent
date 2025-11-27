@@ -24,7 +24,7 @@ API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
 
 @log_execution_time
 class RestaurantPrompt:
-    def __init__(self, redis_pool, call_sid, call_meta, enriched_functions):
+    def __init__(self, redis_call_manager, call_sid, call_meta, enriched_functions):
         auth_token = utils.generate_jwt_token()
         self.headers = {"Content-Type": "application/json"}
         if auth_token:
@@ -42,7 +42,7 @@ class RestaurantPrompt:
         self.categories = self.menu_data['categories']
 
 
-        self.redis_call_manager = RedisCallManager(redis_pool=redis_pool, call_sid=call_sid)
+        self.redis_call_manager = redis_call_manager
         # Initialize common functions
         self.common_functions = CommonFunctions(
             base_url=self.base_url,
