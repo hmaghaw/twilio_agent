@@ -436,7 +436,7 @@ validate_order({"order": "example_order"})
 # --- 2. Database (DB) Simulation ---
 # Simulates the single key/value entry where the active cache ID is stored.
 DATABASE = {
-    CACHE_ID_KEY: None,  # Stores the cache ID string: 'cachedContents/...'
+    CACHE_ID_KEY: "cachedContents/wfy73u31e1rma2q4gozw4ku7kwl6enn41vtnqqpq",  # Stores the cache ID string: 'cachedContents/...'
 }
 
 # --- 3. Client and Helper Functions ---
@@ -468,8 +468,8 @@ def create_and_save_cache(menu_content, ttl_seconds):
     )
 
     try:
-        # PASS MODEL_ID HERE, OUTSIDE THE CONFIG OBJECT
-        new_cache = client.cached_content.create(config=config, model=MODEL_ID)
+        # CORRECTED: client.cached_content.create -> client.caches.create
+        new_cache = client.caches.create(config=config, model=MODEL_ID)
         set_db_cache_id(new_cache.name)
         print(f"✅ Cache Created. ID: {new_cache.name} (Expires: {new_cache.expire_time.isoformat()})")
         return new_cache.name
@@ -488,7 +488,8 @@ def extend_cache_validity(cache_id, ttl_seconds):
     )
 
     try:
-        client.cached_content.update(name=cache_id, config=update_config)
+        # CORRECTED: client.cached_content.update -> client.caches.update
+        client.caches.update(name=cache_id, config=update_config)
         print("   [API] Cache TTL successfully extended for 1 hour.")
     except Exception as e:  # Catching generic Exception now
         print(f"   [API] Error updating cache (it may have just expired): {e}")
@@ -508,7 +509,8 @@ def manage_menu_cache_lifecycle(menu_content, ttl_seconds=TTL_SECONDS):
 
         try:
             # 1. Check Validity (API Call: GET)
-            cache_obj = client.cached_content.get(name=current_cache_id)
+            # CORRECTED: client.cached_content.get -> client.caches.get
+            cache_obj = client.caches.get(name=current_cache_id)
             print(f"   [API] Cache is still valid. Expires at: {cache_obj.expire_time.isoformat()}")
 
             # 2. Extend Validity (API Call: UPDATE)
@@ -580,6 +582,12 @@ def chat_with_cache(cache_id):
             print(f"\nAn error occurred: {e}")
             break
 
+    # --- Inside the chat_with_cache function, after the while loop ---
+    print("\n--- FULL CONVERSATION HISTORY ---")
+    for message in chat.history:
+        role = message.role
+        text = message.parts[0].text
+        print(f"[{role.upper()}]: {text}")
 
 # --- Main Execution ---
 
