@@ -463,11 +463,12 @@ def create_and_save_cache(menu_content, ttl_seconds):
         display_name='Restaurant Menu Agent Context',
         ttl=f"{ttl_seconds}s",
         contents=[menu_content],
-        model=MODEL_ID,
+        # REMOVED MODEL_ID HERE - PASSED AS SEPARATE ARGUMENT BELOW
         system_instruction='You are a friendly and efficient server. Answer all questions about items and prices based only on the Menu provided in the context. Take the order and manage the dialogue.',
     )
 
     try:
+        # PASS MODEL_ID HERE, OUTSIDE THE CONFIG OBJECT
         new_cache = client.cached_content.create(config=config, model=MODEL_ID)
         set_db_cache_id(new_cache.name)
         print(f"✅ Cache Created. ID: {new_cache.name} (Expires: {new_cache.expire_time.isoformat()})")
