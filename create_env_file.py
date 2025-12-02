@@ -40,6 +40,8 @@ TTS_ENGINE=polly
 STT_ENGINE=elevenlabs
 GOOGLE_API_KEY=
 TWILIO_WEBSOCKET_URL=twilio-websocket.polydial.com
+DEBUG_VOICE=True
+AUDIO_DIR=recordings
 """
 
 DEV_TEMPLATE = """

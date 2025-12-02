@@ -1,36 +1,41 @@
 # ---------------------------------------------------------
-# PATCH FIRST — Required for WS to work Hany
+# PATCH FIRST — Must be the very first thing that happens
 # ---------------------------------------------------------
-from gevent import monkey
-monkey.patch_all()
-import gevent
+import gevent.monkey
+gevent.monkey.patch_all()
+
+# Now import other modules
+import os
+import sys
+import json
+import time
+import base64
+import audioop
+import logging
+import wave
 from pathlib import Path
+from datetime import datetime
+from collections import OrderedDict
+
+# Import third-party libraries after monkey patching
 from flask import Flask, request, Response
 from gevent import pywsgi
 from geventwebsocket.handler import WebSocketHandler
 from geventwebsocket import WebSocketApplication, Resource
-import logging
-import json
 from twilio.twiml.voice_response import VoiceResponse
-import os
-import base64
-import audioop
-import wave
-from datetime import datetime
 from dotenv import load_dotenv
 from io import BytesIO
-from elevenlabs.client import ElevenLabs
-import redis
-from openai import OpenAI
-import httpx
+import numpy as np
 from pydub import AudioSegment
-import time
-import numpy as np, base64, audioop, json, time
-from voice_engine import voice_engine
-from collections import OrderedDict
+import redis
+import httpx
+from openai import OpenAI
 
-AUDIO_DIR = "recordings"
-os.makedirs(AUDIO_DIR, exist_ok=True)
+# Import local modules last
+from voice_engine import voice_engine
+from conversation_manager.conversation_manager import ConversationManager
+
+
 
 # Try multiple possible locations
 possible_paths = [
@@ -65,7 +70,8 @@ openai_client = OpenAI(
         limits=httpx.Limits(max_keepalive_connections=5, max_connections=10)
     )
 )
-from conversation_manager.conversation_manager import ConversationManager
+AUDIO_DIR = os.getenv("AUDIO_DIR")
+os.makedirs(AUDIO_DIR, exist_ok=True)
 conversation = None
 # Flask app for HTTP routes
 app = Flask(__name__)
@@ -74,8 +80,6 @@ log = logging.getLogger("MediaWS")
 
 voice_response = None
 
-
-from ai_tools import ai_tools
 # ---------------------------------------------------------
 # TwiML ENDPOINT (HTTP ONLY)
 # ---------------------------------------------------------
@@ -104,7 +108,6 @@ def twiml():
     response = VoiceResponse()
 
     # Optional: say a greeting *before* connecting the stream
-    #response.say(ai_tools.first_message())
     TWILIO_WEBSOCKET_URL = os.getenv("TWILIO_WEBSOCKET_URL")
     # 🔁 BIDIRECTIONAL stream
     with response.connect() as connect:
@@ -127,7 +130,7 @@ def twiml():
 class TwilioMediaStream(WebSocketApplication):
     SILENCE_THRESHOLD = 200         # volume_level threshold
     SILENCE_FRAMES = 40             # 8 frames ≈ 1 second of silence
-    TALKING_FRAMES = 10             # 8 frames ≈ 1 second of silence
+    TALKING_FRAMES = 6             # 8 frames ≈ 1 second of silence
     INTERRUPT_THRESHOLD = 30  # 🟢 ADDED (low threshold for barge-in)
     def on_open(self):
         self.talking_buffer = bytearray()
@@ -168,7 +171,6 @@ class TwilioMediaStream(WebSocketApplication):
             log.info(f"Start Event:")
             log.info(f"  CallSid = {self.call_sid}")
             log.info(f"  StreamSid = {self.stream_sid}")
-            self.play_tts_to_twilio(ai_tools.first_message())
             #self.play_test_tone()
 
         elif event == "media":
@@ -198,9 +200,10 @@ class TwilioMediaStream(WebSocketApplication):
                 if self.talking_counter >= self.TALKING_FRAMES:
                     self.talking_buffer.extend(self.silence_buffer)
                     user_input = self.transcribe_segment()
-                    ai_response = conversation.handle_user_input(user_input)
-                    log.info(f"📝 AI Response : {ai_response}")
-                    self.play_tts_to_twilio(ai_response)
+                    self.play_tts_to_twilio(user_input)
+                    # ai_response = conversation.handle_user_input(user_input)
+                    # log.info(f"📝 AI Response : {ai_response}")
+                    #self.play_tts_to_twilio(ai_response)
                 self.silence_counter = 0
                 self.talking_counter = 0
                 self.silence_buffer = bytearray()
@@ -211,7 +214,6 @@ class TwilioMediaStream(WebSocketApplication):
             log.info("Twilio ended stream — saving WAV")
             log.info(f"Stop Event:")
             log.info(f"  CallSid = {self.call_sid}")
-            #self.save_wav()
             self.ws.close()
 
     def transcribe_segment(self):
@@ -236,12 +238,13 @@ class TwilioMediaStream(WebSocketApplication):
 
         wav_buffer.seek(0)
         # 2) Only save to disk if we have a valid buffer
-        if wav_buffer is not None:
-            self.save_wav(wav_buffer)
+        if os.getenv("DEBUG_VOICE", False):
+            if wav_buffer is not None:
+                self.save_wav(wav_buffer)
 
         try:
             transcription_text = voice_engine.transcribe(wav_buffer)
-            log.info(f"📝 Segment {self.segment_index} text: {transcription_text}")
+            log.info(f"\n\n📝 Segment {self.segment_index} text: {transcription_text}\n\n")
             return transcription_text
         except Exception as e:
             log.error(f"Error calling STT: {e}")
@@ -280,11 +283,11 @@ class TwilioMediaStream(WebSocketApplication):
         audio = AudioSegment.from_file(BytesIO(audio_bytes), format="mp3")
 
         # (optional) save original full-quality WAV
-        os.makedirs("twilio_voice/recordings", exist_ok=True)
-        ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-        debug_path = f"twilio_voice/recordings/tts_{ts}.wav"
-        audio.export(debug_path, format="wav")
-        log.info(f"💾 Saved TTS WAV for debugging: {debug_path}")
+        if os.getenv("DEBUG_VOICE", False):
+            ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+            file_path = os.path.join(AUDIO_DIR, f"tts_{ts}.wav")
+            audio.export(file_path, format="wav")
+            log.info(f"💾 Saved TTS WAV for debugging: {file_path}")
 
         # 4️⃣ Downsample to 8kHz mono (Twilio format)
         audio = audio.set_frame_rate(8000).set_channels(1)
