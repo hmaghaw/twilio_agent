@@ -13,7 +13,7 @@ MODEL_ID = "gemini-2.5-flash"
 CACHE_ID_KEY = "menu_cache_id"
 TTL_SECONDS = 3600  # 1 hour
 API_KEY=os.getenv("GOOGLE_API_KEY","AIzaSyA8psqhFpNTcmRwPnQAt53XrX6Bq_3iy2c")
-
+from conversation_manager.performance_utils import log_execution_time
 # --- 1. System Prompt and Menu Content (Simulating reading from a file) ---
 # NOTE: This content is over the 1024 token minimum for Gemini 2.5 Flash.
 PROMPT_CONTENT = """
@@ -463,19 +463,17 @@ def create_and_save_cache(menu_content, ttl_seconds):
         display_name='Restaurant Menu Agent Context',
         ttl=f"{ttl_seconds}s",
         contents=[menu_content],
-        # REMOVED MODEL_ID HERE - PASSED AS SEPARATE ARGUMENT BELOW
         system_instruction='You are a friendly and efficient server. Answer all questions about items and prices based only on the Menu provided in the context. Take the order and manage the dialogue.',
     )
 
     try:
-        # CORRECTED: client.cached_content.create -> client.caches.create
+        # CORRECTED: Use client.caches.create
         new_cache = client.caches.create(config=config, model=MODEL_ID)
         set_db_cache_id(new_cache.name)
         print(f"✅ Cache Created. ID: {new_cache.name} (Expires: {new_cache.expire_time.isoformat()})")
         return new_cache.name
     except Exception as e:  # Catching generic Exception now
         print(f"❌ Error during cache creation: {e}")
-        # Fallback: Proceed without explicit caching, but the cost will be higher
         return None
 
 
@@ -488,12 +486,11 @@ def extend_cache_validity(cache_id, ttl_seconds):
     )
 
     try:
-        # CORRECTED: client.cached_content.update -> client.caches.update
+        # CORRECTED: Use client.caches.update
         client.caches.update(name=cache_id, config=update_config)
         print("   [API] Cache TTL successfully extended for 1 hour.")
     except Exception as e:  # Catching generic Exception now
         print(f"   [API] Error updating cache (it may have just expired): {e}")
-        # If update fails, we assume it's expired and force a recreation (handled by calling code)
         raise
 
 
@@ -509,7 +506,7 @@ def manage_menu_cache_lifecycle(menu_content, ttl_seconds=TTL_SECONDS):
 
         try:
             # 1. Check Validity (API Call: GET)
-            # CORRECTED: client.cached_content.get -> client.caches.get
+            # CORRECTED: Use client.caches.get
             cache_obj = client.caches.get(name=current_cache_id)
             print(f"   [API] Cache is still valid. Expires at: {cache_obj.expire_time.isoformat()}")
 
@@ -528,7 +525,7 @@ def manage_menu_cache_lifecycle(menu_content, ttl_seconds=TTL_SECONDS):
     # 3. Create New Cache and Save ID
     return create_and_save_cache(menu_content, ttl_seconds)
 
-
+@log_execution_time
 def chat_with_cache(cache_id):
     """Starts a CLI chat session using the managed cache ID."""
     if not cache_id:
@@ -541,7 +538,6 @@ def chat_with_cache(cache_id):
     print("=" * 70)
 
     # Initialize the Chat object with the cached content in the config
-    # The Chat object handles the conversation history (built-in KV caching)
     chat = client.chats.create(
         model=MODEL_ID,
         config=types.GenerateContentConfig(cached_content=cache_id)
@@ -582,12 +578,18 @@ def chat_with_cache(cache_id):
             print(f"\nAn error occurred: {e}")
             break
 
-    # --- Inside the chat_with_cache function, after the while loop ---
+    # --- FIX: Retrieve the full conversation history using the correct method ---
     print("\n--- FULL CONVERSATION HISTORY ---")
-    for message in chat.history:
-        role = message.role
-        text = message.parts[0].text
-        print(f"[{role.upper()}]: {text}")
+    try:
+        # CORRECTED: Use .get_history() method instead of .history attribute
+        for message in chat.get_history():
+            role = message.role
+            # Ensure safety when accessing parts
+            text = message.parts[0].text if message.parts else "[No text content]"
+            print(f"[{role.upper()}]: {text}")
+    except Exception as e:
+        print(f"[ERROR] Could not retrieve history: {e}")
+
 
 # --- Main Execution ---
 
