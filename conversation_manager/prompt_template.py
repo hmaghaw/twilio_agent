@@ -73,18 +73,6 @@ class RestaurantPrompt:
         result += self.prompt_functions.functions_calling_instructions()  # Covered
         return result
 
-    @log_execution_time
-    def update_system_prompt(self):
-        """
-        Update the system prompt for the current call conversation.
-
-        This method updates the system prompt in the conversation history with the latest
-        call metadata and customer information.
-        """
-        self.call_meta = self.redis_call_manager.get_call_meta()
-        prompt = self.prepare_system_prompt()
-        self.redis_call_manager.update_system_prompt(prompt)
-
     def dispatch_function_call(self, func_call):
         """
         Dispatch function calls to the appropriate method based on the function name.
