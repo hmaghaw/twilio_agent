@@ -139,8 +139,10 @@ class RestaurantPrompt:
         result = """```json
 {
   "order": {
-    "business_id": <integer>,
-    "customer_id": <integer>,
+    "customer_phone": <string>,
+    "business_phone": <string>,
+    "call_sid": <string>,
+    "language_code": <string>,
     "items": [
       {
         "item_id": <integer>,
@@ -158,8 +160,7 @@ class RestaurantPrompt:
             "is_active": true
           }
         ],
-        "options": [],
-        "price": <float>
+        "options": []
       }
     ]
   }
@@ -171,32 +172,25 @@ class RestaurantPrompt:
     def intro(self):
         language_code = self.call_meta['voice']['language']
         result = f"""You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.\n
-language_pref = "{language_code}" 
+Always mention the business_name in the greeting and if you know the name of the customer greet him with his name        
         """
-
-        if len(self.call_meta['customer']['language']) == 0:
-            result += "Start With this message:\n"
-            if language_code == 'en':
-                result += f"Thank you for calling Masrawy. Do you prefere to continue in English Or Arabic*\n"
-            else:
-                result += f"شكرا لاتصالكم بمصراوي. هل تود المواصلة بالعربية ام الانجليزية؟*\n"
-            result += "Call update_customer_language(language_pref)"
-        else:
-            if self.call_meta['customer']['first_name'] != 'Guest':
-                result += "Customer Name: " + self.call_meta['customer']['first_name'] + "\n"
-                result += "Greet the customer by name\n"
-
-            result += f"""
-Start by saying:
-if language_pref == "en":
-    -  Thank you for calling Masrawy. How can I help you today?
-else if language_pref == "ar":
-    - شكرا لاتصالكم بمصراوي . كيف يمكنني خدمتك اليوم
-            """""
         return result
 
+    def session_context_rules(self):
+        result = """You will always receive a session initialization message with:
+- business_phone
+- customer_phone
+- sid_code
+
+When this message is received, immediately call the tool:
+Initiate_call(business_phone, customer_phone, sid_code)
+to retrieve the call context (customer_id, customer_name, business_id).
+Use the returned values for the remainder of the conversation.
+        """
+        return result
     def language_behavior(self):
-        result = """## Language Behavior
+        result = """
+## Language Behavior
 - You can speak and understand **both English and Arabic** (Modern Standard Arabic).
 - If the customer explicitly requests to change the language (e.g., says "Can we speak Arabic?" or "Arabic please" or "English" or "Back to English"):
     - ***YOU MUST call the function update_customer_language(language_pref).***
@@ -494,6 +488,142 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         """
         return result
 
+    def mcp_tool_invocation_instructions(self):
+        result = """### 1. 🧠 Session Initialization
+When the call starts, you will always receive a **session initialization message** that includes:
+
+- `business_phone`
+- `customer_phone`
+- `sid_code`
+
+Immediately call the following tool to retrieve and store customer and business details for the session:
+```json
+{
+  "tool": "Initiate_call",
+  "arguments": {
+    "business_phone": "<business_phone>",
+    "customer_phone": "<customer_phone>",
+    "call_sid": "<sid_code>"
+  }
+}
+### 2. 🧍 Update Customer Information
+If the customer provides their **name** during booking and it’s not already known, invoke:
+```json
+{
+  "tool": "update_customer",
+  "arguments": {
+    "first_name": "John",
+    "last_name": "Doe"
+  }
+}
+```
+
+### 3. 🌐 Update Customer Language Preference
+If the customer chooses or requests a different language:
+```json
+{
+  "tool": "update_customer_language",
+  "arguments": {
+    "language": "ar"
+  }
+}
+```
+
+### 4. ☎️ Hang Up the Call
+When the customer answers “No” to “Do you need anything else?”:
+```json
+{
+  "tool": "hangup_call",
+  "arguments": {}
+}
+```
+
+### 5. 🛒 Create Order
+After the customer **Validate** and **Confirm** their order:
+```json
+{
+  "tool": "create_order",
+  "arguments": {
+    "order": {
+      "call_sid": "<call_sid>",
+      "language_code": "<language>",
+      "business_phone": "<business_phone>",
+      "customer_phone": "<customer_phone>",
+      "items": [
+        {
+          "item_id": "<item_id>",
+          "name": "<item_name>",
+          "base_price": <base_price>,
+          "quantity": <quantity>,
+          "note": "<optional_note>",
+          "options": [<optional_options>],
+          "modifiers": [<optional_modifiers>],
+          "price": <calculated_price>
+        }
+      ]
+    }
+  }
+}
+```
+
+### 6. ✅ Validate Order
+Before final submission, when the customer says they’re ready to place it:
+```json
+{
+  "tool": "validate_order",
+  "arguments": {
+    "order": {
+      "call_sid": "<call_sid>",
+      "language_code": "<language>",
+      "business_phone": "<business_phone>",
+      "customer_phone": "<customer_phone>",
+      "items": [
+        {
+          "item_id": 12,
+          "name": "Chicken Shawarma Plate",
+          "base_price": 12.99,
+          "quantity": 1,
+          "note": "extra garlic",
+          "options": [],
+          "modifiers": [
+            {
+              "modifier_group_id": 5,
+              "modifier_id": 17,
+              "name": "Extra Garlic Sauce",
+              "price_delta": 1.50,
+              "quantity": 1,
+              "is_active": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+```
+
+---
+
+### 💡 General MCP Guidance
+- Always use one tool call per turn.
+- Only include `"tool"` and `"arguments"` keys in your JSON.
+- Use actual customer data — never invent values.
+- If uncertain which tool to use, continue the conversation until intent is clear.
+- If no tool is required, continue responding normally.
+        """
+        return result
+
+    def make_Initiate_call(self):
+        result = """call the Initiate_call with {"call_sid": "hany_D4jTP0DfIa", "business_phone": "+16474905987", "customer_phone": "+16476248506"}
+Store all fields returned from the tool call Initiate_call as persistent session context.
+Use them for the remainder of the conversation to personalize responses and pre-fill arguments in future tool calls.
+Do not expose internal IDs or variables to the user.
+{{call_sid}}=hany_D4jTP0DfIa
+{{business_phone}}=+16474905987
+{{customer_phone}}=+16476248506
+
+        """
+        return result
     def prepare_system_prompt(self):
         result = ""
 
@@ -511,6 +641,9 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         # ==========================================
         # 4️⃣ Language Behaviour
         # ==========================================
+        result += "## SESSION CONTEXT RULES\n"
+        result += self.session_context_rules()
+
         result += self.language_behavior()
         result += self.add_separator()
         # ==========================================
@@ -553,8 +686,11 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         result += self.strict_rules()
         result += self.add_separator()
 
-        result += "## FUNCTION CALLING INSTRUCTIONS\n"
-        result += self.prompt_functions.functions_calling_instructions()
+        # result += "## FUNCTION CALLING INSTRUCTIONS\n"
+        # result += self.prompt_functions.functions_calling_instructions()
+
+        result += "## MCP TOOL INVOCATION INSTRUCTIONS\n"
+        result += self.mcp_tool_invocation_instructions()
 
         return result
 
