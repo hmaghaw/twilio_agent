@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Dict, Optional
 import requests
 import langid
-from .performance_utils import log_execution_time
+from conversation_manager.performance_utils import log_execution_time
 
 import httpx
 from dotenv import load_dotenv
@@ -19,6 +19,9 @@ from conversation_manager.prompt_general import GeneralPrompt
 from conversation_manager.prompt_restaurant import RestaurantPrompt
 from conversation_manager.redis_call_manager import RedisCallManager
 from . import utils
+
+
+from mcp.server.fastmcp import FastMCP
 
 # Load environment variables from the root .env file
 env_path = Path(__file__).parent.parent / '.env'
@@ -48,7 +51,11 @@ class ConversationManager():
         self.business_phone = business_phone
         self.customer_phone = customer_phone
         self.supported_languages = ["ar", "en", "fr", "zh"]
-        
+
+        #self.mcp_client = FastMCPClient(base_url="https://mcp.polydial.com/mcp")  # example URL
+        # self.mcp_tools = self.mcp_client.list_resources(path="/tools")
+        # self.mcp_formatted_tools = self.format_mcp_tools(self.mcp_tools)
+
         # Set auth token if available
         auth_token = utils.generate_jwt_token()
         self.headers = {"Content-Type": "application/json"}
@@ -100,69 +107,6 @@ class ConversationManager():
             self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
             self.functions = self.extract_openai_function_fields()
             self.prompt_class = RestaurantPrompt(call_sid, self.call_meta, self.enriched_functions)
-            if False:
-                order = {
-                    "externals_order_id": "DNM1T2X1EPCFE",
-                    "message": "Order created successfully",
-                    "order_data": {
-                        "business_id": 97,
-                        "customer_id": 33,
-                        "items": [
-                            {
-                                "base_price": 13.5,
-                                "item_id": 1163,
-                                "modifiers": [
-                                    {
-
-                                        "modifier_group_id": 131,
-                                        "modifier_id": 378,
-                                        "name": "Tomato Souce",
-                                        "price_delta": 2,
-                                        "quantity": 3
-                                    },
-                                    {
-
-                                        "modifier_group_id": 131,
-                                        "modifier_id": 379,
-                                        "name": "Hummus",
-                                        "price_delta": 2.5,
-                                        "quantity": 1
-                                    },
-                                    {
-
-                                        "modifier_group_id": 131,
-                                        "modifier_id": 377,
-                                        "name": "Cruncy Onion",
-                                        "price_delta": 3,
-                                        "quantity": 4
-                                    }
-                                ],
-                                "name": "Koshary",
-                                "note": "Do not Add Spices",
-                                "options": [],
-                                "price": 40.5,
-                                "quantity": 1
-                            },
-                            {
-                                "base_price": 10.25,
-                                "item_id": 1129,
-                                "modifiers": [],
-                                "name": "Basbousa",
-                                "note": "Extra sweet please",
-                                "options": [],
-                                "price": 10.25,
-                                "quantity": 1
-                            }
-                        ],
-                        "total": 50.75
-                    },
-                    "order_tax": 3.98,
-                    "order_total": 44.25,
-                    "polydial_order_id": 345,
-                    "status": "success"
-                }
-                items = order['order_data']['items']
-                x = self.prompt_class.prepare_invoice_lines(items, "en", False)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.hints = self.prompt_class.prepare_hints()
 
@@ -349,6 +293,19 @@ class ConversationManager():
 
         return formatted_history
 
+    def format_mcp_tools(self, tools):
+        formatted = []
+        for tool in tools:
+            formatted.append({
+                "type": "function",
+                "function": {
+                    "name": tool["name"],
+                    "description": tool.get("description", ""),
+                    "parameters": tool.get("parameters", {}),
+                }
+            })
+        return formatted
+
     @log_execution_time
     async def get_ai_response(self):
         """
@@ -378,7 +335,7 @@ class ConversationManager():
             # Check if function was called
             if response.choices[0].finish_reason == "function_call":
                 func_call = response.choices[0].message.function_call
-                
+
                 # Add the assistant's response (function call) to the conversation
                 self.redis.add_call_conversation(
                     role="assistant",
