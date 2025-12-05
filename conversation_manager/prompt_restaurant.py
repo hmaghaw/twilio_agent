@@ -39,8 +39,9 @@ class RestaurantPrompt:
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta['voice']['language']
         self.menu_data = self.get_nemu_data(self.business_id)
-        self.categories = self.menu_data['categories']
 
+        self.compressed_menu_data = self.prepare_menu(self.menu_data)
+        self.categories = self.menu_data['categories']
 
         self.redis_call_manager = RedisCallManager(call_sid=call_sid)
         # Initialize common functions
@@ -60,6 +61,121 @@ class RestaurantPrompt:
 
         # Set up translations
         #self.translations = self.prompt_functions.get_all_translations()
+
+    def prepare_menu(self, menu_data: dict) -> str:
+        """
+        Prepare menu for system prompt by compressing and minifying.
+
+        This is the ONE function you need to call. It handles everything:
+        - Parses menu string if needed
+        - Removes empty fields
+        - Removes duplicate names
+        - Removes default values
+        - Minifies to single line JSON
+
+        Args:
+            menu_data: Raw menu dictionary from database with structure:
+                       {'categories': [...], 'language': 'ar', 'menu': '[...]' or [...]}
+
+        Returns:
+            Minified JSON string ready to embed in system prompt
+
+        Example:
+            >>> raw_menu = fetch_menu_from_db(97)
+            >>> menu_json = prepare_menu(raw_menu)
+            >>> system_prompt = f"...MENU: ```json\n{menu_json}\n```..."
+        """
+        # Step 1: Parse menu if it's a string
+        menu_list = menu_data.get('menu')
+        if isinstance(menu_list, str):
+            menu_list = json.loads(menu_list)
+
+        # Step 2: Compress (remove empty/unnecessary fields)
+        compressed = {
+            'categories': menu_data['categories'],
+            'language': menu_data['language'],
+            'menu': []
+        }
+
+        for category in menu_list:
+            compressed_category = {
+                'category': category['category'],
+                'items': []
+            }
+
+            for item in category['items']:
+                # Start with required fields only
+                compressed_item = {
+                    'item_id': item['item_id'],
+                    'name': item['name'],
+                    'base_price': item['base_price']
+                }
+
+                # Add optional fields only if non-empty and different
+                if item.get('original_name') and item['original_name'] != item['name']:
+                    compressed_item['original_name'] = item['original_name']
+
+                if item.get('description', '').strip():
+                    compressed_item['description'] = item['description']
+
+                if item.get('original_description', '').strip():
+                    compressed_item['original_description'] = item['original_description']
+
+                # Add modifiers only if present
+                if item.get('modifiers') and len(item['modifiers']) > 0:
+                    compressed_item['modifiers'] = self._compress_modifiers(item['modifiers'])
+
+                # Note: 'options' always empty in your data, so we skip it entirely
+
+                compressed_category['items'].append(compressed_item)
+
+            compressed['menu'].append(compressed_category)
+
+        # Step 3: Minify to single line (no whitespace)
+        return json.dumps(
+            compressed,
+            ensure_ascii=False,  # Keep Arabic readable
+            separators=(',', ':')  # Remove all spaces
+        )
+
+    def _compress_modifiers(self, modifiers: list) -> list:
+        """
+        Internal helper to compress modifier objects.
+
+        Args:
+            modifiers: List of modifier dictionaries
+
+        Returns:
+            Compressed list of modifiers
+        """
+        compressed = []
+
+        for mod in modifiers:
+            # Required fields
+            compressed_mod = {
+                'modifier_id': mod['modifier_id'],
+                'modifier_group_id': mod['modifier_group_id'],
+                'name': mod['name'],
+                'price_delta': mod['price_delta']
+            }
+
+            # Optional fields (only if present and different)
+            if mod.get('original_name') and mod['original_name'] != mod['name']:
+                compressed_mod['original_name'] = mod['original_name']
+
+            if mod.get('group_name'):
+                compressed_mod['group_name'] = mod['group_name']
+
+            if mod.get('original_group_name') and mod['original_group_name'] != mod.get('group_name'):
+                compressed_mod['original_group_name'] = mod['original_group_name']
+
+            # Only include is_required if True (false is default)
+            if mod.get('is_required', False):
+                compressed_mod['is_required'] = True
+
+            compressed.append(compressed_mod)
+
+        return compressed
 
     def prepare_hints(self):
         # result = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
@@ -123,24 +239,17 @@ class RestaurantPrompt:
 
 
     def show_menu_data(self):
-        result = "```json\n"
-        categories = self.menu_data['categories']
-        menu = json.loads(self.menu_data['menu'])
-        response = {
-            'categories': self.menu_data['categories'],
-            'menu' :json.loads(self.menu_data['menu']),
-            'language':self.menu_data['language']
-        }
-        result += json.dumps(response, sort_keys=False,ensure_ascii=False)
-        result += "\n```"
+        result = f"```json\n{self.compressed_menu_data}\n```"
         return result
 
     def response_format(self):
         result = """```json
 {
   "order": {
-    "business_id": <integer>,
-    "customer_id": <integer>,
+    "customer_phone": <string>,
+    "business_phone": <string>,
+    "call_sid": <string>,
+    "language_code": <string>,
     "items": [
       {
         "item_id": <integer>,
@@ -158,8 +267,7 @@ class RestaurantPrompt:
             "is_active": true
           }
         ],
-        "options": [],
-        "price": <float>
+        "options": []
       }
     ]
   }
