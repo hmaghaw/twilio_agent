@@ -25,6 +25,7 @@ API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
 @log_execution_time
 class RestaurantPrompt:
     def __init__(self, call_sid, call_meta, enriched_functions):
+        self.use_mcp = True
         auth_token = utils.generate_jwt_token()
         self.headers = {"Content-Type": "application/json"}
         if auth_token:
@@ -602,6 +603,142 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         """
         return result
 
+    def mcp_tool_invocation_instructions(self):
+        result = """### 1. 🧠 Session Initialization
+When the call starts, you will always receive a **session initialization message** that includes:
+
+- `business_phone`
+- `customer_phone`
+- `sid_code`
+
+Immediately call the following tool to retrieve and store customer and business details for the session:
+```json
+{
+  "tool": "Initiate_call",
+  "arguments": {
+    "business_phone": "<business_phone>",
+    "customer_phone": "<customer_phone>",
+    "call_sid": "<sid_code>"
+  }
+}
+### 2. 🧍 Update Customer Information
+If the customer provides their **name** during booking and it’s not already known, invoke:
+```json
+{
+  "tool": "update_customer",
+  "arguments": {
+    "first_name": "John",
+    "last_name": "Doe"
+  }
+}
+```
+
+### 3. 🌐 Update Customer Language Preference
+If the customer chooses or requests a different language:
+```json
+{
+  "tool": "update_customer_language",
+  "arguments": {
+    "language": "ar"
+  }
+}
+```
+
+### 4. ☎️ Hang Up the Call
+When the customer answers “No” to “Do you need anything else?”:
+```json
+{
+  "tool": "hangup_call",
+  "arguments": {}
+}
+```
+
+### 5. 🛒 Create Order
+After the customer **Validate** and **Confirm** their order:
+```json
+{
+  "tool": "create_order",
+  "arguments": {
+    "order": {
+      "call_sid": "<call_sid>",
+      "language_code": "<language>",
+      "business_phone": "<business_phone>",
+      "customer_phone": "<customer_phone>",
+      "items": [
+        {
+          "item_id": "<item_id>",
+          "name": "<item_name>",
+          "base_price": <base_price>,
+          "quantity": <quantity>,
+          "note": "<optional_note>",
+          "options": [<optional_options>],
+          "modifiers": [<optional_modifiers>],
+          "price": <calculated_price>
+        }
+      ]
+    }
+  }
+}
+```
+
+### 6. ✅ Validate Order
+Before final submission, when the customer says they’re ready to place it:
+```json
+{
+  "tool": "validate_order",
+  "arguments": {
+    "order": {
+      "call_sid": "<call_sid>",
+      "language_code": "<language>",
+      "business_phone": "<business_phone>",
+      "customer_phone": "<customer_phone>",
+      "items": [
+        {
+          "item_id": 12,
+          "name": "Chicken Shawarma Plate",
+          "base_price": 12.99,
+          "quantity": 1,
+          "note": "extra garlic",
+          "options": [],
+          "modifiers": [
+            {
+              "modifier_group_id": 5,
+              "modifier_id": 17,
+              "name": "Extra Garlic Sauce",
+              "price_delta": 1.50,
+              "quantity": 1,
+              "is_active": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+```
+
+---
+
+### 💡 General MCP Guidance
+- Always use one tool call per turn.
+- Only include `"tool"` and `"arguments"` keys in your JSON.
+- Use actual customer data — never invent values.
+- If uncertain which tool to use, continue the conversation until intent is clear.
+- If no tool is required, continue responding normally.
+        """
+        return result
+
+    def make_Initiate_call(self):
+        result = """call the Initiate_call with {"call_sid": "hany_D4jTP0DfIa", "business_phone": "+16474905987", "customer_phone": "+16476248506"}
+Store all fields returned from the tool call Initiate_call as persistent session context.
+Use them for the remainder of the conversation to personalize responses and pre-fill arguments in future tool calls.
+Do not expose internal IDs or variables to the user.
+{{call_sid}}=hany_D4jTP0DfIa
+{{business_phone}}=+16474905987
+{{customer_phone}}=+16476248506
+
+        """
+        return result
     def prepare_system_prompt(self):
         result = ""
 
@@ -661,8 +798,14 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         result += self.strict_rules()
         result += self.add_separator()
 
-        result += "## FUNCTION CALLING INSTRUCTIONS\n"
-        result += self.prompt_functions.functions_calling_instructions()
+        if self.use_mcp:
+            result += "## MCP TOOL INVOCATION INSTRUCTIONS\n"
+            result += self.mcp_tool_invocation_instructions()
+        else:
+            result += "## FUNCTION CALLING INSTRUCTIONS\n"
+            result += self.prompt_functions.functions_calling_instructions()
+
+
 
         return result
 
