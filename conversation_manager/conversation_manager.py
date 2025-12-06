@@ -687,7 +687,11 @@ class ConversationManager():
         
         if ai_response['role'] == "assistant":
             return ai_response['content']
-            
+        elif ai_response['role'] == "tool":
+            try:
+                return json.loads(ai_response['content'])['response']
+            except (KeyError, json.JSONDecodeError, TypeError):
+                return "Error: Unable to process response"
         elif ai_response['role'] == "function":
             # Add function result to conversation
             self.redis.add_call_conversation(
@@ -704,6 +708,7 @@ class ConversationManager():
             # Get a follow-up response from the AI
             response = await self.get_ai_response()
             return response.get("content", "I'm sorry, I couldn't process your request.")
+        return ""
 
     def sync_redis_with_db(self, timestamp, call_status="default", duration=-1, direction="inbound"):
         redis_call_manager = RedisCallManager(self.call_sid)
