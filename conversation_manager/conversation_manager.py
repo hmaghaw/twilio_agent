@@ -46,7 +46,9 @@ class ConversationManager():
     @log_execution_time
     def __init__(self, call_sid, business_phone, customer_phone):
         # Initialize the CallMeta parent class
-        self.mcp_url = "https://mcp.polydial.com"
+        self.mcp_url = "https://mcp.polydial.com/mcp"
+        self.mcp_session_id = None  # Will be set during initialize
+        self.mcp_tools = []
         self.call_sid = call_sid
         self.business_phone = business_phone
         self.customer_phone = customer_phone
@@ -126,49 +128,226 @@ class ConversationManager():
             pass
 
     async def initialize(self):
-        """
-        Initialize the ConversationManager by fetching MCP tools.
-        Call this once after creating the instance.
-        """
+        """Initialize by creating MCP session and fetching tools."""
         logger.info(f"Initializing ConversationManager for call {self.call_sid}")
 
-        # Fetch MCP tools once
+        # Step 1: Initialize MCP session and get session ID
+        await self._initialize_mcp_session()
+
+        # Step 2: Fetch MCP tools
         self.mcp_tools = await self._get_mcp_tools()
 
         if not self.mcp_tools:
             logger.warning("No MCP tools loaded - AI will have no tools available")
         else:
-            logger.info(f"Loaded {len(self.mcp_tools)} MCP tools: {[t['function']['name'] for t in self.mcp_tools]}")
+            logger.info(f"✅ Loaded {len(self.mcp_tools)} MCP tools:")
+            for tool in self.mcp_tools:
+                logger.info(f"   - {tool['function']['name']}")
 
         return self
 
-    async def initialize_mcp(self):
+    async def _initialize_mcp_session(self):
         """
-        Initialize MCP client session using remote SSE server.
+        Initialize MCP session and get session ID.
+        This MUST be called before any other MCP operations.
+        """
+        logger.info("Initializing MCP session...")
 
-        Connects to: https://mcp.polydial.com/mcp
-        """
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json"
+        }
+
         try:
-            logger.info(f"Initializing MCP session for call {self.call_sid}")
+            async with httpx.AsyncClient(timeout=30.0) as http_client:
+                response = await http_client.post(
+                    self.mcp_url,
+                    json={
+                        "jsonrpc": "2.0",
+                        "id": 1,
+                        "method": "initialize",
+                        "params": {
+                            "protocolVersion": "2024-11-05",
+                            "capabilities": {},
+                            "clientInfo": {
+                                "name": "restaurant-conversation-manager",
+                                "version": "1.0.0"
+                            }
+                        }
+                    },
+                    headers=headers
+                )
 
-            # Create SSE client connection
-            async with sse_client(
-                    url="https://mcp.polydial.com/mcp"
-            ) as (read, write):
-                # Store the transport streams
-                self.mcp_transport = (read, write)
+                if response.status_code != 200:
+                    logger.error(f"MCP session initialization failed: {response.status_code}")
+                    logger.error(f"Response: {response.text}")
+                    return
 
-                # Create MCP session
-                self.mcp_session = ClientSession(read, write)
+                # Extract session ID from response header
+                self.mcp_session_id = response.headers.get('mcp-session-id')
 
-                # Initialize the session
-                await self.mcp_session.initialize()
-
-                logger.info("MCP session initialized successfully")
+                if self.mcp_session_id:
+                    logger.info(f"✅ MCP session initialized with ID: {self.mcp_session_id}")
+                else:
+                    logger.error("❌ No mcp-session-id in response headers")
 
         except Exception as e:
-            logger.error(f"Error initializing MCP session: {str(e)}")
-            raise
+            logger.error(f"Error initializing MCP session: {str(e)}", exc_info=True)
+
+    async def _get_mcp_tools(self) -> list:
+        """
+        Fetch MCP tools using JSON-RPC over HTTP.
+        Requires mcp_session_id to be set first.
+        """
+        if not self.mcp_session_id:
+            logger.error("Cannot fetch tools: MCP session not initialized")
+            return []
+
+        logger.info("Fetching MCP tools...")
+
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "mcp-session-id": self.mcp_session_id  # ← Session ID in header
+        }
+
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as http_client:
+                response = await http_client.post(
+                    self.mcp_url,
+                    json={
+                        "jsonrpc": "2.0",
+                        "id": 2,
+                        "method": "tools/list",
+                        "params": {}
+                    },
+                    headers=headers
+                )
+
+                if response.status_code != 200:
+                    logger.error(f"Failed to fetch tools: {response.status_code}")
+                    logger.error(f"Response: {response.text}")
+                    return []
+
+                result = response.json()
+                tools = result.get('result', {}).get('tools', [])
+
+                logger.info(f"✅ Received {len(tools)} tools from MCP server")
+
+                # Convert to OpenAI format
+                openai_tools = []
+                for tool in tools:
+                    openai_tools.append({
+                        "type": "function",
+                        "function": {
+                            "name": tool.get('name'),
+                            "description": tool.get('description', ''),
+                            "parameters": tool.get('inputSchema', {})
+                        }
+                    })
+                    logger.info(f"  ✅ {tool.get('name')}")
+
+                return openai_tools
+
+        except Exception as e:
+            logger.error(f"Error fetching MCP tools: {str(e)}", exc_info=True)
+            return []
+
+    async def _execute_mcp_tool(self, tool_name: str, tool_arguments: str, tool_call_id: str) -> str:
+        """
+        Execute an MCP tool using JSON-RPC over HTTP.
+        """
+        if not self.mcp_session_id:
+            error_msg = "Cannot execute tool: MCP session not initialized"
+            logger.error(error_msg)
+            return error_msg
+
+        try:
+            args = json.loads(tool_arguments)
+
+            logger.info(f"Executing MCP tool: {tool_name} with args: {args}")
+
+            headers = {
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "mcp-session-id": self.mcp_session_id  # ← Session ID in header
+            }
+
+            async with httpx.AsyncClient(timeout=30.0) as http_client:
+                response = await http_client.post(
+                    self.mcp_url,
+                    json={
+                        "jsonrpc": "2.0",
+                        "id": 3,
+                        "method": "tools/call",
+                        "params": {
+                            "name": tool_name,
+                            "arguments": args
+                        }
+                    },
+                    headers=headers
+                )
+
+                if response.status_code != 200:
+                    error_msg = f"Tool call failed: {response.status_code} - {response.text}"
+                    logger.error(error_msg)
+
+                    self.redis.add_call_conversation(
+                        role="tool",
+                        content=error_msg,
+                        tool_call_id=tool_call_id,
+                        tool_name=tool_name
+                    )
+
+                    return error_msg
+
+                result = response.json()
+                logger.info(f"Tool response: {result}")
+
+                # Extract content from JSON-RPC response
+                tool_result_data = result.get('result', {})
+                content = tool_result_data.get('content', [])
+
+                # Parse content
+                if isinstance(content, list):
+                    content_parts = []
+                    for block in content:
+                        if isinstance(block, dict):
+                            if 'text' in block:
+                                content_parts.append(block['text'])
+                            else:
+                                content_parts.append(json.dumps(block))
+                        else:
+                            content_parts.append(str(block))
+
+                    tool_result = "\n".join(content_parts) if content_parts else json.dumps(tool_result_data)
+                else:
+                    tool_result = str(content)
+
+                logger.info(f"Tool {tool_name} result: {tool_result[:200]}...")
+
+                # Add tool result to conversation
+                self.redis.add_call_conversation(
+                    role="tool",
+                    content=tool_result,
+                    tool_call_id=tool_call_id,
+                    tool_name=tool_name
+                )
+
+                return tool_result
+
+        except Exception as e:
+            error_msg = f"Error executing tool {tool_name}: {str(e)}"
+            logger.error(error_msg, exc_info=True)
+
+            self.redis.add_call_conversation(
+                role="tool",
+                content=error_msg,
+                tool_call_id=tool_call_id,
+                tool_name=tool_name
+            )
+
+            return error_msg
 
     async def cleanup(self):
         """
@@ -368,11 +547,10 @@ class ConversationManager():
             return {"role": "assistant", "content": "I'm sorry, I couldn't retrieve the conversation history."}
             
         try:
-            mcp_tools = await self._get_mcp_tools()
             response = self.client.chat.completions.create(
                 model=self.model_name,
                 messages=self.call_messages,
-                tools=mcp_tools,  # ← Changed from 'functions' to 'tools'
+                tools=self.mcp_tools,  # ← Changed from 'functions' to 'tools'
                 tool_choice="auto",  # ← Changed from 'function_call' to 'tool_choice'
                 temperature=self.temperature,
                 max_tokens=self.max_tokens,
@@ -418,173 +596,6 @@ class ConversationManager():
         except Exception as e:
             logger.error(f"Error getting AI response: {str(e)}")
             return {"role": "assistant", "content": "I'm sorry, I encountered an error processing your request."}
-
-    async def _get_mcp_tools(self) -> list:
-        """
-        Fetch MCP tools using HTTP transport (streamable-http).
-        """
-        logger.info(f"=" * 60)
-        logger.info(f"FETCHING MCP TOOLS")
-        logger.info(f"=" * 60)
-        logger.info(f"MCP URL: {self.mcp_url}")
-
-        try:
-            async with httpx.AsyncClient(timeout=30.0) as http_client:
-                # Build the full URL
-                list_tools_url = f"{self.mcp_url}/list_tools"
-                logger.info(f"Full endpoint URL: {list_tools_url}")
-
-                # Make the request
-                logger.info(f"Sending POST request to {list_tools_url}")
-                response = await http_client.post(list_tools_url, json={})
-
-                # Log response details
-                logger.info(f"Response status code: {response.status_code}")
-                logger.info(f"Response headers: {dict(response.headers)}")
-                logger.info(f"Response content-type: {response.headers.get('content-type')}")
-
-                # Log raw response
-                raw_text = response.text
-                logger.info(f"Raw response text (first 500 chars): {raw_text[:500]}")
-
-                if response.status_code != 200:
-                    logger.error(f"❌ HTTP error {response.status_code}")
-                    logger.error(f"Response body: {raw_text}")
-                    return []
-
-                # Try to parse JSON
-                logger.info("Attempting to parse JSON response...")
-                try:
-                    result = response.json()
-                    logger.info(f"✅ JSON parsed successfully")
-                    logger.info(f"Response keys: {list(result.keys())}")
-                    logger.info(f"Full parsed response: {json.dumps(result, indent=2)}")
-                except json.JSONDecodeError as e:
-                    logger.error(f"❌ JSON decode error: {str(e)}")
-                    logger.error(f"Raw response was: {raw_text}")
-                    return []
-
-                # Extract tools
-                logger.info("Extracting 'tools' from response...")
-                tools = result.get('tools', [])
-                logger.info(f"Tools type: {type(tools)}")
-                logger.info(f"Number of tools: {len(tools)}")
-
-                if not tools:
-                    logger.warning("⚠️ 'tools' key is empty or missing!")
-                    logger.warning(f"Available keys in response: {list(result.keys())}")
-                    logger.warning(f"Full response: {result}")
-                    return []
-
-                logger.info(f"✅ Found {len(tools)} tools in response")
-
-                # Log each tool
-                for idx, tool in enumerate(tools):
-                    logger.info(f"\nTool #{idx + 1}:")
-                    logger.info(f"  Type: {type(tool)}")
-                    logger.info(f"  Content: {tool}")
-                    if isinstance(tool, dict):
-                        logger.info(f"  Keys: {list(tool.keys())}")
-                        logger.info(f"  Name: {tool.get('name', 'NO NAME')}")
-                        logger.info(f"  Description: {tool.get('description', 'NO DESC')}")
-
-                # Convert to OpenAI format
-                logger.info("\nConverting to OpenAI tool format...")
-                openai_tools = []
-
-                for idx, tool in enumerate(tools):
-                    try:
-                        openai_tool = {
-                            "type": "function",
-                            "function": {
-                                "name": tool.get('name'),
-                                "description": tool.get('description', ''),
-                                "parameters": tool.get('inputSchema', {})
-                            }
-                        }
-                        openai_tools.append(openai_tool)
-                        logger.info(f"  ✅ Converted tool #{idx + 1}: {tool.get('name')}")
-                    except Exception as e:
-                        logger.error(f"  ❌ Error converting tool #{idx + 1}: {str(e)}")
-
-                logger.info(f"\n{'=' * 60}")
-                logger.info(f"SUMMARY: Returning {len(openai_tools)} tools")
-                logger.info(f"{'=' * 60}\n")
-
-                return openai_tools
-
-        except httpx.ConnectError as e:
-            logger.error(f"❌ Connection error: Cannot reach {self.mcp_url}")
-            logger.error(f"Error: {str(e)}")
-            logger.error("Is the MCP server running?")
-            return []
-        except httpx.TimeoutException as e:
-            logger.error(f"❌ Timeout error: Server at {self.mcp_url} took too long to respond")
-            logger.error(f"Error: {str(e)}")
-            return []
-        except Exception as e:
-            logger.error(f"❌ Unexpected error fetching MCP tools: {str(e)}")
-            logger.error(f"Error type: {type(e).__name__}")
-            import traceback
-            logger.error(f"Traceback:\n{traceback.format_exc()}")
-            return []
-
-    async def _execute_mcp_tool(self, tool_name: str, tool_arguments: str, tool_call_id: str) -> str:
-        try:
-            args = json.loads(tool_arguments)
-
-            # NEW: HTTP POST request
-            async with httpx.AsyncClient(timeout=30.0) as http_client:
-
-                # NEW: POST to /call_tool endpoint
-                response = await http_client.post(
-                    f"{self.mcp_url}/call_tool",  # ← NEW endpoint
-                    json={
-                        "name": tool_name,
-                        "arguments": args
-                    }
-                )
-
-                # NEW: Check HTTP status
-                if response.status_code != 200:
-                    error_msg = f"Tool call failed: {response.status_code}"
-                    logger.error(error_msg)
-                    return error_msg
-
-                # NEW: Parse JSON response
-                result = response.json()
-                content = result.get('content', [])
-
-                # NEW: Extract content from dict/list structure
-                if isinstance(content, list):
-                    content_parts = []
-                    for block in content:
-                        if isinstance(block, dict):
-                            if 'text' in block:
-                                content_parts.append(block['text'])
-                            else:
-                                content_parts.append(json.dumps(block))
-                        else:
-                            content_parts.append(str(block))
-
-                    tool_result = "\n".join(content_parts) if content_parts else json.dumps(result)
-                else:
-                    tool_result = str(content)
-
-                # Add to conversation
-                self.redis.add_call_conversation(
-                    role="tool",
-                    content=tool_result,
-                    tool_call_id=tool_call_id,
-                    tool_name=tool_name
-                )
-
-                return tool_result
-
-        except Exception as e:
-            error_msg = f"Error executing tool {tool_name}: {str(e)}"
-            logger.error(error_msg)
-            return error_msg
 
     def update_customer_language(self, language: str) -> str:
         """

@@ -4,8 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Add MCP tool Calling Instructions">
-      <change afterPath="$PROJECT_DIR$/mcp/MCP_README.md" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Add MCP Guide">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" afterDir="false" />
     </list>
@@ -72,7 +71,7 @@
     "Python.api_demo.executor": "Debug",
     "Python.api_tools.executor": "Run",
     "Python.app.executor": "Run",
-    "Python.chat_cli.executor": "Debug",
+    "Python.chat_cli.executor": "Run",
     "Python.conversation_manager (1).executor": "Debug",
     "Python.conversation_manager.executor": "Debug",
     "Python.create_env_file.executor": "Run",
@@ -124,8 +123,8 @@
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01" />
     </key>
   </component>
-  <component name="RunManager" selected="Python tests.Python tests in test_jsonrpc.py">
-    <configuration name="dummy (1)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="Python.chat_cli">
+    <configuration name="chat_cli" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -134,12 +133,12 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/conversation_manager" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/twilio_voice" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/conversation_manager/dummy.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/twilio_voice/chat_cli.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -234,11 +233,11 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.chat_cli" />
         <item itemvalue="Python tests.Python tests in test_jsonrpc.py" />
         <item itemvalue="Python.dummy_mcp" />
         <item itemvalue="Python tests.Python tests in dummy_mcp.py" />
         <item itemvalue="Python.main" />
-        <item itemvalue="Python.dummy (1)" />
       </list>
     </recent_temporary>
   </component>
@@ -320,14 +319,6 @@
       <workItem from="1760656730603" duration="115279000" />
       <workItem from="1761249275279" duration="78824000" />
       <workItem from="1761740851532" duration="66632000" />
-    </task>
-    <task id="LOCAL-00194" summary="fix Dockerfile to use gunicorn">
-      <option name="closed" value="true" />
-      <created>1761079949324</created>
-      <option name="number" value="00194" />
-      <option name="presentableId" value="LOCAL-00194" />
-      <option name="project" value="LOCAL" />
-      <updated>1761079949324</updated>
     </task>
     <task id="LOCAL-00195" summary="fix Dockerfile to use gunicorn">
       <option name="closed" value="true" />
@@ -713,7 +704,15 @@
       <option name="project" value="LOCAL" />
       <updated>1764951372823</updated>
     </task>
-    <option name="localTasksCounter" value="243" />
+    <task id="LOCAL-00243" summary="Add MCP Guide">
+      <option name="closed" value="true" />
+      <created>1765036376669</created>
+      <option name="number" value="00243" />
+      <option name="presentableId" value="LOCAL-00243" />
+      <option name="project" value="LOCAL" />
+      <updated>1765036376669</updated>
+    </task>
+    <option name="localTasksCounter" value="244" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -731,7 +730,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Pick Exact Item Name from menu and  when there is more than one similar item the user will be asked to choose" />
     <MESSAGE value="Handle Ambigous Items like KABAB" />
     <MESSAGE value="Better handling of linking item names and modifiers to their id's" />
     <MESSAGE value="Precice calculation of the grand total including tax" />
@@ -756,7 +754,8 @@
     <MESSAGE value="Cleanup&#10;- Remove comments and print Statements" />
     <MESSAGE value="Compress the menu so it takes less tokens" />
     <MESSAGE value="Add MCP tool Calling Instructions" />
-    <option name="LAST_COMMIT_MESSAGE" value="Add MCP tool Calling Instructions" />
+    <MESSAGE value="Add MCP Guide" />
+    <option name="LAST_COMMIT_MESSAGE" value="Add MCP Guide" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -837,24 +836,39 @@
           <option name="timeStamp" value="620" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>370</line>
-          <option name="timeStamp" value="621" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/chat_cli.py</url>
           <line>26</line>
           <option name="timeStamp" value="623" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/chat_cli.py</url>
-          <line>25</line>
-          <option name="timeStamp" value="624" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/dummy_mcp.py</url>
           <line>4</line>
           <option name="timeStamp" value="625" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>559</line>
+          <option name="timeStamp" value="627" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>563</line>
+          <option name="timeStamp" value="628" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>567</line>
+          <option name="timeStamp" value="629" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>577</line>
+          <option name="timeStamp" value="630" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>583</line>
+          <option name="timeStamp" value="631" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -894,7 +908,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$podcast.coverage" NAME="podcast Coverage Results" MODIFIED="1764335549719" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$api_demo.coverage" NAME="api_demo Coverage Results" MODIFIED="1749576376674" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$froms3.coverage" NAME="froms3 Coverage Results" MODIFIED="1764004889344" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
-    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1765034036732" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1765037504961" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$transcribe.coverage" NAME="transcribe Coverage Results" MODIFIED="1764332116332" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$transb.coverage" NAME="transb Coverage Results" MODIFIED="1764000109681" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
     <SUITE FILE_PATH="coverage/windsurf_01$dummy_mcp.coverage" NAME="dummy_mcp Coverage Results" MODIFIED="1765034657240" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
