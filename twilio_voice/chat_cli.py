@@ -25,10 +25,11 @@ async def run():
     conversation = ConversationManager(call_sid, business_phone, customer_phone)
     await conversation.initialize()
     voice = conversation.get_conversation_voice()
-    response = await conversation.get_ai_response()
-    content = response["content"]
-    print(content)
+    # response = await conversation.get_ai_response()
+    # content = response["content"]
+    # print(content)
 
+    print(conversation.first_message())
     while True:
         voice = conversation.get_conversation_voice()
         print(voice)

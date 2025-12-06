@@ -127,6 +127,14 @@ class ConversationManager():
             self.hints = self.redis.get_value(f"{self.call_sid}-hints")
             pass
 
+    def first_message(self):
+        first_name = self.call_meta['customer']['first_name']
+        business_name = self.call_meta['business']['business_name']
+        if first_name =="Guest":
+            first_name = ""
+        result = f"Hi {first_name}, Thank you for calling {business_name}. How can I help you today?"
+        return result
+
     async def initialize(self):
         """Initialize by creating MCP session and fetching tools."""
         logger.info(f"Initializing ConversationManager for call {self.call_sid}")
