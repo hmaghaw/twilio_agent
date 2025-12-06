@@ -104,9 +104,11 @@ class RedisCallManager:
             return None
 
     @log_execution_time
-    def add_call_conversation(self, role: str, content: str, 
-                            function_name: Optional[str] = None,
-                            function_payload: Optional[Dict] = None) -> Dict:
+    def add_call_conversation(self, role: str,
+                              content: str,
+                            tool_call_id: Optional[str] = None,
+                            tool_name: Optional[str] = None,
+                            tool_arguments: Optional[Dict] = None) -> Dict:
         """
         Add a message to the conversation history in Redis.
         
@@ -119,27 +121,27 @@ class RedisCallManager:
         Returns:
             Dict with status and message
         """
-        if function_name is None:
-            payload = {"role": role, "content": content}
-        else:
-            if role == "assistant":
-                payload = {
-                    "role": role,
-                    "content": None,
-                    "function_call": {
-                        "name": function_name,
-                        "arguments": function_payload
-                    }
+        message = {
+            "role": role,
+            "content": content
+        }
+        # For assistant's tool call
+        if role == "assistant" and tool_call_id:
+            message["tool_calls"] = [{
+                "id": tool_call_id,
+                "type": "function",
+                "function": {
+                    "name": tool_name,
+                    "arguments": tool_arguments
                 }
-            elif role == "function":
-                payload = {
-                    "role": role,
-                    "name": function_name,
-                    "content": content
-                }
+            }]
 
+        # For tool response
+        if role == "tool" and tool_call_id:
+            message["tool_call_id"] = tool_call_id
+            message["name"] = tool_name
         try:
-            self.redis.rpush(self.call_sid, json.dumps(payload))
+            self.redis.rpush(self.call_sid, json.dumps(message, ensure_ascii=False))
             return {"status": "success", "message": "Message stored in Redis"}
         except Exception as e:
             logger.error(f"Redis error: {e}")

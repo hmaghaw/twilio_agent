@@ -20,6 +20,9 @@ from conversation_manager.prompt_restaurant import RestaurantPrompt
 from conversation_manager.redis_call_manager import RedisCallManager
 from . import utils
 
+from mcp import ClientSession
+from mcp.client.session import ClientSession as BaseClientSession
+
 # Load environment variables from the root .env file
 env_path = Path(__file__).parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -43,12 +46,17 @@ class ConversationManager():
     @log_execution_time
     def __init__(self, call_sid, business_phone, customer_phone):
         # Initialize the CallMeta parent class
-        
+        self.mcp_url = "https://mcp.polydial.com"
         self.call_sid = call_sid
         self.business_phone = business_phone
         self.customer_phone = customer_phone
         self.supported_languages = ["ar", "en", "fr", "zh"]
-        
+
+
+        self.mcp_session = None
+        self.mcp_transport = None  # Store transport for cleanup
+
+
         # Set auth token if available
         auth_token = utils.generate_jwt_token()
         self.headers = {"Content-Type": "application/json"}
@@ -100,69 +108,6 @@ class ConversationManager():
             self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
             self.functions = self.extract_openai_function_fields()
             self.prompt_class = RestaurantPrompt(call_sid, self.call_meta, self.enriched_functions)
-            if False:
-                order = {
-                    "externals_order_id": "DNM1T2X1EPCFE",
-                    "message": "Order created successfully",
-                    "order_data": {
-                        "business_id": 97,
-                        "customer_id": 33,
-                        "items": [
-                            {
-                                "base_price": 13.5,
-                                "item_id": 1163,
-                                "modifiers": [
-                                    {
-
-                                        "modifier_group_id": 131,
-                                        "modifier_id": 378,
-                                        "name": "Tomato Souce",
-                                        "price_delta": 2,
-                                        "quantity": 3
-                                    },
-                                    {
-
-                                        "modifier_group_id": 131,
-                                        "modifier_id": 379,
-                                        "name": "Hummus",
-                                        "price_delta": 2.5,
-                                        "quantity": 1
-                                    },
-                                    {
-
-                                        "modifier_group_id": 131,
-                                        "modifier_id": 377,
-                                        "name": "Cruncy Onion",
-                                        "price_delta": 3,
-                                        "quantity": 4
-                                    }
-                                ],
-                                "name": "Koshary",
-                                "note": "Do not Add Spices",
-                                "options": [],
-                                "price": 40.5,
-                                "quantity": 1
-                            },
-                            {
-                                "base_price": 10.25,
-                                "item_id": 1129,
-                                "modifiers": [],
-                                "name": "Basbousa",
-                                "note": "Extra sweet please",
-                                "options": [],
-                                "price": 10.25,
-                                "quantity": 1
-                            }
-                        ],
-                        "total": 50.75
-                    },
-                    "order_tax": 3.98,
-                    "order_total": 44.25,
-                    "polydial_order_id": 345,
-                    "status": "success"
-                }
-                items = order['order_data']['items']
-                x = self.prompt_class.prepare_invoice_lines(items, "en", False)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.hints = self.prompt_class.prepare_hints()
 
@@ -179,6 +124,66 @@ class ConversationManager():
             self.enriched_functions = self.redis.get_value(f"{self.call_sid}-enriched_functions")
             self.hints = self.redis.get_value(f"{self.call_sid}-hints")
             pass
+
+    async def initialize(self):
+        """
+        Initialize the ConversationManager by fetching MCP tools.
+        Call this once after creating the instance.
+        """
+        logger.info(f"Initializing ConversationManager for call {self.call_sid}")
+
+        # Fetch MCP tools once
+        self.mcp_tools = await self._get_mcp_tools()
+
+        if not self.mcp_tools:
+            logger.warning("No MCP tools loaded - AI will have no tools available")
+        else:
+            logger.info(f"Loaded {len(self.mcp_tools)} MCP tools: {[t['function']['name'] for t in self.mcp_tools]}")
+
+        return self
+
+    async def initialize_mcp(self):
+        """
+        Initialize MCP client session using remote SSE server.
+
+        Connects to: https://mcp.polydial.com/mcp
+        """
+        try:
+            logger.info(f"Initializing MCP session for call {self.call_sid}")
+
+            # Create SSE client connection
+            async with sse_client(
+                    url="https://mcp.polydial.com/mcp"
+            ) as (read, write):
+                # Store the transport streams
+                self.mcp_transport = (read, write)
+
+                # Create MCP session
+                self.mcp_session = ClientSession(read, write)
+
+                # Initialize the session
+                await self.mcp_session.initialize()
+
+                logger.info("MCP session initialized successfully")
+
+        except Exception as e:
+            logger.error(f"Error initializing MCP session: {str(e)}")
+            raise
+
+    async def cleanup(self):
+        """
+        Cleanup MCP session when call ends.
+        """
+        try:
+            if self.mcp_session:
+                logger.info(f"Cleaning up MCP session for call {self.call_sid}")
+                # Close the session gracefully
+                await self.mcp_session.__aexit__(None, None, None)
+                self.mcp_session = None
+                self.mcp_transport = None
+
+        except Exception as e:
+            logger.error(f"Error cleaning up MCP session: {str(e)}")
 
     def get_conversation_voice(self):
         self.call_meta = self.redis.get_call_meta()
@@ -363,11 +368,12 @@ class ConversationManager():
             return {"role": "assistant", "content": "I'm sorry, I couldn't retrieve the conversation history."}
             
         try:
+            mcp_tools = await self._get_mcp_tools()
             response = self.client.chat.completions.create(
                 model=self.model_name,
                 messages=self.call_messages,
-                functions=self.functions,
-                function_call="auto",
+                tools=mcp_tools,  # ← Changed from 'functions' to 'tools'
+                tool_choice="auto",  # ← Changed from 'function_call' to 'tool_choice'
                 temperature=self.temperature,
                 max_tokens=self.max_tokens,
                 timeout=self.timeout_seconds
@@ -376,27 +382,30 @@ class ConversationManager():
             result = response.choices[0].message.content or ""
             
             # Check if function was called
-            if response.choices[0].finish_reason == "function_call":
-                func_call = response.choices[0].message.function_call
-                
-                # Add the assistant's response (function call) to the conversation
-                self.redis.add_call_conversation(
-                    role="assistant",
-                    content=result,
-                    function_name=func_call.name,
-                    function_payload=func_call.arguments
-                )
+            if response.choices[0].finish_reason == "tool_calls":
+                tool_calls = response.choices[0].message.tool_calls  # ← Now it's a list
 
-                self.functions = self.redis.get_value(f"{self.call_sid}-functions")
-                self.enriched_functions = self.redis.get_value(f"{self.call_sid}-enriched_functions")
-                if self.business_type == "general":
-                    self.prompt_class = GeneralPrompt(self.call_sid, self.call_meta, self.enriched_functions)
-                elif self.business_type == "restaurant":
-                    self.prompt_class = RestaurantPrompt(self.call_sid, self.call_meta, self.enriched_functions)
-                # Execute the function call
+                # Process all tool calls (can be multiple)
+                tool_results = []
+                for tool_call in tool_calls:
+                    # Add the assistant's response (function call) to the conversation
+                    self.redis.add_call_conversation(
+                        role="assistant",
+                        content=result,
+                        tool_call_id=tool_call.id,  # ← New: tool call ID
+                        tool_name=tool_call.function.name,
+                        tool_arguments=tool_call.function.arguments
+                    )
+                    # Execute the MCP tool call
+                    tool_result = await self._execute_mcp_tool(
+                        tool_name=tool_call.function.name,
+                        tool_arguments=tool_call.function.arguments,
+                        tool_call_id=tool_call.id
+                    )
 
-                result = self.prompt_class.dispatch_function_call(func_call)
-                role = "function"
+                    tool_results.append(tool_result)
+                result = "\n".join(tool_results)
+                role = "tool"  # ← Changed from "function" to "tool"
             else:
                 # Add assistant's regular response to the conversation
                 self.redis.add_call_conversation(
@@ -404,12 +413,179 @@ class ConversationManager():
                     content=result
                 )
                 role = "assistant"
-                
             return {"role": role, "content": result}
             
         except Exception as e:
             logger.error(f"Error getting AI response: {str(e)}")
             return {"role": "assistant", "content": "I'm sorry, I encountered an error processing your request."}
+
+    async def _get_mcp_tools(self) -> list:
+        """
+        Fetch MCP tools using HTTP transport (streamable-http).
+        """
+        logger.info(f"=" * 60)
+        logger.info(f"FETCHING MCP TOOLS")
+        logger.info(f"=" * 60)
+        logger.info(f"MCP URL: {self.mcp_url}")
+
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as http_client:
+                # Build the full URL
+                list_tools_url = f"{self.mcp_url}/list_tools"
+                logger.info(f"Full endpoint URL: {list_tools_url}")
+
+                # Make the request
+                logger.info(f"Sending POST request to {list_tools_url}")
+                response = await http_client.post(list_tools_url, json={})
+
+                # Log response details
+                logger.info(f"Response status code: {response.status_code}")
+                logger.info(f"Response headers: {dict(response.headers)}")
+                logger.info(f"Response content-type: {response.headers.get('content-type')}")
+
+                # Log raw response
+                raw_text = response.text
+                logger.info(f"Raw response text (first 500 chars): {raw_text[:500]}")
+
+                if response.status_code != 200:
+                    logger.error(f"❌ HTTP error {response.status_code}")
+                    logger.error(f"Response body: {raw_text}")
+                    return []
+
+                # Try to parse JSON
+                logger.info("Attempting to parse JSON response...")
+                try:
+                    result = response.json()
+                    logger.info(f"✅ JSON parsed successfully")
+                    logger.info(f"Response keys: {list(result.keys())}")
+                    logger.info(f"Full parsed response: {json.dumps(result, indent=2)}")
+                except json.JSONDecodeError as e:
+                    logger.error(f"❌ JSON decode error: {str(e)}")
+                    logger.error(f"Raw response was: {raw_text}")
+                    return []
+
+                # Extract tools
+                logger.info("Extracting 'tools' from response...")
+                tools = result.get('tools', [])
+                logger.info(f"Tools type: {type(tools)}")
+                logger.info(f"Number of tools: {len(tools)}")
+
+                if not tools:
+                    logger.warning("⚠️ 'tools' key is empty or missing!")
+                    logger.warning(f"Available keys in response: {list(result.keys())}")
+                    logger.warning(f"Full response: {result}")
+                    return []
+
+                logger.info(f"✅ Found {len(tools)} tools in response")
+
+                # Log each tool
+                for idx, tool in enumerate(tools):
+                    logger.info(f"\nTool #{idx + 1}:")
+                    logger.info(f"  Type: {type(tool)}")
+                    logger.info(f"  Content: {tool}")
+                    if isinstance(tool, dict):
+                        logger.info(f"  Keys: {list(tool.keys())}")
+                        logger.info(f"  Name: {tool.get('name', 'NO NAME')}")
+                        logger.info(f"  Description: {tool.get('description', 'NO DESC')}")
+
+                # Convert to OpenAI format
+                logger.info("\nConverting to OpenAI tool format...")
+                openai_tools = []
+
+                for idx, tool in enumerate(tools):
+                    try:
+                        openai_tool = {
+                            "type": "function",
+                            "function": {
+                                "name": tool.get('name'),
+                                "description": tool.get('description', ''),
+                                "parameters": tool.get('inputSchema', {})
+                            }
+                        }
+                        openai_tools.append(openai_tool)
+                        logger.info(f"  ✅ Converted tool #{idx + 1}: {tool.get('name')}")
+                    except Exception as e:
+                        logger.error(f"  ❌ Error converting tool #{idx + 1}: {str(e)}")
+
+                logger.info(f"\n{'=' * 60}")
+                logger.info(f"SUMMARY: Returning {len(openai_tools)} tools")
+                logger.info(f"{'=' * 60}\n")
+
+                return openai_tools
+
+        except httpx.ConnectError as e:
+            logger.error(f"❌ Connection error: Cannot reach {self.mcp_url}")
+            logger.error(f"Error: {str(e)}")
+            logger.error("Is the MCP server running?")
+            return []
+        except httpx.TimeoutException as e:
+            logger.error(f"❌ Timeout error: Server at {self.mcp_url} took too long to respond")
+            logger.error(f"Error: {str(e)}")
+            return []
+        except Exception as e:
+            logger.error(f"❌ Unexpected error fetching MCP tools: {str(e)}")
+            logger.error(f"Error type: {type(e).__name__}")
+            import traceback
+            logger.error(f"Traceback:\n{traceback.format_exc()}")
+            return []
+
+    async def _execute_mcp_tool(self, tool_name: str, tool_arguments: str, tool_call_id: str) -> str:
+        try:
+            args = json.loads(tool_arguments)
+
+            # NEW: HTTP POST request
+            async with httpx.AsyncClient(timeout=30.0) as http_client:
+
+                # NEW: POST to /call_tool endpoint
+                response = await http_client.post(
+                    f"{self.mcp_url}/call_tool",  # ← NEW endpoint
+                    json={
+                        "name": tool_name,
+                        "arguments": args
+                    }
+                )
+
+                # NEW: Check HTTP status
+                if response.status_code != 200:
+                    error_msg = f"Tool call failed: {response.status_code}"
+                    logger.error(error_msg)
+                    return error_msg
+
+                # NEW: Parse JSON response
+                result = response.json()
+                content = result.get('content', [])
+
+                # NEW: Extract content from dict/list structure
+                if isinstance(content, list):
+                    content_parts = []
+                    for block in content:
+                        if isinstance(block, dict):
+                            if 'text' in block:
+                                content_parts.append(block['text'])
+                            else:
+                                content_parts.append(json.dumps(block))
+                        else:
+                            content_parts.append(str(block))
+
+                    tool_result = "\n".join(content_parts) if content_parts else json.dumps(result)
+                else:
+                    tool_result = str(content)
+
+                # Add to conversation
+                self.redis.add_call_conversation(
+                    role="tool",
+                    content=tool_result,
+                    tool_call_id=tool_call_id,
+                    tool_name=tool_name
+                )
+
+                return tool_result
+
+        except Exception as e:
+            error_msg = f"Error executing tool {tool_name}: {str(e)}"
+            logger.error(error_msg)
+            return error_msg
+
     def update_customer_language(self, language: str) -> str:
         """
         Update the customer's preferred language.
@@ -517,6 +693,7 @@ class ConversationManager():
             # Get a follow-up response from the AI
             response = await self.get_ai_response()
             return response.get("content", "I'm sorry, I couldn't process your request.")
+
     def sync_redis_with_db(self, timestamp, call_status="default", duration=-1, direction="inbound"):
         redis_call_manager = RedisCallManager(self.call_sid)
         self.call_meta['call_duration'] = duration
