@@ -511,8 +511,6 @@ class ConversationManager():
             # ✅ Multi-provider unified API call
             response = await self.client.get_completion(
                 messages=self.call_messages,
-                temperature=self.temperature,
-                max_tokens=self.max_tokens,
                 tools=self.mcp_tools if self.mcp_tools else None,
                 tool_choice="auto"
             )

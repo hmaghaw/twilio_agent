@@ -5,6 +5,7 @@ Controlled by AI_MODEL environment variable
 """
 
 import os
+import json
 import logging
 from typing import Dict, List, Any, Optional
 from dotenv import load_dotenv
@@ -67,9 +68,9 @@ class MultiProviderAIClient:
             if not api_key:
                 raise ValueError("GEMINI_API_KEY or GOOGLE_API_KEY not found in environment")
             genai.configure(api_key=api_key)
-            model_name = os.getenv('GEMINI_MODEL', 'gemini-1.5-flash')
-            self.client = genai.GenerativeModel(model_name)
-            logger.info(f"✅ Gemini client initialized with model: {model_name}")
+            # Store the genai module for later use
+            self.client = genai
+            logger.info(f"✅ Gemini client initialized")
         except Exception as e:
             logger.error(f"❌ Failed to initialize Gemini: {e}")
             raise
@@ -201,49 +202,226 @@ class MultiProviderAIClient:
         return result
 
     async def _get_gemini_completion(self, messages, temperature, max_tokens, tools):
-        """Get completion from Google Gemini"""
-        # Convert messages to Gemini format
-        gemini_messages = []
+        """Get completion from Google Gemini (supports Gemini 2.0 function calling)"""
+        import google.generativeai as genai
+        from google.generativeai.types import HarmCategory, HarmBlockThreshold
+
+        # Extract system instruction and convert messages
         system_instruction = None
+        gemini_history = []
+        last_user_message = None
 
         for msg in messages:
             if msg['role'] == 'system':
                 system_instruction = msg['content']
             elif msg['role'] == 'user':
-                gemini_messages.append({
-                    'role': 'user',
-                    'parts': [msg['content']]
-                })
+                # Store last user message separately
+                last_user_message = msg['content']
             elif msg['role'] == 'assistant':
-                gemini_messages.append({
-                    'role': 'model',
-                    'parts': [msg['content']]
-                })
+                # Add to history (but only if we have a user message before it)
+                if last_user_message:
+                    gemini_history.append({
+                        'role': 'user',
+                        'parts': [last_user_message]
+                    })
+                    gemini_history.append({
+                        'role': 'model',
+                        'parts': [msg['content'] or '']
+                    })
+                    last_user_message = None
+            elif msg['role'] == 'tool':
+                # Skip tool messages for now (would need special handling)
+                continue
 
-        # Configure generation
-        generation_config = {
-            'temperature': temperature,
-            'max_output_tokens': max_tokens,
-        }
-
-        # Create chat
-        if system_instruction:
-            model = self.client
-            model._system_instruction = system_instruction
-            chat = model.start_chat(history=gemini_messages[:-1] if len(gemini_messages) > 1 else [])
-        else:
-            chat = self.client.start_chat(history=gemini_messages[:-1] if len(gemini_messages) > 1 else [])
-
-        # Get response
-        response = chat.send_message(
-            gemini_messages[-1]['parts'][0] if gemini_messages else '',
-            generation_config=generation_config
+        # Configure generation with safety settings
+        generation_config = genai.types.GenerationConfig(
+            temperature=temperature,
+            max_output_tokens=max_tokens,
         )
 
-        return {
-            'role': 'assistant',
-            'content': response.text
+        # Relaxed safety settings to avoid blocking
+        safety_settings = {
+            HarmCategory.HARM_CATEGORY_HATE_SPEECH: HarmBlockThreshold.BLOCK_NONE,
+            HarmCategory.HARM_CATEGORY_HARASSMENT: HarmBlockThreshold.BLOCK_NONE,
+            HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT: HarmBlockThreshold.BLOCK_NONE,
+            HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT: HarmBlockThreshold.BLOCK_NONE,
         }
+
+        # Convert OpenAI-style tools to Gemini format
+        gemini_tools = None
+        if tools and len(tools) > 0:
+            gemini_tools = self._convert_tools_to_gemini_format(tools)
+            if gemini_tools:
+                logger.info(f"🔧 Converted {len(tools)} tools for Gemini 2.0")
+            else:
+                logger.warning(f"⚠️ Failed to convert tools for Gemini, proceeding without tools")
+
+        # Get model name
+        model_name = os.getenv('GEMINI_MODEL', 'gemini-2.0-flash-exp')
+
+        # Check if using Gemini 2.0 (better tool support)
+        is_gemini_2 = '2.0' in model_name or '2-0' in model_name
+
+        if not is_gemini_2 and gemini_tools:
+            logger.warning("⚠️ Gemini 1.5 has limited tool support. For best results, use gemini-2.0-flash-exp")
+
+        # Create model with system instruction and tools
+        model_kwargs = {
+            'model_name': model_name,
+            'safety_settings': safety_settings
+        }
+
+        if system_instruction:
+            model_kwargs['system_instruction'] = system_instruction
+
+        if gemini_tools:
+            model_kwargs['tools'] = gemini_tools
+
+        model = genai.GenerativeModel(**model_kwargs)
+
+        # Start chat with history
+        chat = model.start_chat(history=gemini_history)
+
+        # Send the last user message
+        if not last_user_message:
+            last_user_message = "Continue"
+
+        try:
+            # Get response
+            response = chat.send_message(
+                last_user_message,
+                generation_config=generation_config
+            )
+
+            # Check for function calls (Gemini 2.0 feature)
+            result = {
+                'role': 'assistant',
+                'content': ''
+            }
+
+            # Extract text content
+            if hasattr(response, 'text'):
+                result['content'] = response.text
+
+            # Check for function calls in Gemini 2.0
+            if hasattr(response, 'candidates') and len(response.candidates) > 0:
+                candidate = response.candidates[0]
+                if hasattr(candidate.content, 'parts'):
+                    tool_calls = []
+                    for part in candidate.content.parts:
+                        if hasattr(part, 'function_call'):
+                            # Gemini function call format
+                            fc = part.function_call
+
+                            # Convert args to dict, handle None case
+                            if fc.args:
+                                try:
+                                    args_dict = dict(fc.args)
+                                except Exception:
+                                    args_dict = {}
+                            else:
+                                args_dict = {}
+
+                            tool_calls.append({
+                                'id': f"call_{fc.name}_{len(tool_calls)}",
+                                'type': 'function',
+                                'function': {
+                                    'name': fc.name,
+                                    'arguments': json.dumps(args_dict)
+                                }
+                            })
+
+                    if tool_calls:
+                        result['tool_calls'] = tool_calls
+                        logger.info(f"🔧 Gemini requested {len(tool_calls)} tool call(s)")
+
+            return result
+
+        except Exception as e:
+            # Handle blocked responses
+            error_msg = str(e)
+            if 'finish_reason: 12' in error_msg or 'StopCandidateException' in error_msg:
+                logger.warning(f"⚠️ Gemini response blocked (safety filter or recitation)")
+                return {
+                    'role': 'assistant',
+                    'content': "I apologize, but I need to rephrase my response. Could you please ask your question again?"
+                }
+            raise
+
+    def _convert_tools_to_gemini_format(self, openai_tools):
+        """Convert OpenAI tool format to Gemini function declarations"""
+        try:
+            import google.generativeai as genai
+
+            gemini_functions = []
+
+            for i, tool in enumerate(openai_tools):
+                try:
+                    if tool.get('type') == 'function':
+                        func = tool.get('function', {})
+
+                        # Clean parameters - remove fields Gemini doesn't support
+                        parameters = func.get('parameters', {})
+                        cleaned_params = self._clean_schema_for_gemini(parameters)
+
+                        # Create Gemini function declaration
+                        gemini_func = genai.protos.FunctionDeclaration(
+                            name=func.get('name', ''),
+                            description=func.get('description', ''),
+                            parameters=cleaned_params
+                        )
+                        gemini_functions.append(gemini_func)
+
+                except Exception as e:
+                    logger.warning(f"⚠️ Failed to convert tool {i}: {func.get('name', 'unknown')}: {e}")
+                    continue
+
+            if gemini_functions:
+                logger.info(f"✅ Successfully converted {len(gemini_functions)}/{len(openai_tools)} tools for Gemini")
+                return [genai.protos.Tool(function_declarations=gemini_functions)]
+
+            logger.warning(f"⚠️ No tools successfully converted from {len(openai_tools)} tools")
+            return None
+
+        except Exception as e:
+            logger.error(f"❌ Error converting tools to Gemini format: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
+            return None
+
+    def _clean_schema_for_gemini(self, schema):
+        """
+        Remove fields that Gemini doesn't support from JSON schema.
+        Gemini doesn't support: title, examples, default, etc.
+        """
+        if not isinstance(schema, dict):
+            return schema
+
+        # Fields to remove (not supported by Gemini)
+        unsupported_fields = {'title', 'examples', 'default', 'additionalProperties', 'const'}
+
+        cleaned = {}
+        for key, value in schema.items():
+            if key in unsupported_fields:
+                continue
+
+            # Handle special cases
+            if key == 'type' and isinstance(value, list):
+                # If type is an array like ["string", "null"], take first valid type
+                cleaned[key] = value[0] if value else 'string'
+            elif isinstance(value, dict):
+                # Recursively clean nested objects
+                cleaned[key] = self._clean_schema_for_gemini(value)
+            elif isinstance(value, list):
+                # Clean items in arrays
+                cleaned[key] = [
+                    self._clean_schema_for_gemini(item) if isinstance(item, dict) else item
+                    for item in value
+                ]
+            else:
+                cleaned[key] = value
+
+        return cleaned
 
     async def _get_claude_completion(self, messages, temperature, max_tokens, tools, tool_choice):
         """Get completion from Anthropic Claude"""
