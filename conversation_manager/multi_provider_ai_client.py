@@ -427,18 +427,84 @@ class MultiProviderAIClient:
         """Get completion from Anthropic Claude"""
         model = os.getenv('CLAUDE_MODEL', 'claude-3-5-sonnet-20241022')
 
-        # Extract system message
+        # Extract system message and convert messages to Claude format
         system_message = None
         claude_messages = []
 
-        for msg in messages:
+        i = 0
+        while i < len(messages):
+            msg = messages[i]
+
             if msg['role'] == 'system':
                 system_message = msg['content']
-            else:
+                i += 1
+                continue
+
+            # Handle tool role - Claude uses user messages with tool_result content
+            if msg['role'] == 'tool':
+                # Find the assistant message with tool_use that this responds to
+                # Claude expects: assistant (with tool_use) -> user (with tool_result)
+                tool_result_content = []
+
+                # Collect all consecutive tool messages
+                while i < len(messages) and messages[i]['role'] == 'tool':
+                    tool_msg = messages[i]
+                    tool_result_content.append({
+                        'type': 'tool_result',
+                        'tool_use_id': tool_msg.get('tool_call_id', ''),
+                        'content': tool_msg['content']
+                    })
+                    i += 1
+
+                # Add as user message with tool_result content
                 claude_messages.append({
-                    'role': msg['role'],
-                    'content': msg['content']
+                    'role': 'user',
+                    'content': tool_result_content
                 })
+                continue
+
+            # Handle assistant messages with tool calls
+            if msg['role'] == 'assistant' and 'tool_calls' in msg:
+                # Convert to Claude's tool_use format
+                content = []
+
+                # Add text content if present
+                if msg.get('content'):
+                    content.append({
+                        'type': 'text',
+                        'text': msg['content']
+                    })
+
+                # Add tool_use blocks
+                for tc in msg['tool_calls']:
+                    # Parse arguments
+                    args = tc['function']['arguments']
+                    if isinstance(args, str):
+                        try:
+                            args = json.loads(args)
+                        except:
+                            args = {}
+
+                    content.append({
+                        'type': 'tool_use',
+                        'id': tc['id'],
+                        'name': tc['function']['name'],
+                        'input': args
+                    })
+
+                claude_messages.append({
+                    'role': 'assistant',
+                    'content': content
+                })
+                i += 1
+                continue
+
+            # Regular message
+            claude_messages.append({
+                'role': msg['role'],
+                'content': msg['content']
+            })
+            i += 1
 
         kwargs = {
             'model': model,
@@ -479,12 +545,25 @@ class MultiProviderAIClient:
             elif block.type == 'tool_use':
                 if 'tool_calls' not in result:
                     result['tool_calls'] = []
+
+                # Ensure arguments are properly JSON-encoded
+                args_input = block.input
+                if isinstance(args_input, dict):
+                    # Convert dict to JSON string
+                    args_str = json.dumps(args_input)
+                elif isinstance(args_input, str):
+                    # Already a string, use as-is
+                    args_str = args_input
+                else:
+                    # Fallback - convert to JSON
+                    args_str = json.dumps(args_input)
+
                 result['tool_calls'].append({
                     'id': block.id,
                     'type': 'function',
                     'function': {
                         'name': block.name,
-                        'arguments': str(block.input)
+                        'arguments': args_str
                     }
                 })
 
