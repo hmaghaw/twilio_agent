@@ -11,7 +11,6 @@ from twilio.twiml.messaging_response import MessagingResponse
 from twilio.rest import Client
 from dotenv import load_dotenv
 from conversation_manager.conversation_manager import ConversationManager
-# from conversation_manager.call_meta import CallMeta
 import random
 import string
 
@@ -30,21 +29,24 @@ twilio_client = Client(
     os.getenv('TWILIO_ACCOUNT_SID'),
     os.getenv('TWILIO_AUTH_TOKEN')
 )
-#HINTS = "Earl Grey, Peppermint, Green Tea, Orange Pecko, London Fog, Chocolate Chip, Fruit Covered, Berry Twist, Rosaria, Brazillian Lemonade, Peach Breeze, Mango Sunrise, Fudge Brownie, Caramel & Salted Nuts, Banana Strawberry Split, Hazelnut Iced Macchiato, Caramel Iced Macchiato, Iced Macchiato, Latte Macchiato, Flat White, Cappuccino, Americano, Black Coffee, Espresso Macchiato, Espresso, Nutella Classic, Pistachio, Brownie Topped, Full of Fruit, Lotus, Oreo, Strawberry Banana, Bueno, Tea, Pancakes, Mocktails, Ice Cream Sunday, Coffee, Belgian Waffles, Crepe"
+
+# Store conversation managers per call (to maintain state across requests)
+# This simulates the persistent conversation object in chat_cli.py
+conversation_store = {}
+
 
 @app.get("/")
 async def home():
     return {"message": "Twilio Voice Bot is running"}
 
 
-# ✅ NEW ENDPOINT — handles call end/hangup
 @app.post("/call-events", response_class=PlainTextResponse)
 async def call_events(request: Request):
     """Handle Twilio call status events like 'completed' (hangup)"""
     try:
         form_data = await request.form()
         call_sid = form_data.get("CallSid")
-        call_status = form_data.get("CallStatus")  # 'completed', 'busy', 'no-answer', etc.
+        call_status = form_data.get("CallStatus")
         duration = form_data.get("CallDuration", "0")
         business_phone = form_data.get('Called')
         customer_phone = form_data.get('Caller')
@@ -53,9 +55,22 @@ async def call_events(request: Request):
 
         logger.info(f"📞 Call ended - SID: {call_sid}, Status: {call_status}, Duration: {duration} sec")
 
-        conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
-                                           customer_phone=customer_phone)
+        # Get conversation from store or create new one
+        if call_sid in conversation_store:
+            conversation = conversation_store[call_sid]
+        else:
+            conversation = ConversationManager(
+                call_sid=call_sid,
+                business_phone=business_phone,
+                customer_phone=customer_phone
+            )
+
+        # MATCHES CLI: conversation.sync_redis_with_db(timestamp)
         conversation.sync_redis_with_db(timestamp, call_status, duration, direction)
+
+        # Clean up from store
+        if call_sid in conversation_store:
+            del conversation_store[call_sid]
 
         return PlainTextResponse("OK")
     except Exception as e:
@@ -65,34 +80,78 @@ async def call_events(request: Request):
 
 @app.post("/voice", response_class=PlainTextResponse)
 async def voice(request: Request):
-    """Handle incoming voice calls"""
+    """
+    Handle incoming voice calls
+
+    MATCHES chat_cli.py FLOW:
+    1. Create/get ConversationManager
+    2. await conversation.initialize() (ONCE per call)
+    3. Print conversation.first_message() (for first message)
+    4. await conversation.handle_user_input() (for subsequent messages)
+    5. Check if 'Hangup'
+    """
     try:
-        voice_response = VoiceResponse()
         form_data = await request.form()
         call_sid = form_data.get('CallSid', 'default')
         business_phone = form_data.get('Called')
         customer_phone = form_data.get('Caller')
+        speech_result = form_data.get('SpeechResult', '').strip()
 
-        # Get call metadata and initialize conversation manager
-        conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
-                                           customer_phone=customer_phone)
-        hints = conversation.hints
+        # Get or create conversation (simulates persistent object in CLI)
+        if call_sid not in conversation_store:
+            logger.info(f"🆕 Creating new conversation for call {call_sid}")
+            conversation = ConversationManager(
+                call_sid=call_sid,
+                business_phone=business_phone,
+                customer_phone=customer_phone
+            )
+            # MATCHES CLI: await conversation.initialize()
+            await conversation.initialize()
+            conversation_store[call_sid] = conversation
+        else:
+            logger.info(f"♻️ Reusing existing conversation for call {call_sid}")
+            conversation = conversation_store[call_sid]
+
+        # MATCHES CLI: voice = conversation.get_conversation_voice()
         voice = conversation.get_conversation_voice()
-        ai_response = await conversation.get_ai_response()
+        hints = conversation.hints
 
-        # voice_response.say(ai_response['content'])
-        talk(voice, voice_response, ai_response['content'])
-        # Check for speech input from the user
-        if 'SpeechResult' in form_data:
-            user_input = form_data['SpeechResult']
-            if user_input.strip():
-                logger.info(user_input)
-                ai_response = await conversation.handle_user_input(user_input)
+        voice_response = VoiceResponse()
+
+        # MATCHES CLI FLOW:
+        # if first message: print(conversation.first_message())
+        # else: ai_response = await conversation.handle_user_input(user_input)
+
+        if not speech_result:
+            # First message - MATCHES CLI: print(conversation.first_message())
+            logger.info(f"👋 First message for call {call_sid}")
+            greeting = conversation.first_message()
+            talk(voice, voice_response, greeting)
+        else:
+            # User provided speech - MATCHES CLI: await conversation.handle_user_input(user_input)
+            logger.info(f"🗣️ User input: {speech_result}")
+            ai_response = await conversation.handle_user_input(speech_result)
+
+            # MATCHES CLI: if ai_response == 'Hangup':
+            if ai_response == 'Hangup':
+                logger.info("🔚 Hangup requested")
+                hangup_message = await conversation.get_ai_response()
+                talk(voice, voice_response, hangup_message['content'])
+                voice_response.hangup()
+                return Response(content=str(voice_response), media_type='text/xml')
+            elif ai_response == 'update_customer_language':
+                logger.info("🌍 Language update requested")
+                message = await conversation.get_ai_response()
+                voice = conversation.get_conversation_voice()
+                talk(voice, voice_response, message['content'])
+            else:
+                # Regular response
                 talk(voice, voice_response, ai_response)
-        # Set up next input
+
+        # Set up next input (Gather)
         gather = Gather(
             input='speech',
-            action='/process_speech',
+            action='/voice',  # Changed to /voice to keep using same endpoint
             method='POST',
             speech_timeout='3',
             language=voice['voice_language'],
@@ -101,24 +160,23 @@ async def voice(request: Request):
             hints=hints
         )
         voice_response.append(gather)
-        voice_response.redirect('/voice')
 
         return Response(content=str(voice_response), media_type='text/xml')
-    except Exception as e:
-        logger.error(f"Error in voice endpoint: {str(e)}", exc_info=True)
-        error_response = VoiceResponse()
-        voice_response.append(gather)
-        voice_response.redirect('/voice')
 
+    except Exception as e:
+        logger.error(f"❌ Error in voice endpoint: {str(e)}", exc_info=True)
+        error_response = VoiceResponse()
         error_response.say("I'm sorry, something went wrong. Please try again later.")
         return Response(content=str(error_response), media_type='text/xml')
 
 
 @app.post("/process_speech", response_class=PlainTextResponse)
 async def process_speech(request: Request):
-    """Process the user's speech and respond"""
+    """
+    Alternative endpoint for processing speech (if needed for backward compatibility)
+    Redirects to /voice endpoint which now handles everything
+    """
     try:
-        voice_response = VoiceResponse()
         form_data = await request.form()
         call_sid = form_data.get('CallSid', 'default')
         business_phone = form_data.get('Called')
@@ -126,28 +184,47 @@ async def process_speech(request: Request):
         user_input = form_data.get('SpeechResult', '').strip()
 
         if not user_input:
+            voice_response = VoiceResponse()
             voice_response.redirect('/voice')
             return Response(content=str(voice_response), media_type='text/xml')
 
-        logger.info(user_input)
-        # Initialize conversation manager
-        conversation = ConversationManager(call_sid=call_sid, business_phone=business_phone,
-                                           customer_phone=customer_phone)
+        logger.info(f"📝 Processing speech: {user_input}")
+
+        # Get or create conversation
+        if call_sid not in conversation_store:
+            conversation = ConversationManager(
+                call_sid=call_sid,
+                business_phone=business_phone,
+                customer_phone=customer_phone
+            )
+            await conversation.initialize()
+            conversation_store[call_sid] = conversation
+        else:
+            conversation = conversation_store[call_sid]
+
+        voice = conversation.get_conversation_voice()
         hints = conversation.hints
-        voice = conversation.get_conversation_voice()
+
+        voice_response = VoiceResponse()
+
+        # MATCHES CLI: ai_response = await conversation.handle_user_input(user_input)
         ai_response = await conversation.handle_user_input(user_input)
-        voice = conversation.get_conversation_voice()
+
+        # MATCHES CLI: if ai_response == 'Hangup':
         if ai_response == 'Hangup':
+            logger.info("🔚 Hangup requested")
             hangup_message = await conversation.get_ai_response()
             talk(voice, voice_response, hangup_message['content'])
             voice_response.hangup()
+            return Response(content=str(voice_response), media_type='text/xml')
         elif ai_response == 'update_customer_language':
+            logger.info("🌍 Language update requested")
             message = await conversation.get_ai_response()
             voice = conversation.get_conversation_voice()
             talk(voice, voice_response, message['content'])
         else:
-            voice = conversation.get_conversation_voice()
             talk(voice, voice_response, ai_response)
+
         # Set up next input
         gather = Gather(
             input='speech',
@@ -161,16 +238,19 @@ async def process_speech(request: Request):
         )
         voice_response.append(gather)
 
-        # If no response, end the call
-        # hangup_message = "Thank you for calling. Goodbye!"
-        # talk(voice, voice_response, hangup_message)
-
         return Response(content=str(voice_response), media_type='text/xml')
+
     except Exception as e:
-        logger.error(f"Error in process_speech endpoint: {str(e)}", exc_info=True)
+        logger.error(f"❌ Error in process_speech endpoint: {str(e)}", exc_info=True)
         error_response = VoiceResponse()
-        # error_response.say("I'm sorry, something went wrong. Please try again later.")
-        talk(voice, error_response, "I'm sorry, something went wrong. Please try again later.")
+        try:
+            if call_sid in conversation_store:
+                voice = conversation_store[call_sid].get_conversation_voice()
+                talk(voice, error_response, "I'm sorry, something went wrong. Please try again later.")
+            else:
+                error_response.say("I'm sorry, something went wrong. Please try again later.")
+        except:
+            error_response.say("I'm sorry, something went wrong. Please try again later.")
         return Response(content=str(error_response), media_type='text/xml')
 
 
@@ -183,15 +263,26 @@ async def sms(request: Request):
         business_phone = form_data.get('To')
         customer_phone = form_data.get('From')
         message_body = form_data.get('Body', '').strip()
-        message_sid = 0
-        # Get SMS metadata and initialize conversation manager
-        conversation = ConversationManager(call_sid=message_sid, business_phone=business_phone,
-                                           customer_phone=customer_phone)
+        message_sid = f"SMS_{generate_random_string()}"
+
+        # Get or create conversation
+        if message_sid not in conversation_store:
+            conversation = ConversationManager(
+                call_sid=message_sid,
+                business_phone=business_phone,
+                customer_phone=customer_phone
+            )
+            await conversation.initialize()
+            conversation_store[message_sid] = conversation
+        else:
+            conversation = conversation_store[message_sid]
+
         call_messages = conversation.get_call_conversation()
+
         if len(call_messages) == 1:
+            # First message
             ai_response = await conversation.get_ai_response()
             sms_response.message(ai_response['content'])
-            # return Response(content=str(sms_response), media_type='text/xml')
         else:
             # Process user input if present
             if message_body:
@@ -200,22 +291,24 @@ async def sms(request: Request):
 
         return Response(content=str(sms_response), media_type='text/xml')
     except Exception as e:
-        logger.error(f"Error in SMS endpoint: {str(e)}", exc_info=True)
+        logger.error(f"❌ Error in SMS endpoint: {str(e)}", exc_info=True)
         error_response = MessagingResponse()
         error_response.message("Sorry, something went wrong. Please try again later.")
         return Response(content=str(error_response), media_type='text/xml')
 
 
 def generate_random_string(min_length=5, max_length=15):
+    """Generate random string"""
     length = random.randint(min_length, max_length)
     characters = string.ascii_letters + string.digits
     return ''.join(random.choices(characters, k=length))
 
 
 def talk(voice, voice_response, text):
-    logger.info(f"text: {text}")
-    logger.info(f"text: {voice['voice_language']}")
-    logger.info(f"text: {voice['voice_name']}")
+    """Add speech to voice response"""
+    logger.info(f"🗣️ Response: {text[:100]}...")
+    logger.info(f"🌍 Language: {voice['voice_language']}")
+    logger.info(f"🎤 Voice: {voice['voice_name']}")
     voice_response.say(text, language=voice['voice_language'], voice=voice['voice_name'])
 
 
