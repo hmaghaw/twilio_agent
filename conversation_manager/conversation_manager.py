@@ -607,7 +607,7 @@ class ConversationManager():
             logger.error(f"Unexpected error in update_customer_language: {str(e)}")
             return "An unexpected error occurred while updating the language"
 
-    def process_user_input(self, user_input: str, source="voice") -> Dict:
+    def process_user_input(self, user_input: str, source="text") -> Dict:
         """
         Process user input, detect language, and return the AI's response.
         
@@ -617,18 +617,18 @@ class ConversationManager():
         Returns:
             Dict containing the AI's response and role
         """
-        if source == "text":
-            # Detect language and update if necessary
-            langid.set_languages(self.supported_languages)
-            language, confidence = langid.classify(user_input)
-
-            if self.call_meta['customer'].get('language') != language:
-                if language in self.supported_languages:
-                    self.update_customer_language(language)
-                    self.call_meta['customer']['language'] = language
-                    self.prompt_class.set_call_meta(self.call_meta)
-                    prompt = self.prompt_class.prepare_system_prompt()
-                    self.redis.update_system_prompt(prompt)
+        # if source == "text":
+        #     # Detect language and update if necessary
+        #     langid.set_languages(self.supported_languages)
+        #     language, confidence = langid.classify(user_input)
+        #
+        #     if self.call_meta['customer'].get('language') != language:
+        #         if language in self.supported_languages:
+        #             self.update_customer_language(language)
+        #             self.call_meta['customer']['language'] = language
+        #             self.prompt_class.set_call_meta(self.call_meta)
+        #             prompt = self.prompt_class.prepare_system_prompt()
+        #             self.redis.update_system_prompt(prompt)
         
         # Add user message to conversation
         self.redis.add_call_conversation(role="user", content=user_input)
