@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo  # Python 3.9+
 from conversation_manager.prompt_general import GeneralPrompt
 from conversation_manager.prompt_restaurant import RestaurantPrompt
 from conversation_manager.redis_call_manager import RedisCallManager
+from conversation_manager.multi_provider_ai_client import get_ai_client
 from . import utils
 
 from mcp import ClientSession
@@ -83,14 +84,17 @@ class ConversationManager():
         self.max_retries = int(os.getenv('OPENAI_MAX_RETRIES', DEFAULT_MAX_RETRIES))
         self.timeout_seconds = int(os.getenv('OPENAI_TIMEOUT_SECONDS', DEFAULT_TIMEOUT_SECONDS))
 
-        # Initialize OpenAI client with custom HTTP client for better timeout handling
-        self.client = OpenAI(
-            api_key=self.api_key,
-            http_client=httpx.Client(
-                timeout=httpx.Timeout(self.timeout_seconds, connect=10.0),
-                limits=httpx.Limits(max_keepalive_connections=5, max_connections=10)
-            )
-        )
+        # # Initialize OpenAI client with custom HTTP client for better timeout handling
+        # self.client = OpenAI(
+        #     api_key=self.api_key,
+        #     http_client=httpx.Client(
+        #         timeout=httpx.Timeout(self.timeout_seconds, connect=10.0),
+        #         limits=httpx.Limits(max_keepalive_connections=5, max_connections=10)
+        #     )
+        # )
+
+        self.client = get_ai_client()
+
         self.call_meta = self.redis.get_call_meta()
         if not self.call_meta:
             self.call_meta = self.redis.create_call_meta()
@@ -489,64 +493,73 @@ class ConversationManager():
     async def get_ai_response(self):
         """
         Get a response from the AI based on the current conversation history.
-        
+
+        ✅ Now supports: OpenAI, Gemini, Claude, DeepSeek
+        ✅ Controlled by AI_MODEL environment variable
+
         Returns:
             Dict containing the AI's response and role
         """
         self.call_messages = self.redis.get_call_conversation()
-        
+
         if not self.call_messages:
             return {"role": "assistant", "content": "I'm sorry, I couldn't retrieve the conversation history."}
-            
+
         try:
-            response = self.client.chat.completions.create(
-                model=self.model_name,
+            logger.info(f"🤖 Requesting AI response from {self.client.provider}")
+
+            # ✅ Multi-provider unified API call
+            response = await self.client.get_completion(
                 messages=self.call_messages,
-                tools=self.mcp_tools,  # ← Changed from 'functions' to 'tools'
-                tool_choice="auto",  # ← Changed from 'function_call' to 'tool_choice'
                 temperature=self.temperature,
                 max_tokens=self.max_tokens,
-                timeout=self.timeout_seconds
+                tools=self.mcp_tools if self.mcp_tools else None,
+                tool_choice="auto"
             )
-            
-            result = response.choices[0].message.content or ""
-            
-            # Check if function was called
-            if response.choices[0].finish_reason == "tool_calls":
-                tool_calls = response.choices[0].message.tool_calls  # ← Now it's a list
 
-                # Process all tool calls (can be multiple)
+            logger.info(f"✅ Received response from {self.client.provider}")
+
+            # ✅ Unified response structure (dict)
+            result = response.get('content', '')
+
+            # Check if tool/function was called
+            if 'tool_calls' in response and response['tool_calls']:
+                tool_calls = response['tool_calls']
+
+                logger.info(f"🔧 Processing {len(tool_calls)} tool call(s)")
+
                 tool_results = []
                 for tool_call in tool_calls:
-                    # Add the assistant's response (function call) to the conversation
+                    # ✅ Dictionary access (works with all providers)
                     self.redis.add_call_conversation(
                         role="assistant",
                         content=result,
-                        tool_call_id=tool_call.id,  # ← New: tool call ID
-                        tool_name=tool_call.function.name,
-                        tool_arguments=tool_call.function.arguments
+                        tool_call_id=tool_call['id'],
+                        tool_name=tool_call['function']['name'],
+                        tool_arguments=tool_call['function']['arguments']
                     )
-                    # Execute the MCP tool call
+
                     tool_result = await self._execute_mcp_tool(
-                        tool_name=tool_call.function.name,
-                        tool_arguments=tool_call.function.arguments,
-                        tool_call_id=tool_call.id
+                        tool_name=tool_call['function']['name'],
+                        tool_arguments=tool_call['function']['arguments'],
+                        tool_call_id=tool_call['id']
                     )
 
                     tool_results.append(tool_result)
+
                 result = "\n".join(tool_results)
-                role = "tool"  # ← Changed from "function" to "tool"
+                role = "tool"
             else:
-                # Add assistant's regular response to the conversation
                 self.redis.add_call_conversation(
                     role="assistant",
                     content=result
                 )
                 role = "assistant"
+
             return {"role": role, "content": result}
-            
+
         except Exception as e:
-            logger.error(f"Error getting AI response: {str(e)}")
+            logger.error(f"❌ Error getting AI response: {str(e)}", exc_info=True)
             return {"role": "assistant", "content": "I'm sorry, I encountered an error processing your request."}
 
     def update_customer_language(self, language: str) -> str:

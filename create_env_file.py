@@ -28,11 +28,36 @@ REDIS_PORT=6379
 REDIS_DB=0
 REDIS_PASSWORD=
 
-# ===== Application Settings =====
+# ===== AI Models =====
+AI_MODEL=openai
+#AI_MODEL=gemini
+#AI_MODEL=claude
+#AI_MODEL=deepseek
+
 # OpenAI Model Configuration
+OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
-DEFAULT_MAX_TOKENS=12800
+DEFAULT_MAX_TOKENS=16384
 DEFAULT_TEMPERATURE=0.7
+
+# Gemini Model Configuration
+GOOGLE_API_KEY=gemini-2.5-flash
+OPENAI_MODEL=gpt-4o-mini
+DEFAULT_MAX_TOKENS=16384
+DEFAULT_TEMPERATURE=0.7
+
+# Claud Model Configuration
+ANTHROPIC_API_KEY=
+OPENAI_MODEL=claude-3-5-sonnet-20241022
+DEFAULT_MAX_TOKENS=16384
+DEFAULT_TEMPERATURE=0.7
+
+# DeepSeek Model Configuration
+DEEPSEEK_API_KEY=
+OPENAI_MODEL=deepseek-chat
+DEFAULT_MAX_TOKENS=16384
+DEFAULT_TEMPERATURE=0.7
+
 # Authentication
 JWT_SECRET_KEY=
 """
@@ -41,10 +66,6 @@ DEV_TEMPLATE = """
 # ===== Application Settings =====
 ENVIRONMENT=development
 DEBUG=True
-
-# ===== API Keys =====
-# OpenAI API Key (https://platform.openai.com/api-keys)
-OPENAI_API_KEY=
 
 # Twilio Credentials (https://console.twilio.com/)
 TWILIO_ACCOUNT_SID=
@@ -68,11 +89,36 @@ REDIS_PORT=6379
 REDIS_DB=0
 REDIS_PASSWORD=
 
-# ===== Application Settings =====
+# ===== AI Models =====
+AI_MODEL=openai
+#AI_MODEL=gemini
+#AI_MODEL=claude
+#AI_MODEL=deepseek
+
 # OpenAI Model Configuration
+OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
-DEFAULT_MAX_TOKENS=12800
+DEFAULT_MAX_TOKENS=16384
 DEFAULT_TEMPERATURE=0.7
+
+# Gemini Model Configuration
+GOOGLE_API_KEY=gemini-2.5-flash
+OPENAI_MODEL=gpt-4o-mini
+DEFAULT_MAX_TOKENS=16384
+DEFAULT_TEMPERATURE=0.7
+
+# Claud Model Configuration
+ANTHROPIC_API_KEY=
+OPENAI_MODEL=claude-3-5-sonnet-20241022
+DEFAULT_MAX_TOKENS=16384
+DEFAULT_TEMPERATURE=0.7
+
+# DeepSeek Model Configuration
+DEEPSEEK_API_KEY=
+OPENAI_MODEL=deepseek-chat
+DEFAULT_MAX_TOKENS=16384
+DEFAULT_TEMPERATURE=0.7
+
 # Authentication
 JWT_SECRET_KEY=
 """
