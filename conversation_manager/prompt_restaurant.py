@@ -602,24 +602,7 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         return result
 
     def mcp_tool_invocation_instructions(self):
-        result = """### 1. 🧠 Session Initialization
-When the call starts, you will always receive a **session initialization message** that includes:
-
-- `business_phone`
-- `customer_phone`
-- `sid_code`
-
-Immediately call the following tool to retrieve and store customer and business details for the session:
-```json
-{
-  "tool": "Initiate_call",
-  "arguments": {
-    "business_phone": "<business_phone>",
-    "customer_phone": "<customer_phone>",
-    "call_sid": "<sid_code>"
-  }
-}
-### 2. 🧍 Update Customer Information
+        result = """### 1. 🧍 Update Customer Information
 If the customer provides their **name** during booking and it’s not already known, invoke:
 ```json
 {
@@ -631,7 +614,7 @@ If the customer provides their **name** during booking and it’s not already kn
 }
 ```
 
-### 3. 🌐 Update Customer Language Preference
+### 2. 🌐 Update Customer Language Preference
 If the customer chooses or requests a different language:
 ```json
 {
@@ -642,7 +625,7 @@ If the customer chooses or requests a different language:
 }
 ```
 
-### 4. ☎️ Hang Up the Call
+### 3. ☎️ Hang Up the Call
 When the customer answers “No” to “Do you need anything else?”:
 ```json
 {
@@ -651,7 +634,7 @@ When the customer answers “No” to “Do you need anything else?”:
 }
 ```
 
-### 5. 🛒 Create Order
+### 4. 🛒 Create Order
 After the customer **Validate** and **Confirm** their order:
 ```json
 {
@@ -679,7 +662,7 @@ After the customer **Validate** and **Confirm** their order:
 }
 ```
 
-### 6. ✅ Validate Order
+### 5. ✅ Validate Order
 Before final submission, when the customer says they’re ready to place it:
 ```json
 {
