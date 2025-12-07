@@ -96,8 +96,6 @@ class ConversationManager():
             self.call_meta = self.redis.create_call_meta()
         self.business_type = self.call_meta['business']['business_type']
         if self.business_type == "general":
-            self.enriched_functions = self.load_enriched_functions('prompt_general_functions.json')
-            self.functions = self.extract_openai_function_fields()
             self.prompt_class = GeneralPrompt(call_sid, self.call_meta, self.enriched_functions)
         elif self.business_type == "restaurant":
             pass
@@ -107,9 +105,7 @@ class ConversationManager():
 
         self.call_messages = self.redis.get_call_conversation()
         if not self.call_messages:
-            self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
-            self.functions = self.extract_openai_function_fields()
-            self.prompt_class = RestaurantPrompt(call_sid, self.call_meta, self.enriched_functions)
+            self.prompt_class = RestaurantPrompt(call_sid, self.call_meta)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.hints = self.prompt_class.prepare_hints()
 
@@ -117,13 +113,8 @@ class ConversationManager():
             self.call_messages = self.redis.get_call_conversation()
 
             self.redis.set_value(f"{self.call_sid}-system_prompt", self.system_prompt, ex=21600)
-            self.redis.set_value(f"{self.call_sid}-enriched_functions", self.enriched_functions, ex=21600)
-            self.redis.set_value(f"{self.call_sid}-functions", self.functions, ex=21600)
-            self.redis.set_value(f"{self.call_sid}-hints", self.functions, ex=21600)
         else:
             self.system_prompt = self.redis.get_value(f"{self.call_sid}-system_prompt")
-            self.functions = self.redis.get_value(f"{self.call_sid}-functions")
-            self.enriched_functions = self.redis.get_value(f"{self.call_sid}-enriched_functions")
             self.hints = self.redis.get_value(f"{self.call_sid}-hints")
             pass
 
@@ -379,53 +370,6 @@ class ConversationManager():
             'voice_name' : self.call_meta['voice']['voice_name']
         }
         return result
-
-
-
-    @log_execution_time
-    def load_enriched_functions(self, file_name) -> list:
-        """Load function definitions from JSON config file and return only OpenAI-compliant fields."""
-        try:
-            config_path = os.path.join(os.path.dirname(__file__), file_name)
-            with open(config_path, 'r', encoding='utf-8') as f:
-                enriched_functions = json.load(f)
-        except FileNotFoundError:
-            logger.warning("Functions configuration file not found. Function calling will be disabled.")
-            return []
-        except json.JSONDecodeError as e:
-            logger.error(f"Invalid JSON in functions configuration: {e}")
-            return []
-        return enriched_functions
-
-    @log_execution_time
-    def extract_openai_function_fields(self) -> list:
-        """Load function definitions from JSON config file and return only OpenAI-compliant fields."""
-        cleaned_functions = []
-        for func in self.enriched_functions:
-            cleaned_func = {
-                "name": func.get("name", ""),
-                "description": func.get("description", ""),
-                "parameters": {
-                    "type": func.get("parameters", {}).get("type", "object"),
-                    "properties": {},
-                }
-            }
-            # Copy 'required' if present
-            if "required" in func.get("parameters", {}):
-                cleaned_func["parameters"]["required"] = func["parameters"]["required"]
-
-            # Keep only valid JSON Schema keys inside each property
-            valid_property_keys = {
-                "type", "description", "enum", "minimum", "maximum", "format", "pattern", "items"
-            }
-            props = func.get("parameters", {}).get("properties", {})
-            for prop_name, prop_attrs in props.items():
-                cleaned_props = {k: v for k, v in prop_attrs.items() if k in valid_property_keys}
-                cleaned_func["parameters"]["properties"][prop_name] = cleaned_props
-
-            cleaned_functions.append(cleaned_func)
-
-        return cleaned_functions
 
     @log_execution_time
     def initiate_system_prompt(self):

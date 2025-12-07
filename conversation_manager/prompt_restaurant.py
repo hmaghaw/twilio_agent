@@ -24,7 +24,7 @@ API_BASE_URL = os.getenv('API_BASE_URL', 'http://localhost:5000')
 
 @log_execution_time
 class RestaurantPrompt:
-    def __init__(self, call_sid, call_meta, enriched_functions):
+    def __init__(self, call_sid, call_meta):
         self.use_mcp = True
         auth_token = utils.generate_jwt_token()
         self.headers = {"Content-Type": "application/json"}
@@ -35,7 +35,6 @@ class RestaurantPrompt:
         self.customer_id = call_meta['customer']['customer_id']
         self.business_id = call_meta['business']['business_id']
         self.call_meta = call_meta
-        self.enriched_functions = enriched_functions
         self.base_url = API_BASE_URL
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta['voice']['language']
@@ -56,8 +55,7 @@ class RestaurantPrompt:
         self.prompt_functions = CommonPromptFunctions(
             base_url=self.base_url,
             headers=self.headers,
-            call_meta=self.call_meta,
-            enriched_functions=self.enriched_functions
+            call_meta=self.call_meta
         )
 
         # Set up translations
