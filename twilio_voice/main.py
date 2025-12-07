@@ -161,24 +161,24 @@ async def voice(
         form_data: Dict = Depends(get_form_data)
 ):
     """
-    Handle incoming voice calls.
+    Handle incoming voice calls - MATCHES chat_cli.py FLOW
 
-    ✅ OPTIMIZATIONS:
-    1. ConversationManager created via dependency injection (~5ms)
-    2. Lazy loading - only loads what's needed
-    3. Parallel fetch of voice config and hints
-    4. Initialize MCP session if needed
+    ✅ FLOW (same as chat_cli.py):
+    1. Create ConversationManager (via dependency injection)
+    2. Initialize async operations (MCP session, tools)
+    3. Use first_message() for greeting
+    4. Use handle_user_input() for subsequent messages
     """
     try:
         speech_result = form_data.get('SpeechResult', '').strip()
 
-        # ✅ Initialize async operations (MCP session, tools) if first call
-        # This only runs once per call (first request), subsequent requests skip it
+        # ✅ CRITICAL: Always initialize on first request (matches chat_cli.py)
+        # Check if this is the first request in the call
         if not conversation.call_messages:
+            logger.info(f"🔧 First request - initializing conversation for {conversation.call_sid}")
             await conversation.initialize()
 
         # ✅ OPTIMIZATION: Parallel fetch of voice config and hints
-        # These trigger lazy loading but are cached after first access
         voice, hints = await asyncio.gather(
             asyncio.to_thread(conversation.get_conversation_voice),
             asyncio.to_thread(lambda: conversation.hints)
@@ -187,19 +187,27 @@ async def voice(
         voice_response = VoiceResponse()
 
         if speech_result:
-            # User provided speech input
-            logger.info(f"User input: {speech_result}")
+            # ✅ User provided speech input - use handle_user_input() (SAME AS CLI)
+            logger.info(f"🗣️ User input: {speech_result}")
             ai_response = await conversation.handle_user_input(speech_result)
-            talk(voice, voice_response, ai_response)
+
+            # Handle special responses
+            if ai_response == 'Hangup':
+                hangup_message = await conversation.get_ai_response()
+                talk(voice, voice_response, hangup_message['content'])
+                voice_response.hangup()
+                return Response(content=str(voice_response), media_type='text/xml')
+            elif ai_response == 'update_customer_language':
+                message = await conversation.get_ai_response()
+                voice = conversation.get_conversation_voice()
+                talk(voice, voice_response, message['content'])
+            else:
+                talk(voice, voice_response, ai_response)
         else:
-            # Initial greeting - use first_message if available
-            try:
-                greeting = conversation.first_message()
-                talk(voice, voice_response, greeting)
-            except Exception as e:
-                logger.warning(f"Could not generate first message: {e}")
-                ai_response = await conversation.get_ai_response()
-                talk(voice, voice_response, ai_response['content'])
+            # ✅ Initial greeting - use first_message() (SAME AS CLI)
+            logger.info(f"👋 First message for call {conversation.call_sid}")
+            greeting = conversation.first_message()
+            talk(voice, voice_response, greeting)
 
         # Set up next input
         gather = Gather(

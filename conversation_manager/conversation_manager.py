@@ -104,7 +104,6 @@ class ConversationManager:
         self._call_meta: Optional[Dict] = None
         self._call_messages: Optional[List] = None
         self._business_type: Optional[str] = None
-        self._enriched_functions: Optional[List] = None
         self._functions: Optional[List] = None
         self._prompt_class = None
         self._system_prompt: Optional[str] = None
@@ -192,57 +191,18 @@ class ConversationManager:
         self._call_messages = value
 
     @property
-    def enriched_functions(self) -> List:
-        """
-        Lazy-load enriched functions with Redis + class-level caching.
-        First access: ~20ms (file read), Cached: 0.1ms
-        """
-        if self._enriched_functions is None:
-            # Check Redis cache first
-            cached_functions = self.redis.get_value(f"{self.call_sid}-enriched_functions")
-            if cached_functions:
-                self._enriched_functions = cached_functions
-                logger.debug("Enriched functions loaded from Redis")
-            else:
-                # Determine which functions file to use
-                if self.business_type == "general":
-                    filename = 'prompt_general_functions.json'
-                else:
-                    filename = 'prompt_restaurant_functions.json'
-
-                self._enriched_functions = self.load_enriched_functions(filename)
-                logger.debug(f"Enriched functions loaded from file: {filename}")
-        return self._enriched_functions
-
-    @property
-    def functions(self) -> List:
-        """Lazy-load OpenAI functions (extracted from enriched_functions)"""
-        if self._functions is None:
-            # Check Redis cache first
-            cached_functions = self.redis.get_value(f"{self.call_sid}-functions")
-            if cached_functions:
-                self._functions = cached_functions
-                logger.debug("Functions loaded from Redis")
-            else:
-                self._functions = self.extract_openai_function_fields()
-                logger.debug("Functions extracted from enriched functions")
-        return self._functions
-
-    @property
     def prompt_class(self):
         """Lazy-load prompt class (depends on business_type and call_meta)"""
         if self._prompt_class is None:
             if self.business_type == "general":
                 self._prompt_class = GeneralPrompt(
                     self.call_sid,
-                    self.call_meta,
-                    self.enriched_functions
+                    self.call_meta
                 )
             else:
                 self._prompt_class = RestaurantPrompt(
                     self.call_sid,
-                    self.call_meta,
-                    self.enriched_functions
+                    self.call_meta
                 )
             logger.debug(f"Prompt class initialized: {type(self._prompt_class).__name__}")
         return self._prompt_class
@@ -320,8 +280,6 @@ class ConversationManager:
         self.redis.update_system_prompt(system_prompt)
 
         # Cache function data in Redis
-        self.redis.set_value(f"{self.call_sid}-enriched_functions", self.enriched_functions, ex=21600)
-        self.redis.set_value(f"{self.call_sid}-functions", self.functions, ex=21600)
         self.redis.set_value(f"{self.call_sid}-hints", hints, ex=21600)
 
         # Refresh call messages
@@ -625,6 +583,7 @@ class ConversationManager:
             return {"role": "assistant", "content": "I'm sorry, I couldn't retrieve the conversation history."}
 
         try:
+            print (self.call_messages)
             response = self.client.chat.completions.create(
                 model=self.model_name,
                 messages=self.call_messages,
