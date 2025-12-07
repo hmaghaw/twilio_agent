@@ -101,27 +101,53 @@ class MultiProviderAIClient:
             logger.error(f"❌ Failed to initialize DeepSeek: {e}")
             raise
 
+    def _get_default_temperature(self) -> float:
+        """Get default temperature for current provider"""
+        temp_map = {
+            'openai': os.getenv('OPENAI_DEFAULT_TEMPERATURE', '0.7'),
+            'gemini': os.getenv('GEMINI_DEFAULT_TEMPERATURE', '0.7'),
+            'claude': os.getenv('CLAUDE_DEFAULT_TEMPERATURE', '0.7'),
+            'deepseek': os.getenv('DEEPSEEK_DEFAULT_TEMPERATURE', '0.7')
+        }
+        return float(temp_map.get(self.provider, '0.7'))
+
+    def _get_default_max_tokens(self) -> int:
+        """Get default max_tokens for current provider"""
+        tokens_map = {
+            'openai': os.getenv('OPENAI_DEFAULT_MAX_TOKENS', '16384'),
+            'gemini': os.getenv('GEMINI_DEFAULT_MAX_TOKENS', '8192'),
+            'claude': os.getenv('CLAUDE_DEFAULT_MAX_TOKENS', '16384'),
+            'deepseek': os.getenv('DEEPSEEK_DEFAULT_MAX_TOKENS', '8192')
+        }
+        return int(tokens_map.get(self.provider, '4096'))
+
     async def get_completion(
-            self,
-            messages: List[Dict[str, str]],
-            temperature: float = 1.0,
-            max_tokens: int = 1000,
-            tools: Optional[List[Dict]] = None,
-            tool_choice: Optional[str] = None
+        self,
+        messages: List[Dict[str, str]],
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        tools: Optional[List[Dict]] = None,
+        tool_choice: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         Get completion from the configured AI provider.
 
         Args:
             messages: List of message dicts with 'role' and 'content'
-            temperature: Sampling temperature
-            max_tokens: Maximum tokens in response
+            temperature: Sampling temperature (None = use provider default from .env)
+            max_tokens: Maximum tokens in response (None = use provider default from .env)
             tools: Optional list of tool/function definitions
             tool_choice: Optional tool choice strategy
 
         Returns:
             Dict with 'content', 'role', and optionally 'tool_calls'
         """
+        # Use provider-specific defaults if not specified
+        if temperature is None:
+            temperature = self._get_default_temperature()
+        if max_tokens is None:
+            max_tokens = self._get_default_max_tokens()
+
         try:
             if self.provider == 'openai':
                 return await self._get_openai_completion(messages, temperature, max_tokens, tools, tool_choice)
