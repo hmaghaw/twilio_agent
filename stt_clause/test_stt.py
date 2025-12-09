@@ -468,7 +468,7 @@ class GoogleSTT(BaseSTTProvider):
 
 
 class ElevenLabsSTT(BaseSTTProvider):
-    """ElevenLabs Speech-to-Text"""
+    """ElevenLabs Speech-to-Text - Using speech_to_text.convert() with scribe_v1 model"""
 
     def __init__(self):
         try:
@@ -482,51 +482,170 @@ class ElevenLabsSTT(BaseSTTProvider):
         if not api_key:
             raise ValueError("ELEVENLABS_API_KEY not found")
         self.client = self.ElevenLabs(api_key=api_key)
+        self.api_key = api_key
         logger.info(f"✅ Initialized {self.provider_name} STT")
 
     async def transcribe_file(self, audio_path: str, language: str = 'en-US') -> str:
-        """Transcribe audio file with ElevenLabs"""
+        """
+        Transcribe audio file with ElevenLabs
+        Uses: client.speech_to_text.convert() with scribe_v1 model
+        Reference: https://elevenlabs.io/docs/api-reference/speech-to-text
+        """
         try:
-            with open(audio_path, 'rb') as audio_file:
-                audio_data = audio_file.read()
+            from io import BytesIO
 
-            # ElevenLabs STT uses their dubbing API endpoint
-            # Map language code
+            # Map language codes to ElevenLabs format (ISO 639-2 3-letter codes)
             lang_map = {
-                'en-US': 'en',
-                'en-GB': 'en',
-                'es-ES': 'es',
-                'es-MX': 'es',
-                'fr-FR': 'fr',
-                'de-DE': 'de',
-                'it-IT': 'it',
-                'pt-BR': 'pt',
-                'pt-PT': 'pt',
-                'pl-PL': 'pl',
-                'hi-IN': 'hi',
-                'ja-JP': 'ja',
-                'ko-KR': 'ko',
-                'zh-CN': 'zh',
+                'en-US': 'eng',
+                'en-GB': 'eng',
+                'ar-SA': 'ara',
+                'ar-EG': 'ara',
+                'ar-AE': 'ara',
+                'es-ES': 'spa',
+                'es-MX': 'spa',
+                'fr-FR': 'fra',
+                'fr-CA': 'fra',
+                'de-DE': 'deu',
+                'it-IT': 'ita',
+                'pt-BR': 'por',
+                'pt-PT': 'por',
+                'pl-PL': 'pol',
+                'hi-IN': 'hin',
+                'ja-JP': 'jpn',
+                'ko-KR': 'kor',
+                'zh-CN': 'zho',
+                'ru-RU': 'rus',
+                'tr-TR': 'tur',
+                'nl-NL': 'nld',
+                'sv-SE': 'swe',
+                'da-DK': 'dan',
+                'no-NO': 'nor',
+                'fi-FI': 'fin',
             }
 
-            lang_code = lang_map.get(language, 'en')
+            # Get 3-letter language code (ISO 639-2)
+            lang_code = lang_map.get(language, 'eng')  # Default to English
 
-            # ElevenLabs is sync, run in executor
-            loop = asyncio.get_event_loop()
+            # Read audio file into BytesIO
+            with open(audio_path, 'rb') as f:
+                audio_data = BytesIO(f.read())
 
-            # Note: ElevenLabs doesn't have a direct STT API yet
-            # This is a placeholder for when they release it
-            # For now, we'll return a note
-            return "⚠️ ElevenLabs STT API not yet publicly available. Use TTS only."
+            logger.info(f"📡 Using ElevenLabs speech_to_text.convert() with scribe_v1...")
+
+            # Call ElevenLabs STT API
+            transcription = self.client.speech_to_text.convert(
+                file=audio_data,
+                model_id="scribe_v1",
+                language_code=lang_code,  # or None for auto-detect
+                tag_audio_events=False,  # Don't need events for basic transcription
+                diarize=False  # Don't need speaker identification
+            )
+
+            # Extract text from response
+            if hasattr(transcription, 'text'):
+                return transcription.text
+            elif isinstance(transcription, dict) and 'text' in transcription:
+                return transcription['text']
+            elif hasattr(transcription, 'transcript'):
+                return transcription.transcript
+            else:
+                # Return string representation if structure is different
+                logger.warning(f"Unexpected response format: {type(transcription)}")
+                return str(transcription)
 
         except Exception as e:
             logger.error(f"❌ ElevenLabs STT error: {e}")
+            logger.info("💡 Make sure:")
+            logger.info("   1. You have ElevenLabs API access")
+            logger.info("   2. Your plan includes Speech-to-Text")
+            logger.info("   3. pip install elevenlabs is up to date")
             return f"ERROR: {str(e)}"
 
     async def transcribe_stream(self, audio_chunks: List[bytes], language: str = 'en-US') -> str:
         """ElevenLabs streaming transcription"""
-        # ElevenLabs STT API not yet available
-        return "⚠️ ElevenLabs STT API not yet publicly available. Use TTS only."
+        import tempfile
+        import audioop
+        import wave
+
+        # Combine chunks into single audio
+        combined_audio = b''.join(audio_chunks)
+
+        # Write to temp file with proper WAV format
+        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:
+            temp_path = f.name
+
+        try:
+            # Convert μ-law to PCM
+            pcm_data = audioop.ulaw2lin(combined_audio, 2)
+
+            # Write proper WAV file
+            with wave.open(temp_path, 'wb') as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(8000)
+                wf.writeframes(pcm_data)
+
+            result = await self.transcribe_file(temp_path, language)
+            return result
+        finally:
+            os.unlink(temp_path)
+
+    async def detect_language(self, audio_path: str) -> str:
+        """
+        Detect language using ElevenLabs
+        Set language_code=None for auto-detection
+        """
+        try:
+            from io import BytesIO
+
+            logger.info("🌍 Using ElevenLabs auto-detect (language_code=None)...")
+
+            # Read audio file
+            with open(audio_path, 'rb') as f:
+                audio_data = BytesIO(f.read())
+
+            # Call with language_code=None for auto-detection
+            transcription = self.client.speech_to_text.convert(
+                file=audio_data,
+                model_id="scribe_v1",
+                language_code=None,  # Auto-detect
+                tag_audio_events=False,
+                diarize=False
+            )
+
+            # Try to extract detected language from response
+            if hasattr(transcription, 'language'):
+                detected = transcription.language
+            elif isinstance(transcription, dict) and 'language' in transcription:
+                detected = transcription['language']
+            else:
+                # If language not in response, return default
+                logger.info("⚠️  Language not in response, returning default")
+                detected = 'eng'
+
+            # Map back to standard format
+            reverse_map = {
+                'eng': 'en-US',
+                'ara': 'ar-SA',
+                'spa': 'es-ES',
+                'fra': 'fr-FR',
+                'deu': 'de-DE',
+                'ita': 'it-IT',
+                'por': 'pt-BR',
+                'pol': 'pl-PL',
+                'hin': 'hi-IN',
+                'jpn': 'ja-JP',
+                'kor': 'ko-KR',
+                'zho': 'zh-CN',
+                'rus': 'ru-RU',
+                'tur': 'tr-TR',
+            }
+
+            return reverse_map.get(detected, 'en-US')
+
+        except Exception as e:
+            logger.error(f"❌ ElevenLabs language detection error: {e}")
+            return "en-US"
 
 
 class GeminiSTT(BaseSTTProvider):
