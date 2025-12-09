@@ -34,6 +34,9 @@ AI_MODEL=openai
 #AI_MODEL=claude
 #AI_MODEL=deepseek
 
+TTS_ENGINE=polly
+STT_ENGINE=elevenlabs
+
 # OpenAI Model Configuration
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
@@ -98,6 +101,10 @@ AI_MODEL=openai
 #AI_MODEL=gemini
 #AI_MODEL=claude
 #AI_MODEL=deepseek
+
+TTS_ENGINE=polly
+STT_ENGINE=elevenlabs
+
 
 # OpenAI Model Configuration
 OPENAI_API_KEY=
