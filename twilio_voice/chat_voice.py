@@ -13,7 +13,10 @@ import asyncio
 import random
 from typing import Optional
 from dotenv import load_dotenv
-from stt_factory import get_stt_provider
+
+from speach_to_text.stt_factory import get_stt_provider
+from speach_to_text.tts_factory import get_tts_provider
+
 from conversation_manager.conversation_manager import ConversationManager
 import string
 from datetime import datetime, timezone
@@ -52,6 +55,9 @@ class PhoneCallSTT:
         # Initialize STT provider
         engine = os.getenv("STT_ENGINE")
         self.stt = get_stt_provider(engine)
+
+        tts_engine = os.getenv("TTS_ENGINE")
+        self.tts = get_tts_provider(tts_engine)
 
         # Performance tracking
         self.call_count = 0
@@ -375,6 +381,15 @@ class PhoneCallSTT:
                                                 logger.info(f"📝 AI RESPONSE: {ai_response}")
                                                 logger.info("=" * 60)
                                                 logger.info("")
+                                                print("⏳ Synthesizing...")
+                                                audio_bytes = await self.tts.synthesize(
+                                                    text=ai_response,
+                                                    language=language
+                                                )
+
+                                                print(f"✅ Synthesized {len(audio_bytes)} bytes")
+                                                play_audio(audio_bytes)
+
                                                 # You can process the transcript here
                                                 # Example: await your_llm.process(transcript)
 
@@ -429,7 +444,7 @@ async def example_voice_bot():
 
     # Simulate incoming call
     caller_id = '+966501234567'
-    audio_file = 'english.wav'  # Customer says "مرحبا، أريد أن أطلب طعاما"
+    audio_file = '../speach_to_text/english.wav'  # Customer says "مرحبا، أريد أن أطلب طعاما"
     #language = 'ar-SA'
     language = 'en-US'
     print(f"\n📞 Incoming call from {caller_id}")
@@ -477,6 +492,35 @@ async def example_microphone_streaming():
         min_audio_length=0.5  # Minimum 0.5 seconds of audio to transcribe
     )
 
+def play_audio(audio_bytes: bytes):
+    """
+    Play audio through speakers
+
+    Args:
+        audio_bytes: Audio data to play
+    """
+    try:
+        from pydub import AudioSegment
+        from pydub.playback import play
+        import io
+
+        # Load audio from bytes
+        audio = AudioSegment.from_file(io.BytesIO(audio_bytes), format="mp3")
+
+        # Play
+        print("🔊 Playing audio...")
+        play(audio)
+        print("✅ Playback complete")
+
+    except ImportError:
+        print("❌ pydub not installed. Run: pip install pydub")
+        print("💡 Also need ffmpeg:")
+        print("   - Mac: brew install ffmpeg")
+        print("   - Linux: sudo apt-get install ffmpeg")
+        print("   - Windows: Download from https://ffmpeg.org/")
+    except Exception as e:
+        print(f"❌ Playback error: {e}")
+
 def generate_random_string(min_length=5, max_length=15):
     length = random.randint(min_length, max_length)
     characters = string.ascii_letters + string.digits
@@ -492,22 +536,24 @@ if __name__ == '__main__':
 
     conversation = ConversationManager(call_sid, business_phone, customer_phone)
     asyncio.run( conversation.initialize())
-
-    if len(sys.argv) > 1 and sys.argv[1] == '--microphone':
-        # Run microphone streaming mode
-        print("🎯 Phone Call STT - Microphone Streaming Mode")
-        print("="*60)
-        asyncio.run(example_microphone_streaming())
-    else:
-        # Run file transcription demo
-        print("🎯 Phone Call STT Demo")
-        print("="*60)
-        print("Optimized for: Real-time phone call transcription")
-        print("Provider: ElevenLabs (fastest - 0.68s)")
-        print("Features: Simple, fast, no caching")
-        print()
-        print("💡 To run microphone streaming: python phone_call_stt.py --microphone")
-        print()
-
-        # Run example
-        asyncio.run(example_voice_bot())
+    print("🎯 Phone Call STT - Microphone Streaming Mode")
+    print("=" * 60)
+    asyncio.run(example_microphone_streaming())
+    # if len(sys.argv) > 1 and sys.argv[1] == '--microphone':
+    #     # Run microphone streaming mode
+    #     print("🎯 Phone Call STT - Microphone Streaming Mode")
+    #     print("="*60)
+    #     asyncio.run(example_microphone_streaming())
+    # else:
+    #     # Run file transcription demo
+    #     print("🎯 Phone Call STT Demo")
+    #     print("="*60)
+    #     print("Optimized for: Real-time phone call transcription")
+    #     print("Provider: ElevenLabs (fastest - 0.68s)")
+    #     print("Features: Simple, fast, no caching")
+    #     print()
+    #     print("💡 To run microphone streaming: python phone_call_stt.py --microphone")
+    #     print()
+    #
+    #     # Run example
+    #     asyncio.run(example_voice_bot())
