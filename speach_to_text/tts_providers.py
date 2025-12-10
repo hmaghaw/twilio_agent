@@ -299,17 +299,10 @@ class AmazonPollyTTS(BaseTTSProvider):
         self.provider_name = 'amazon_polly'
 
         # AWS credentials
-        aws_access_key = os.getenv('AWS_ACCESS_KEY_ID')
-        aws_secret_key = os.getenv('AWS_SECRET_ACCESS_KEY')
         aws_region = os.getenv('AWS_REGION', 'us-east-1')
-
-        if not aws_access_key or not aws_secret_key:
-            raise ValueError("AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY required")
 
         self.client = self.boto3.client(
             'polly',
-            aws_access_key_id=aws_access_key,
-            aws_secret_access_key=aws_secret_key,
             region_name=aws_region
         )
 
