@@ -357,7 +357,19 @@ class PhoneCallSTT:
             silence_start = None
             is_speaking = False
             frames_recorded = 0
+            first_message =  "... sure! "+conversation.first_message()
+            # Synthesize response
+            logger.info("⏳ Synthesizing AI response...")
+            audio_bytes = await self.tts.synthesize(
+                text=first_message,
+                language=language
+            )
 
+            logger.info(f"✅ Synthesized {len(audio_bytes)} bytes")
+
+            # Play audio (can be interrupted)
+            logger.info("🔊 Playing AI response (you can interrupt)...")
+            self.audio_player.play(audio_bytes)
             while True:
                 try:
                     # Read audio chunk
@@ -449,7 +461,7 @@ class PhoneCallSTT:
                                                 # Synthesize response
                                                 logger.info("⏳ Synthesizing AI response...")
                                                 audio_bytes = await self.tts.synthesize(
-                                                    text=ai_response,
+                                                    text="... sure!  —  "+ai_response,
                                                     language=language
                                                 )
 
