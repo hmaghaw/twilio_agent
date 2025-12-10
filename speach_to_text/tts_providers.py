@@ -210,10 +210,29 @@ class GoogleTTS(BaseTTSProvider):
         # Google Cloud credentials
         credentials_path = os.getenv('GOOGLE_APPLICATION_CREDENTIALS')
         if not credentials_path:
-            raise ValueError("GOOGLE_APPLICATION_CREDENTIALS not found")
+            raise ValueError(
+                "GOOGLE_APPLICATION_CREDENTIALS not found. "
+                "This provider requires Google Cloud credentials. "
+                "Either set GOOGLE_APPLICATION_CREDENTIALS or use a different TTS_ENGINE "
+                "(e.g., TTS_ENGINE=elevenlabs)"
+            )
 
-        self.client = self.texttospeech.TextToSpeechClient()
-        logger.info(f"✅ Initialized {self.provider_name}")
+        if not os.path.exists(credentials_path):
+            raise ValueError(
+                f"GOOGLE_APPLICATION_CREDENTIALS file not found: {credentials_path}. "
+                "Please provide a valid path to your Google Cloud credentials JSON file, "
+                "or use a different TTS_ENGINE (e.g., TTS_ENGINE=elevenlabs)"
+            )
+
+        try:
+            self.client = self.texttospeech.TextToSpeechClient()
+            logger.info(f"✅ Initialized {self.provider_name}")
+        except Exception as e:
+            raise ValueError(
+                f"Failed to initialize Google Cloud TTS client: {e}. "
+                "Please check your GOOGLE_APPLICATION_CREDENTIALS file, "
+                "or use a different TTS_ENGINE (e.g., TTS_ENGINE=elevenlabs)"
+            )
 
     async def synthesize(
         self,

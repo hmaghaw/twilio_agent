@@ -86,6 +86,26 @@ class TTSFactory:
             logger.info(f"✅ Created TTS provider: {engine}")
             return provider
 
+        except ValueError as e:
+            # Configuration error (missing API keys, credentials, etc.)
+            logger.error(f"❌ Configuration error for {engine}: {e}")
+            logger.info("")
+            logger.info("💡 SOLUTION:")
+            logger.info(f"   1. Check your .env file for required credentials")
+            logger.info(f"   2. OR change TTS_ENGINE to a different provider")
+            logger.info(f"   3. Available providers: {', '.join(cls.PROVIDERS.keys())}")
+            logger.info("")
+            logger.info("💡 QUICK FIX:")
+            logger.info("   export TTS_ENGINE=elevenlabs")
+            logger.info("   export ELEVENLABS_API_KEY=your-key")
+            logger.info("")
+            raise
+
+        except ImportError as e:
+            # Missing library
+            logger.error(f"❌ Missing library for {engine}: {e}")
+            raise
+
         except Exception as e:
             logger.error(f"❌ Failed to create {engine}: {e}")
             raise
@@ -202,12 +222,11 @@ def get_tts_provider(engine: Optional[str] = None) -> BaseTTSProvider:
 if __name__ == '__main__':
     import asyncio
 
-
     async def demo():
         """Demo of TTS Factory"""
 
         print("📋 Available TTS Providers:")
-        print("=" * 60)
+        print("="*60)
 
         providers = TTSFactory.list_providers()
         for key, info in providers.items():
@@ -219,7 +238,7 @@ if __name__ == '__main__':
             print(f"   Languages: {info['languages']}")
             print(f"   Best for: {info['best_for']}")
 
-        print("\n" + "=" * 60)
+        print("\n" + "="*60)
         print("🎯 Recommendations:")
         print(f"   For quality: {TTSFactory.get_recommended('quality')}")
         print(f"   For speed: {TTSFactory.get_recommended('speed')}")
@@ -227,11 +246,10 @@ if __name__ == '__main__':
         print(f"   For Arabic: {TTSFactory.get_recommended('arabic')}")
         print(f"   For free: {TTSFactory.get_recommended('free')}")
 
-        print("\n" + "=" * 60)
+        print("\n" + "="*60)
         print("📝 Usage Example:")
         print("   export TTS_ENGINE=elevenlabs")
         print("   tts = get_tts_provider()")
         print("   audio = await tts.synthesize('Hello', language='en-US')")
-
 
     asyncio.run(demo())
