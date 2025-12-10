@@ -2,6 +2,7 @@
 Real-Time Phone Call STT Handler
 Optimized for single call transcription without caching
 Includes real-time microphone streaming with pause detection
+WITH INTERRUPTION SUPPORT - Can interrupt AI while speaking
 """
 
 import os
@@ -20,12 +21,94 @@ from speach_to_text.tts_factory import get_tts_provider
 from conversation_manager.conversation_manager import ConversationManager
 import string
 from datetime import datetime, timezone
+import threading
 
 # Load environment variables from .env file
 load_dotenv()
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+
+class InterruptibleAudioPlayer:
+    """
+    Audio player that can be interrupted by user speech
+    """
+
+    def __init__(self):
+        self.is_playing = False
+        self.should_stop = False
+        self.playback_thread = None
+
+    def play(self, audio_bytes: bytes):
+        """
+        Play audio in a separate thread so it can be interrupted
+
+        Args:
+            audio_bytes: Audio data to play
+        """
+        self.is_playing = True
+        self.should_stop = False
+
+        def _play_audio():
+            try:
+                from pydub import AudioSegment
+                from pydub.playback import play
+                import simpleaudio as sa
+
+                # Load audio from bytes
+                audio = AudioSegment.from_file(io.BytesIO(audio_bytes), format="mp3")
+
+                # Convert to raw audio data
+                raw_data = audio.raw_data
+                sample_rate = audio.frame_rate
+                num_channels = audio.channels
+                bytes_per_sample = audio.sample_width
+
+                # Play using simpleaudio (supports stopping)
+                play_obj = sa.play_buffer(
+                    raw_data,
+                    num_channels=num_channels,
+                    bytes_per_sample=bytes_per_sample,
+                    sample_rate=sample_rate
+                )
+
+                # Check periodically if we should stop
+                while play_obj.is_playing():
+                    if self.should_stop:
+                        play_obj.stop()
+                        logger.info("🛑 Audio playback interrupted!")
+                        break
+                    time.sleep(0.1)
+
+                if not self.should_stop:
+                    logger.info("✅ Playback complete")
+
+            except ImportError as e:
+                logger.error("❌ Missing audio library. Run: pip install pydub simpleaudio")
+                logger.info("💡 Also need ffmpeg:")
+                logger.info("   - Mac: brew install ffmpeg")
+                logger.info("   - Linux: sudo apt-get install ffmpeg")
+                logger.info("   - Windows: Download from https://ffmpeg.org/")
+            except Exception as e:
+                logger.error(f"❌ Playback error: {e}")
+            finally:
+                self.is_playing = False
+
+        # Start playback in separate thread
+        self.playback_thread = threading.Thread(target=_play_audio, daemon=True)
+        self.playback_thread.start()
+
+    def stop(self):
+        """Stop audio playback immediately"""
+        if self.is_playing:
+            self.should_stop = True
+            logger.info("⚠️  Stopping audio playback...")
+
+    def wait_until_done(self):
+        """Wait until playback is complete"""
+        if self.playback_thread and self.playback_thread.is_alive():
+            self.playback_thread.join()
 
 
 class PhoneCallSTT:
@@ -37,6 +120,7 @@ class PhoneCallSTT:
     - Performance tracking
     - Simple and clean (no caching)
     - Real-time microphone streaming with pause detection
+    - INTERRUPTION SUPPORT - Can interrupt AI while speaking
 
     Perfect for:
     - Voice bots
@@ -63,8 +147,12 @@ class PhoneCallSTT:
         self.call_count = 0
         self.total_time = 0.0
 
+        # Audio player with interruption support
+        self.audio_player = InterruptibleAudioPlayer()
+
         logger.info(f"✅ PhoneCallSTT initialized")
-        logger.info(f"   Provider: {self.stt.provider_name}")
+        logger.info(f"   STT Provider: {self.stt.provider_name}")
+        logger.info(f"   TTS Provider: {self.tts.provider_name}")
 
     async def transcribe_call(
         self,
@@ -125,52 +213,6 @@ class PhoneCallSTT:
             logger.error(f"❌ Transcription failed after {duration:.2f}s: {e}")
             raise
 
-    async def transcribe_streaming_call(
-        self,
-        audio_chunks: list,
-        language: str = 'ar-SA',
-        caller_id: Optional[str] = None
-    ) -> dict:
-        """
-        Transcribe streaming phone call audio
-        For Twilio Media Streams or similar real-time audio
-
-        Args:
-            audio_chunks: List of audio chunks (μ-law encoded)
-            language: Language code
-            caller_id: Optional caller ID
-
-        Returns:
-            dict with transcript and metadata
-        """
-        start_time = time.time()
-        self.call_count += 1
-
-        logger.info(f"📞 Processing streaming call #{self.call_count}")
-        logger.info(f"   Chunks: {len(audio_chunks)}")
-
-        try:
-            transcript = await self.stt.transcribe_stream(audio_chunks, language)
-            duration = time.time() - start_time
-
-            self.total_time += duration
-
-            logger.info(f"✅ Transcribed stream in {duration:.2f}s")
-            logger.info(f"📝 Transcript: {transcript[:100]}...")
-
-            return {
-                'transcript': transcript,
-                'language': language,
-                'duration': duration,
-                'chunks_processed': len(audio_chunks),
-                'call_id': caller_id
-            }
-
-        except Exception as e:
-            duration = time.time() - start_time
-            logger.error(f"❌ Stream transcription failed after {duration:.2f}s: {e}")
-            raise
-
     async def transcribe_audio_buffer(
         self,
         audio_buffer: bytes,
@@ -213,25 +255,32 @@ class PhoneCallSTT:
 
     async def stream_from_microphone(
         self,
+        conversation,
         language: str = 'ar-SA',
-        silence_threshold: float = 50,  # RMS threshold for silence
-        silence_duration: float = 1,  # Seconds of silence before transcribing
+        silence_threshold: float = 300,  # RMS threshold for silence
+        interruption_threshold: float = 500,  # Higher threshold for interruption during playback
+        silence_duration: float = 1.5,  # Seconds of silence before transcribing
         sample_rate: int = 16000,
         chunk_duration: float = 0.1,  # 100ms chunks
         min_audio_length: float = 0.5  # Minimum audio length in seconds
     ):
         """
         Stream audio from microphone and transcribe on pauses
+        WITH INTERRUPTION SUPPORT - Can interrupt AI while speaking
 
         This creates an infinite loop that:
         1. Records audio from microphone
         2. Detects when user pauses (silence)
         3. Transcribes the recorded audio
-        4. Repeats forever
+        4. Gets AI response and plays it
+        5. Monitors for interruptions while AI is speaking
+        6. Repeats forever
 
         Args:
+            conversation: ConversationManager instance
             language: Language code (ar-SA, en-US, etc.)
-            silence_threshold: RMS threshold to detect silence (lower = more sensitive)
+            silence_threshold: RMS threshold to detect silence when not playing
+            interruption_threshold: RMS threshold to detect user speaking during AI playback
             silence_duration: How long to wait in silence before transcribing
             sample_rate: Audio sample rate (16000 recommended)
             chunk_duration: How often to check for audio (seconds)
@@ -239,9 +288,9 @@ class PhoneCallSTT:
 
         Example:
             stt = PhoneCallSTT()
-            await stt.stream_from_microphone(language='en-US')
+            await stt.stream_from_microphone(conversation, language='en-US')
             # Now speak into your microphone!
-            # When you pause, it will transcribe and print the text
+            # You can interrupt the AI at any time by speaking
         """
         try:
             import pyaudio
@@ -253,12 +302,15 @@ class PhoneCallSTT:
             logger.info("💡 On Windows: pip install pipwin && pipwin install pyaudio")
             return
 
-        logger.info("🎤 Starting microphone streaming...")
+        logger.info("🎤 Starting microphone streaming WITH INTERRUPTION SUPPORT...")
         logger.info(f"   Language: {language}")
         logger.info(f"   Silence threshold: {silence_threshold}")
+        logger.info(f"   Interruption threshold: {interruption_threshold}")
         logger.info(f"   Silence duration: {silence_duration}s")
         logger.info(f"   Sample rate: {sample_rate}Hz")
         logger.info(f"   Minimum audio length: {min_audio_length}s")
+        logger.info("")
+        logger.info("💡 TIP: You can interrupt the AI at any time by speaking!")
         logger.info("")
 
         # Initialize PyAudio
@@ -318,18 +370,30 @@ class PhoneCallSTT:
                     else:
                         rms = 0
 
-                    # Debug: Print RMS every second
-                    if frames_recorded % 10 == 0:  # Every 1 second at 0.1s chunks
-                        logger.debug(f"🔊 Current RMS: {rms:.2f} (threshold: {silence_threshold})")
-
                     frames_recorded += 1
 
+                    # Check if AI is currently speaking
+                    ai_is_speaking = self.audio_player.is_playing
+
+                    # Use different threshold based on whether AI is speaking
+                    current_threshold = interruption_threshold if ai_is_speaking else silence_threshold
+
                     # Detect speech vs silence
-                    if rms > silence_threshold:
-                        # Speaking detected
+                    if rms > current_threshold:
+                        # User is speaking
+
+                        # If AI is speaking, interrupt it!
+                        if ai_is_speaking:
+                            logger.info("⚠️  INTERRUPTION DETECTED!")
+                            self.audio_player.stop()
+                            # Clear audio buffer and start fresh
+                            audio_buffer = []
+                            silence_start = None
+
                         if not is_speaking:
                             logger.info("🗣️  Speaking detected...")
                             is_speaking = True
+
                         audio_buffer.append(data)
                         silence_start = None
 
@@ -367,34 +431,38 @@ class PhoneCallSTT:
                                                     language
                                                 )
 
-
-
                                                 # Print result
                                                 logger.info("")
                                                 logger.info("="*60)
-                                                logger.info(f"📝 TRANSCRIPT: {transcript}")
+                                                logger.info(f"📝 USER: {transcript}")
                                                 logger.info("="*60)
                                                 logger.info("")
+
+                                                # Get AI response
                                                 ai_response = await conversation.handle_user_input(transcript)
                                                 logger.info("")
                                                 logger.info("=" * 60)
-                                                logger.info(f"📝 AI RESPONSE: {ai_response}")
+                                                logger.info(f"🤖 AI: {ai_response}")
                                                 logger.info("=" * 60)
                                                 logger.info("")
-                                                print("⏳ Synthesizing...")
+
+                                                # Synthesize response
+                                                logger.info("⏳ Synthesizing AI response...")
                                                 audio_bytes = await self.tts.synthesize(
                                                     text=ai_response,
                                                     language=language
                                                 )
 
-                                                print(f"✅ Synthesized {len(audio_bytes)} bytes")
-                                                play_audio(audio_bytes)
+                                                logger.info(f"✅ Synthesized {len(audio_bytes)} bytes")
 
-                                                # You can process the transcript here
-                                                # Example: await your_llm.process(transcript)
+                                                # Play audio (can be interrupted)
+                                                logger.info("🔊 Playing AI response (you can interrupt)...")
+                                                self.audio_player.play(audio_bytes)
 
                                             except Exception as e:
-                                                logger.error(f"❌ Transcription error: {e}")
+                                                logger.error(f"❌ Error: {e}")
+                                                import traceback
+                                                traceback.print_exc()
                                         else:
                                             logger.info(f"⏭️  Audio too short ({audio_length:.1f}s), skipping...")
 
@@ -435,107 +503,51 @@ class PhoneCallSTT:
         }
 
 
-# Example usage
-async def example_voice_bot():
-    """Example: Voice bot for food ordering"""
-
-    # Initialize with fastest provider (ElevenLabs)
-    stt = PhoneCallSTT()
-
-    # Simulate incoming call
-    caller_id = '+966501234567'
-    audio_file = '../speach_to_text/english.wav'  # Customer says "مرحبا، أريد أن أطلب طعاما"
-    #language = 'ar-SA'
-    language = 'en-US'
-    print(f"\n📞 Incoming call from {caller_id}")
-    print("="*60)
-
-    # Transcribe call
-    result = await stt.transcribe_call(
-        audio_path=audio_file,
-        language=language,
-        caller_id=caller_id
-    )
-
-    print(f"\n📝 Customer said: {result['transcript']}")
-    print(f"⏱️  Processed in: {result['duration']:.2f}s")
-
-    # Process with your AI/LLM here
-    # bot_response = await your_llm.process(result['transcript'])
-
-    # Show statistics
-    print("\n📊 Statistics:")
-    print("="*60)
-    stats = stt.get_stats()
-    for key, value in stats.items():
-        print(f"   {key}: {value}")
-
-
 async def example_microphone_streaming():
-    """Example: Real-time microphone streaming with pause detection"""
+    """Example: Real-time microphone streaming with interruption support"""
 
     stt = PhoneCallSTT()
 
-    print("\n🎤 Microphone Streaming Demo")
+    print("\n🎤 Microphone Streaming Demo WITH INTERRUPTION")
     print("="*60)
     print("This will continuously listen to your microphone.")
     print("When you pause speaking, it will transcribe what you said.")
+    print("You can INTERRUPT the AI at any time by speaking!")
     print("Press Ctrl+C to stop.")
     print("="*60)
     print()
 
     # Start streaming (infinite loop)
     await stt.stream_from_microphone(
+        conversation=conversation,
         language='en-US',  # Change to 'ar-SA' for Arabic
-        silence_threshold=300,  # Lower threshold for better detection (was 500)
+        silence_threshold=300,  # Normal speech detection
+        interruption_threshold=500,  # Higher threshold during AI speech
         silence_duration=1.5,  # 1.5 seconds of silence triggers transcription
         min_audio_length=0.5  # Minimum 0.5 seconds of audio to transcribe
     )
 
-def play_audio(audio_bytes: bytes):
-    """
-    Play audio through speakers
-
-    Args:
-        audio_bytes: Audio data to play
-    """
-    try:
-        from pydub import AudioSegment
-        from pydub.playback import play
-        import io
-
-        # Load audio from bytes
-        audio = AudioSegment.from_file(io.BytesIO(audio_bytes), format="mp3")
-
-        # Play
-        print("🔊 Playing audio...")
-        play(audio)
-        print("✅ Playback complete")
-
-    except ImportError:
-        print("❌ pydub not installed. Run: pip install pydub")
-        print("💡 Also need ffmpeg:")
-        print("   - Mac: brew install ffmpeg")
-        print("   - Linux: sudo apt-get install ffmpeg")
-        print("   - Windows: Download from https://ffmpeg.org/")
-    except Exception as e:
-        print(f"❌ Playback error: {e}")
 
 def generate_random_string(min_length=5, max_length=15):
     length = random.randint(min_length, max_length)
     characters = string.ascii_letters + string.digits
     return ''.join(random.choices(characters, k=length))
 
+
 if __name__ == '__main__':
     import asyncio
     import sys
-    business_phone = "+13434299992" # Masrawy
+
+    business_phone = "+13434299992"  # Masrawy
     customer_phone = "+16476248506"
     random_string = generate_random_string(min_length=10, max_length=10)
     call_sid = f"hany_{random_string}"
 
     conversation = ConversationManager(call_sid, business_phone, customer_phone)
-    asyncio.run( conversation.initialize())
+    asyncio.run(conversation.initialize())
+
     print("🎯 Phone Call STT - Microphone Streaming Mode")
+    print("🎯 WITH INTERRUPTION SUPPORT")
     print("=" * 60)
+
     asyncio.run(example_microphone_streaming())
