@@ -539,21 +539,3 @@ if __name__ == '__main__':
     print("🎯 Phone Call STT - Microphone Streaming Mode")
     print("=" * 60)
     asyncio.run(example_microphone_streaming())
-    # if len(sys.argv) > 1 and sys.argv[1] == '--microphone':
-    #     # Run microphone streaming mode
-    #     print("🎯 Phone Call STT - Microphone Streaming Mode")
-    #     print("="*60)
-    #     asyncio.run(example_microphone_streaming())
-    # else:
-    #     # Run file transcription demo
-    #     print("🎯 Phone Call STT Demo")
-    #     print("="*60)
-    #     print("Optimized for: Real-time phone call transcription")
-    #     print("Provider: ElevenLabs (fastest - 0.68s)")
-    #     print("Features: Simple, fast, no caching")
-    #     print()
-    #     print("💡 To run microphone streaming: python phone_call_stt.py --microphone")
-    #     print()
-    #
-    #     # Run example
-    #     asyncio.run(example_voice_bot())

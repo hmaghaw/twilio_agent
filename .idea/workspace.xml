@@ -4,15 +4,26 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Befor fixing ElevenLabs">
-      <change afterPath="$PROJECT_DIR$/stt_classes/TEST_STT_REFACTORED.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/stt_classes/arabic.wav" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/stt_classes/phone_call_stt.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/stt_classes/stt_factory.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/stt_classes/stt_providers.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/stt_classes/test_stt.py" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Add the TTS files">
+      <change afterPath="$PROJECT_DIR$/speach_to_text/STT_ENGINE_GUIDE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/speach_to_text/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/speach_to_text/english.wav" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/twilio_voice/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/create_env_file.py" beforeDir="false" afterPath="$PROJECT_DIR$/create_env_file.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/speach_to_text/phone_call_simulator.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_voice.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/speach_to_text/tts_factory.py" beforeDir="false" afterPath="$PROJECT_DIR$/speach_to_text/tts_factory.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stt_classes/TEST_STT_REFACTORED.md" beforeDir="false" afterPath="$PROJECT_DIR$/speach_to_text/TEST_STT_REFACTORED.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stt_classes/arabic.wav" beforeDir="false" afterPath="$PROJECT_DIR$/speach_to_text/arabic.wav" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stt_classes/phone_call_stt.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stt_classes/test_stt.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_stt.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stt_clause/ARABIC_AND_DETECTION_SUMMARY.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stt_clause/ARABIC_STT_GUIDE.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stt_clause/ENGLISH_STT_TESTING.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stt_clause/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stt_clause/create_english_sample.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stt_clause/debug_elevenlabs_stt.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stt_clause/test_stt.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -74,7 +85,7 @@
     "Python tests.Python tests in dummy_mcp.py.executor": "Debug",
     "Python tests.Python tests in test_businesses.py.executor": "Run",
     "Python tests.Python tests in test_jsonrpc.py.executor": "Run",
-    "Python tests.Python tests in test_stt.py.executor": "Debug",
+    "Python tests.Python tests in test_stt.py.executor": "Run",
     "Python.ai_time_tool.executor": "Run",
     "Python.api_demo.executor": "Debug",
     "Python.api_tools.executor": "Run",
@@ -90,8 +101,12 @@
     "Python.dummy_mcp.executor": "Run",
     "Python.main (1).executor": "Run",
     "Python.main.executor": "Debug",
-    "Python.phone_call_stt.executor": "Debug",
+    "Python.phone_call_simulator (1).executor": "Run",
+    "Python.phone_call_simulator (2).executor": "Run",
+    "Python.phone_call_stt.executor": "Run",
+    "Python.stt_factory.executor": "Run",
     "Python.test_businesses.executor": "Run",
+    "Python.try_tts.executor": "Run",
     "Python.twilio_voice_bot (1).executor": "Debug",
     "Python.twilio_voice_bot.executor": "Run",
     "Python.utility (1).executor": "Run",
@@ -103,7 +118,7 @@
     "WebServerToolWindowPanel.toolwindow.show.date": "false",
     "WebServerToolWindowPanel.toolwindow.show.permissions": "false",
     "WebServerToolWindowPanel.toolwindow.show.size": "false",
-    "last_opened_file_path": "C:/Users/HanyE/PycharmProjects/windsurf-01/stt_classes",
+    "last_opened_file_path": "C:/Users/HanyE/PycharmProjects/windsurf-01/twilio_voice",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -120,22 +135,22 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\twilio_voice" />
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\stt_classes" />
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\stt_clause" />
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\conversation_manager" />
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\ngrok" />
-      <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\stt_classes" />
-      <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\stt_clause" />
+      <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\twilio_voice" />
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01" />
-      <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\conversation_manager" />
-      <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\appointment_system" />
+      <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\speach_to_text\tests" />
+      <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\speach_to_text" />
+      <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\stt_classes" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.phone_call_stt">
-    <configuration name="create_english_sample" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+  <component name="RunManager">
+    <configuration name="chat_voice" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -144,13 +159,13 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/stt_clause" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/speach_to_text" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/stt_clause/create_english_sample.py" />
-      <option name="PARAMETERS" value="" />
+      <option name="SCRIPT_NAME" value="C:\Users\HanyE\PycharmProjects\windsurf-01\twilio_voice\chat_voice.py" />
+      <option name="PARAMETERS" value="--microphone" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
       <option name="MODULE_MODE" value="false" />
@@ -158,7 +173,7 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="create_env_file" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+    <configuration name="chat_voice" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -167,12 +182,12 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/twilio_voice" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/create_env_file.py" />
+      <option name="SCRIPT_NAME" value="C:\Users\HanyE\PycharmProjects\windsurf-01\twilio_voice\chat_voice.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -181,7 +196,7 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="phone_call_stt" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+    <configuration name="stt_factory" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -195,7 +210,30 @@
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/stt_classes/phone_call_stt.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/stt_classes/stt_factory.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="try_tts" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="windsurf-01" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/speach_to_text" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/speach_to_text/try_tts.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -210,45 +248,29 @@
       </deployment>
       <method v="2" />
     </configuration>
-    <configuration name="Python tests in debug_elevenlabs_stt.py" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
-      <module name="windsurf-01" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/stt_clause" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;$PROJECT_DIR$/stt_clause/debug_elevenlabs_stt.py&quot;" />
-      <option name="_new_targetType" value="&quot;PATH&quot;" />
-      <method v="2" />
-    </configuration>
     <configuration name="Python tests in test_stt.py" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/stt_clause" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/tests" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="_new_additionalArguments" value="&quot;&quot;" />
-      <option name="_new_target" value="&quot;$PROJECT_DIR$/stt_clause/test_stt.py&quot;" />
+      <option name="_new_target" value="&quot;$PROJECT_DIR$/tests/test_stt.py&quot;" />
       <option name="_new_targetType" value="&quot;PATH&quot;" />
       <method v="2" />
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Python.phone_call_stt" />
-        <item itemvalue="Python tests.Python tests in debug_elevenlabs_stt.py" />
+        <item itemvalue="Python.chat_voice" />
+        <item itemvalue="Python.chat_voice" />
+        <item itemvalue="Python.try_tts" />
         <item itemvalue="Python tests.Python tests in test_stt.py" />
-        <item itemvalue="Python.create_english_sample" />
-        <item itemvalue="Python.create_env_file" />
+        <item itemvalue="Python.stt_factory" />
       </list>
     </recent_temporary>
   </component>
@@ -330,47 +352,7 @@
       <workItem from="1760656730603" duration="115279000" />
       <workItem from="1761249275279" duration="78824000" />
       <workItem from="1761740851532" duration="66632000" />
-      <workItem from="1765122749729" duration="31521000" />
-    </task>
-    <task id="LOCAL-00208" summary="update prompt so it sends the modifiers along with their quantities">
-      <option name="closed" value="true" />
-      <created>1761231139386</created>
-      <option name="number" value="00208" />
-      <option name="presentableId" value="LOCAL-00208" />
-      <option name="project" value="LOCAL" />
-      <updated>1761231139387</updated>
-    </task>
-    <task id="LOCAL-00209" summary="Add Notes to the line items">
-      <option name="closed" value="true" />
-      <created>1761318394437</created>
-      <option name="number" value="00209" />
-      <option name="presentableId" value="LOCAL-00209" />
-      <option name="project" value="LOCAL" />
-      <updated>1761318394437</updated>
-    </task>
-    <task id="LOCAL-00210" summary="Add Notes to the line items">
-      <option name="closed" value="true" />
-      <created>1761320908328</created>
-      <option name="number" value="00210" />
-      <option name="presentableId" value="LOCAL-00210" />
-      <option name="project" value="LOCAL" />
-      <updated>1761320908328</updated>
-    </task>
-    <task id="LOCAL-00211" summary="Add Notes to the line items">
-      <option name="closed" value="true" />
-      <created>1761321910558</created>
-      <option name="number" value="00211" />
-      <option name="presentableId" value="LOCAL-00211" />
-      <option name="project" value="LOCAL" />
-      <updated>1761321910558</updated>
-    </task>
-    <task id="LOCAL-00212" summary="Make the SMS Match what was created in Clover">
-      <option name="closed" value="true" />
-      <created>1761404549687</created>
-      <option name="number" value="00212" />
-      <option name="presentableId" value="LOCAL-00212" />
-      <option name="project" value="LOCAL" />
-      <updated>1761404549687</updated>
+      <workItem from="1765122749729" duration="44045000" />
     </task>
     <task id="LOCAL-00213" summary="Adopt a generic response_format">
       <option name="closed" value="true" />
@@ -724,7 +706,47 @@
       <option name="project" value="LOCAL" />
       <updated>1765301242140</updated>
     </task>
-    <option name="localTasksCounter" value="257" />
+    <task id="LOCAL-00257" summary="testing the different STT">
+      <option name="closed" value="true" />
+      <created>1765309688633</created>
+      <option name="number" value="00257" />
+      <option name="presentableId" value="LOCAL-00257" />
+      <option name="project" value="LOCAL" />
+      <updated>1765309688633</updated>
+    </task>
+    <task id="LOCAL-00258" summary="STT engine">
+      <option name="closed" value="true" />
+      <created>1765329956089</created>
+      <option name="number" value="00258" />
+      <option name="presentableId" value="LOCAL-00258" />
+      <option name="project" value="LOCAL" />
+      <updated>1765329956089</updated>
+    </task>
+    <task id="LOCAL-00259" summary="STT engine factory">
+      <option name="closed" value="true" />
+      <created>1765331808422</created>
+      <option name="number" value="00259" />
+      <option name="presentableId" value="LOCAL-00259" />
+      <option name="project" value="LOCAL" />
+      <updated>1765331808422</updated>
+    </task>
+    <task id="LOCAL-00260" summary="Add simulator to the call">
+      <option name="closed" value="true" />
+      <created>1765333171907</created>
+      <option name="number" value="00260" />
+      <option name="presentableId" value="LOCAL-00260" />
+      <option name="project" value="LOCAL" />
+      <updated>1765333171907</updated>
+    </task>
+    <task id="LOCAL-00261" summary="Add the TTS files">
+      <option name="closed" value="true" />
+      <created>1765334870474</created>
+      <option name="number" value="00261" />
+      <option name="presentableId" value="LOCAL-00261" />
+      <option name="project" value="LOCAL" />
+      <updated>1765334870474</updated>
+    </task>
+    <option name="localTasksCounter" value="262" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -742,11 +764,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Handle lines with multiple items and add general rules" />
-    <MESSAGE value="Handle Multiple Items in a more effecient way" />
-    <MESSAGE value="Ask one question at a time" />
-    <MESSAGE value="A better move towards less confirmation" />
-    <MESSAGE value="Over Summarizing almost done" />
     <MESSAGE value="Revert To Auto Bilingual" />
     <MESSAGE value="Update the language on the go" />
     <MESSAGE value="Fix updating the language on the go" />
@@ -767,7 +784,12 @@
     <MESSAGE value="Remove first section of prompt" />
     <MESSAGE value="Add test STT with all providers" />
     <MESSAGE value="Befor fixing ElevenLabs" />
-    <option name="LAST_COMMIT_MESSAGE" value="Befor fixing ElevenLabs" />
+    <MESSAGE value="testing the different STT" />
+    <MESSAGE value="STT engine" />
+    <MESSAGE value="STT engine factory" />
+    <MESSAGE value="Add simulator to the call" />
+    <MESSAGE value="Add the TTS files" />
+    <option name="LAST_COMMIT_MESSAGE" value="Add the TTS files" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -868,29 +890,24 @@
           <option name="timeStamp" value="650" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/stt_clause/test_stt.py</url>
-          <line>48</line>
-          <option name="timeStamp" value="651" />
+          <url>file://$PROJECT_DIR$/twilio_voice/chat_voice.py</url>
+          <line>217</line>
+          <option name="timeStamp" value="656" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/stt_clause/test_stt.py</url>
-          <line>485</line>
-          <option name="timeStamp" value="652" />
+          <url>file://$PROJECT_DIR$/twilio_voice/chat_voice.py</url>
+          <line>176</line>
+          <option name="timeStamp" value="657" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/stt_classes/phone_call_stt.py</url>
-          <line>259</line>
-          <option name="timeStamp" value="653" />
+          <url>file://$PROJECT_DIR$/twilio_voice/chat_voice.py</url>
+          <line>377</line>
+          <option name="timeStamp" value="660" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/stt_classes/test_stt.py</url>
-          <line>16</line>
-          <option name="timeStamp" value="654" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/stt_classes/phone_call_stt.py</url>
-          <line>262</line>
-          <option name="timeStamp" value="655" />
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>502</line>
+          <option name="timeStamp" value="661" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -912,6 +929,7 @@
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/windsurf_01$dummy.coverage" NAME="dummy Coverage Results" MODIFIED="1764559554896" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$ws_try.coverage" NAME="ws-try Coverage Results" MODIFIED="1762287995383" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/mcp_server/mcp_server" />
+    <SUITE FILE_PATH="coverage/windsurf_01$phone_call_simulator__1_.coverage" NAME="phone_call_simulator (1) Coverage Results" MODIFIED="1765335311009" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/speach_to_text" />
     <SUITE FILE_PATH="coverage/windsurf_01$test_businesses.coverage" NAME="test_businesses Coverage Results" MODIFIED="1749411328028" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests" />
     <SUITE FILE_PATH="coverage/windsurf_01$eleven_labs_tools.coverage" NAME="eleven_labs_tools Coverage Results" MODIFIED="1762701485924" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$fresh_ws.coverage" NAME="fresh_ws Coverage Results" MODIFIED="1762878558691" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
@@ -919,17 +937,19 @@
     <SUITE FILE_PATH="coverage/windsurf_01$mcp_ws_server.coverage" NAME="mcp_ws_server Coverage Results" MODIFIED="1762277074487" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/mcp_server/mcp_server" />
     <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot.coverage" NAME="twilio_voice_bot Coverage Results" MODIFIED="1749403839416" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$froms3.coverage" NAME="froms3 Coverage Results" MODIFIED="1764004889344" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
-    <SUITE FILE_PATH="coverage/windsurf_01$phone_call_stt.coverage" NAME="phone_call_stt Coverage Results" MODIFIED="1765309079392" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_classes" />
+    <SUITE FILE_PATH="coverage/windsurf_01$phone_call_stt.coverage" NAME="phone_call_stt Coverage Results" MODIFIED="1765315059603" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_classes" />
     <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1765142279615" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$dummy_mcp.coverage" NAME="dummy_mcp Coverage Results" MODIFIED="1765034657240" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$websocket_server.coverage" NAME="websocket_server Coverage Results" MODIFIED="1753562500023" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/lang_detect_websocket" />
     <SUITE FILE_PATH="coverage/windsurf_01$transcribe2.coverage" NAME="transcribe2 Coverage Results" MODIFIED="1764333840349" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$gemini_cli__1_.coverage" NAME="gemini_cli (1) Coverage Results" MODIFIED="1764424187659" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$.coverage" NAME=" Coverage Results" MODIFIED="1765300067718" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_clause" />
+    <SUITE FILE_PATH="coverage/windsurf_01$.coverage" NAME=" Coverage Results" MODIFIED="1765316385618" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/tests" />
     <SUITE FILE_PATH="coverage/windsurf_01$multi_context_websocket.coverage" NAME="multi_context_websocket Coverage Results" MODIFIED="1762436100496" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
+    <SUITE FILE_PATH="coverage/windsurf_01$phone_call_simulator__2_.coverage" NAME="phone_call_simulator (2) Coverage Results" MODIFIED="1765335768162" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$text_to_speach.coverage" NAME="text_to_speach Coverage Results" MODIFIED="1762440235294" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
     <SUITE FILE_PATH="coverage/windsurf_01$transcribe1.coverage" NAME="transcribe1 Coverage Results" MODIFIED="1764333435322" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$ai_time_tool.coverage" NAME="ai_time_tool Coverage Results" MODIFIED="1749356522523" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/windsurf_01$stt_factory.coverage" NAME="stt_factory Coverage Results" MODIFIED="1765315351205" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_classes" />
     <SUITE FILE_PATH="coverage/windsurf_01$example.coverage" NAME="example Coverage Results" MODIFIED="1762431550588" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
     <SUITE FILE_PATH="coverage/windsurf_01$create_english_sample.coverage" NAME="create_english_sample Coverage Results" MODIFIED="1765298733108" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_clause" />
     <SUITE FILE_PATH="coverage/windsurf_01$eleven_labs_chat.coverage" NAME="eleven_labs_chat Coverage Results" MODIFIED="1762460838763" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
@@ -949,6 +969,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$cache.coverage" NAME="cache Coverage Results" MODIFIED="1764341998646" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$podcast.coverage" NAME="podcast Coverage Results" MODIFIED="1764335549719" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$api_demo.coverage" NAME="api_demo Coverage Results" MODIFIED="1749576376674" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$try_tts.coverage" NAME="try_tts Coverage Results" MODIFIED="1765334350624" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/speach_to_text" />
     <SUITE FILE_PATH="coverage/windsurf_01$transcribe.coverage" NAME="transcribe Coverage Results" MODIFIED="1764332116332" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$transb.coverage" NAME="transb Coverage Results" MODIFIED="1764000109681" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />

@@ -7,7 +7,7 @@ import os
 import logging
 from typing import Optional
 from dotenv import load_dotenv
-from tts_providers import (
+from speach_to_text.tts_providers import (
     BaseTTSProvider,
     OpenAITTS,
     ElevenLabsTTS,

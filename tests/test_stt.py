@@ -30,8 +30,8 @@ warnings.filterwarnings('ignore', category=DeprecationWarning, module='audioop')
 import audioop
 
 # Import from new modular architecture
-from stt_factory import STTFactory
-from stt_providers import BaseSTTProvider
+from speach_to_text.stt_factory import STTFactory
+from speach_to_text.stt_providers import BaseSTTProvider
 
 # Configure logging
 logging.basicConfig(
