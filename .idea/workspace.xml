@@ -4,11 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Adding first message at the beginning of conversation">
-      <change afterPath="$PROJECT_DIR$/speach_to_text/tune_interruption.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/speach_to_text/tts_providers.py" beforeDir="false" afterPath="$PROJECT_DIR$/speach_to_text/tts_providers.py" afterDir="false" />
-    </list>
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Keep Tune interruptions for future use" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -465,15 +461,7 @@
       <workItem from="1761740851532" duration="66632000" />
       <workItem from="1765122749729" duration="45534000" />
       <workItem from="1765372687933" duration="5202000" />
-      <workItem from="1765377993183" duration="12009000" />
-    </task>
-    <task id="LOCAL-00219" summary="Better handling of linking item names and modifiers to their id's">
-      <option name="closed" value="true" />
-      <created>1761493144554</created>
-      <option name="number" value="00219" />
-      <option name="presentableId" value="LOCAL-00219" />
-      <option name="project" value="LOCAL" />
-      <updated>1761493144554</updated>
+      <workItem from="1765377993183" duration="12408000" />
     </task>
     <task id="LOCAL-00220" summary="Precice calculation of the grand total including tax">
       <option name="closed" value="true" />
@@ -859,7 +847,15 @@
       <option name="project" value="LOCAL" />
       <updated>1765386815265</updated>
     </task>
-    <option name="localTasksCounter" value="268" />
+    <task id="LOCAL-00268" summary="Keep Tune interruptions for future use">
+      <option name="closed" value="true" />
+      <created>1765394166928</created>
+      <option name="number" value="00268" />
+      <option name="presentableId" value="LOCAL-00268" />
+      <option name="project" value="LOCAL" />
+      <updated>1765394166928</updated>
+    </task>
+    <option name="localTasksCounter" value="269" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -877,7 +873,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Add MCP tool Calling Instructions" />
     <MESSAGE value="Add MCP Guide" />
     <MESSAGE value="MCP Tools are used" />
     <MESSAGE value="Fix issues related to MCP Calling and handlingg tools" />
@@ -902,7 +897,8 @@
     <MESSAGE value="Remove credentials from Boto3" />
     <MESSAGE value="Better error handling for TTS" />
     <MESSAGE value="Adding first message at the beginning of conversation" />
-    <option name="LAST_COMMIT_MESSAGE" value="Adding first message at the beginning of conversation" />
+    <MESSAGE value="Keep Tune interruptions for future use" />
+    <option name="LAST_COMMIT_MESSAGE" value="Keep Tune interruptions for future use" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
