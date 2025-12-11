@@ -157,7 +157,7 @@ class InterruptibleTwilioPlayer:
 
     async def _convert_to_mulaw(self, audio_bytes: bytes) -> bytes:
         """
-        Convert audio (MP3) to mulaw 8kHz for Twilio
+        Convert audio (MP3) to mulaw 8kHz for Twilio with high quality
 
         Args:
             audio_bytes: Audio data in MP3 format
@@ -168,23 +168,53 @@ class InterruptibleTwilioPlayer:
         try:
             from pydub import AudioSegment
 
-            # Load MP3
+            # Load MP3 with high quality settings
             audio = AudioSegment.from_file(io.BytesIO(audio_bytes), format="mp3")
 
-            # Convert to mono 8kHz
-            audio = audio.set_channels(1)
-            audio = audio.set_frame_rate(8000)
+            logger.info(f"🎵 Original audio: {audio.frame_rate}Hz, {audio.channels}ch, {audio.sample_width*8}bit")
+
+            # Convert to mono first if needed
+            if audio.channels > 1:
+                audio = audio.set_channels(1)
+                logger.info("   Converted to mono")
+
+            # Convert to 16-bit if needed
+            if audio.sample_width != 2:
+                audio = audio.set_sample_width(2)
+                logger.info("   Converted to 16-bit")
+
+            # High-quality resampling to 8kHz using pydub (uses ffmpeg)
+            if audio.frame_rate != 8000:
+                logger.info(f"   Resampling {audio.frame_rate}Hz → 8000Hz")
+                audio = audio.set_frame_rate(8000)
+
+            # Apply audio enhancements for better phone quality
+            # Normalize audio to prevent clipping
+            audio = audio.normalize()
+
+            # Optional: Apply high-pass filter to remove low frequencies (phone doesn't transmit them anyway)
+            # This can improve clarity
+            # audio = audio.high_pass_filter(300)
+
+            # Optional: Compress dynamic range for more consistent volume
+            # audio = audio.compress_dynamic_range(threshold=-20.0, ratio=4.0)
 
             # Get raw PCM data
             pcm_data = audio.raw_data
 
-            # Convert to mulaw
+            logger.info(f"   Final PCM: {len(pcm_data)} bytes")
+
+            # Convert PCM to mulaw
             mulaw_data = audioop.lin2ulaw(pcm_data, 2)
+
+            logger.info(f"   Mulaw output: {len(mulaw_data)} bytes")
 
             return mulaw_data
 
         except Exception as e:
             logger.error(f"❌ Audio conversion error: {e}")
+            import traceback
+            traceback.print_exc()
             raise
 
     async def _send_clear(self):
@@ -511,7 +541,7 @@ class TwilioWebSocketHandler:
 
     async def _speak_response(self, text: str):
         """
-        Synthesize and play AI response
+        Synthesize and play AI response with optimized quality
 
         Args:
             text: Text to speak
@@ -520,14 +550,17 @@ class TwilioWebSocketHandler:
             # Add natural pause prefix
             text_with_pause = "... sure! " + text
 
-            # Synthesize
+            # Synthesize with quality logging
             logger.info("⏳ Synthesizing AI response...")
+            logger.info(f"   Text length: {len(text_with_pause)} chars")
+
             audio_bytes = await self.tts.synthesize(
                 text=text_with_pause,
                 language=self.language
             )
 
             logger.info(f"✅ Synthesized {len(audio_bytes)} bytes")
+            logger.info(f"   Rate: {len(audio_bytes) / len(text_with_pause):.1f} bytes/char")
 
             # Play through Twilio (can be interrupted)
             logger.info("🔊 Playing AI response (can be interrupted)...")
@@ -535,6 +568,8 @@ class TwilioWebSocketHandler:
 
         except Exception as e:
             logger.error(f"❌ Error speaking response: {e}")
+            import traceback
+            traceback.print_exc()
 
     async def _send_initial_greeting(self):
         """Send initial greeting message"""
@@ -666,7 +701,7 @@ async def voice_webhook(request: Request):
         logger.info(f"♻️  Reusing existing conversation for call: {call_sid}")
 
     # Determine WebSocket URL
-    TWILIO_WEBSOCKET_URL = os.getenv("TWILIO_WEBSOCKET_URL","twilio-websocket.polydial.com")
+    TWILIO_WEBSOCKET_URL = os.getenv("TWILIO_WEBSOCKET_URL")
     ws_url = os.getenv("WEBSOCKET_URL", f"wss://{TWILIO_WEBSOCKET_URL}/ws")
 
     # Append call parameters to WebSocket URL
