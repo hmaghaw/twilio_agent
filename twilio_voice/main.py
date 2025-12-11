@@ -158,6 +158,7 @@ class InterruptibleTwilioPlayer:
     async def _convert_to_mulaw(self, audio_bytes: bytes) -> bytes:
         """
         Convert audio (MP3) to mulaw 8kHz for Twilio with high quality
+        CRITICAL: Must ensure correct sample rate to avoid slow/fast playback
 
         Args:
             audio_bytes: Audio data in MP3 format
@@ -168,46 +169,73 @@ class InterruptibleTwilioPlayer:
         try:
             from pydub import AudioSegment
 
-            # Load MP3 with high quality settings
+            # Load MP3
             audio = AudioSegment.from_file(io.BytesIO(audio_bytes), format="mp3")
 
-            logger.info(f"🎵 Original audio: {audio.frame_rate}Hz, {audio.channels}ch, {audio.sample_width*8}bit")
+            logger.info(f"🎵 Input audio: {audio.frame_rate}Hz, {audio.channels}ch, {audio.sample_width*8}bit, {len(audio)}ms")
 
-            # Convert to mono first if needed
+            # CRITICAL: Convert to exact format Twilio expects
+            # 1. Mono
             if audio.channels > 1:
                 audio = audio.set_channels(1)
-                logger.info("   Converted to mono")
+                logger.info("   ✓ Converted to mono")
 
-            # Convert to 16-bit if needed
+            # 2. 16-bit sample width
             if audio.sample_width != 2:
                 audio = audio.set_sample_width(2)
-                logger.info("   Converted to 16-bit")
+                logger.info("   ✓ Converted to 16-bit")
 
-            # High-quality resampling to 8kHz using pydub (uses ffmpeg)
+            # 3. CRITICAL: Resample to EXACTLY 8000 Hz
+            # This is where the "underwater" effect comes from if wrong!
             if audio.frame_rate != 8000:
-                logger.info(f"   Resampling {audio.frame_rate}Hz → 8000Hz")
+                original_rate = audio.frame_rate
+                logger.info(f"   ⚠️  Resampling {original_rate}Hz → 8000Hz")
+
+                # Use pydub's set_frame_rate which uses ffmpeg (high quality)
                 audio = audio.set_frame_rate(8000)
 
-            # Apply audio enhancements for better phone quality
-            # Normalize audio to prevent clipping
-            audio = audio.normalize()
+                # Verify the conversion
+                logger.info(f"   ✓ Resampled successfully to {audio.frame_rate}Hz")
+            else:
+                logger.info("   ✓ Already at 8000Hz")
 
-            # Optional: Apply high-pass filter to remove low frequencies (phone doesn't transmit them anyway)
-            # This can improve clarity
+            # 4. Normalize to -3dB to prevent clipping but maintain quality
+            target_dBFS = -3.0
+            change_in_dBFS = target_dBFS - audio.dBFS
+            audio = audio.apply_gain(change_in_dBFS)
+            logger.info(f"   ✓ Normalized to {target_dBFS}dBFS (adjusted by {change_in_dBFS:.1f}dB)")
+
+            # Optional enhancements (uncomment if needed):
+
+            # Remove frequencies phones can't reproduce
             # audio = audio.high_pass_filter(300)
+            # audio = audio.low_pass_filter(3400)
 
-            # Optional: Compress dynamic range for more consistent volume
-            # audio = audio.compress_dynamic_range(threshold=-20.0, ratio=4.0)
+            # Compress dynamic range for consistent volume
+            # audio = audio.compress_dynamic_range(threshold=-20.0, ratio=3.0)
 
-            # Get raw PCM data
+            # 5. Get raw PCM data
             pcm_data = audio.raw_data
 
-            logger.info(f"   Final PCM: {len(pcm_data)} bytes")
+            # Verify PCM data
+            expected_bytes = int(8000 * 2 * (len(audio) / 1000.0))  # 8kHz * 2 bytes * duration
+            logger.info(f"   PCM: {len(pcm_data)} bytes (expected ~{expected_bytes} bytes)")
 
-            # Convert PCM to mulaw
+            if abs(len(pcm_data) - expected_bytes) > expected_bytes * 0.1:
+                logger.warning(f"   ⚠️  PCM size mismatch! Got {len(pcm_data)}, expected {expected_bytes}")
+
+            # 6. Convert PCM to mulaw
             mulaw_data = audioop.lin2ulaw(pcm_data, 2)
 
-            logger.info(f"   Mulaw output: {len(mulaw_data)} bytes")
+            # Verify mulaw data
+            expected_mulaw = expected_bytes // 2  # mulaw is 1 byte per sample
+            logger.info(f"   Mulaw: {len(mulaw_data)} bytes (expected ~{expected_mulaw} bytes)")
+            logger.info(f"   Duration: {len(mulaw_data) / 8000:.2f}s")
+
+            # Final verification
+            if len(mulaw_data) == 0:
+                logger.error("   ❌ CRITICAL: Empty mulaw data!")
+                raise ValueError("Audio conversion produced empty output")
 
             return mulaw_data
 
@@ -701,7 +729,7 @@ async def voice_webhook(request: Request):
         logger.info(f"♻️  Reusing existing conversation for call: {call_sid}")
 
     # Determine WebSocket URL
-    TWILIO_WEBSOCKET_URL = os.getenv("TWILIO_WEBSOCKET_URL")
+    TWILIO_WEBSOCKET_URL = os.getenv("TWILIO_WEBSOCKET_URL","twilio-websocket.polydial.com")
     ws_url = os.getenv("WEBSOCKET_URL", f"wss://{TWILIO_WEBSOCKET_URL}/ws")
 
     # Append call parameters to WebSocket URL
