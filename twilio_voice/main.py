@@ -40,7 +40,9 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI()
 
-conversation_store = {}
+# Global conversation store to share conversations between endpoints
+conversation_store: Dict[str, ConversationManager] = {}
+
 
 class TwilioAudioBuffer:
     """
@@ -252,16 +254,6 @@ class TwilioWebSocketHandler:
         logger.info(f"   TTS Provider: {self.tts.provider_name}")
         logger.info(f"   Language: {language}")
 
-    async def initialize_conversation(self):
-        """Initialize conversation manager"""
-        self.conversation = ConversationManager(
-            self.call_sid,
-            self.business_phone,
-            self.customer_phone
-        )
-        await self.conversation.initialize()
-        logger.info("✅ Conversation manager initialized")
-
     async def handle_connection(self):
         """
         Main WebSocket connection handler
@@ -270,8 +262,10 @@ class TwilioWebSocketHandler:
         try:
             logger.info("📞 WebSocket connection established")
 
-            # Initialize conversation
-            await self.initialize_conversation()
+            # Verify conversation is set
+            if not self.conversation:
+                logger.error("❌ No conversation provided to handler")
+                raise ValueError("Conversation must be set before handling connection")
 
             # Send initial greeting
             await self._send_initial_greeting()
@@ -600,27 +594,33 @@ async def voice_webhook(request: Request):
     logger.info(f"📞 Incoming call: {from_number} -> {to_number}")
     logger.info(f"   Call SID: {call_sid}")
 
-    TWILIO_WEBSOCKET_URL = os.getenv("TWILIO_WEBSOCKET_URL")
-    # Determine WebSocket URL
-    # In production, use your public URL
-    ws_url = os.getenv("WEBSOCKET_URL", f"wss://{TWILIO_WEBSOCKET_URL}/ws")
-
-    # Append call parameters to WebSocket URL
-    from urllib.parse import urlencode
-    params = {
-        'from_number': from_number,
-        'to_number': to_number,
-        'call_sid': call_sid
-    }
-    if call_sid in conversation_store:
-        conversation = conversation_store[call_sid]
-    else:
+    # Create and initialize conversation if not exists
+    if call_sid not in conversation_store:
+        logger.info(f"🆕 Creating new conversation for call: {call_sid}")
         conversation = ConversationManager(
             call_sid=call_sid,
             business_phone=to_number,
             customer_phone=from_number
         )
+        # Initialize the conversation asynchronously
+        await conversation.initialize()
+        conversation_store[call_sid] = conversation
+        logger.info(f"✅ Conversation initialized and stored")
+    else:
+        logger.info(f"♻️  Reusing existing conversation for call: {call_sid}")
 
+    # Determine WebSocket URL
+    TWILIO_WEBSOCKET_URL = os.getenv("TWILIO_WEBSOCKET_URL","twilio-websocket.polydial.com")
+    ws_url = os.getenv("WEBSOCKET_URL", f"wss://{TWILIO_WEBSOCKET_URL}/ws")
+
+    # Append call parameters to WebSocket URL
+    from urllib.parse import urlencode
+    import html
+    params = {
+        'from_number': from_number,
+        'to_number': to_number,
+        'call_sid': call_sid
+    }
     ws_url_with_params = f"{ws_url}?{urlencode(params)}"
 
     # Build TwiML response
@@ -631,7 +631,7 @@ async def voice_webhook(request: Request):
     </Connect>
 </Response>"""
 
-    return Response(content=twiml, media_type="application/xml")
+    return Response(content=twiml, media_type="text/xml")
 
 
 @app.websocket("/ws")
@@ -654,6 +654,22 @@ async def websocket_endpoint(websocket: WebSocket):
     logger.info(f"   From (Customer): {customer_phone}")
     logger.info(f"   To (Business): {business_phone}")
 
+    # Retrieve the pre-initialized conversation from store
+    conversation = conversation_store.get(call_sid)
+
+    if not conversation:
+        logger.warning(f"⚠️  No conversation found for call_sid: {call_sid}")
+        logger.info(f"🆕 Creating new conversation in WebSocket endpoint")
+        conversation = ConversationManager(
+            call_sid=call_sid,
+            business_phone=business_phone,
+            customer_phone=customer_phone
+        )
+        await conversation.initialize()
+        conversation_store[call_sid] = conversation
+    else:
+        logger.info(f"✅ Retrieved conversation from store")
+
     # Get language from environment
     language = os.getenv("LANGUAGE", "en-US")
 
@@ -666,8 +682,16 @@ async def websocket_endpoint(websocket: WebSocket):
         language=language
     )
 
+    # Pass the conversation to the handler
+    handler.conversation = conversation
+
     # Handle connection
     await handler.handle_connection()
+
+    # Cleanup: Remove conversation from store after call ends
+    if call_sid in conversation_store:
+        logger.info(f"🧹 Removing conversation from store: {call_sid}")
+        del conversation_store[call_sid]
 
 
 if __name__ == "__main__":
