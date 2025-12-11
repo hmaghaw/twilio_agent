@@ -1,0 +1,502 @@
+"""
+TTSService - A high-level service for text-to-speech operations
+"""
+
+import os
+from pathlib import Path
+from typing import Optional
+from speach_to_text.tts_factory import TTSFactory
+
+"""
+Comprehensive Audio Quality Test for Twilio
+
+This script tests every aspect of the audio pipeline to identify quality issues.
+Run this BEFORE making a Twilio call to diagnose issues.
+"""
+
+import os
+import sys
+import asyncio
+import io
+import audioop
+import base64
+from pydub import AudioSegment
+from pydub.playback import play
+import tempfile
+import wave
+from speach_to_text.tts_factory import get_tts_provider
+
+
+class AudioQualityTester:
+    def __init__(self):
+        self.issues = []
+        self.warnings = []
+        self.passed = []
+
+    def examin_tts_quality(self, audio_bytes: bytes):
+        """Test 1: Check TTS output quality"""
+        print("\n" + "=" * 70)
+        print("TEST 1: TTS OUTPUT QUALITY")
+        print("=" * 70)
+
+        try:
+            audio = AudioSegment.from_file(io.BytesIO(audio_bytes), format="mp3")
+
+            # Check sample rate
+            print(f"Sample Rate: {audio.frame_rate} Hz")
+            if audio.frame_rate < 16000:
+                self.warnings.append(f"Low TTS sample rate: {audio.frame_rate}Hz (prefer 22050+ for quality)")
+            else:
+                self.passed.append(f"TTS sample rate OK: {audio.frame_rate}Hz")
+
+            # Check channels
+            print(f"Channels: {audio.channels}")
+            if audio.channels > 1:
+                self.warnings.append("TTS is stereo (will be converted to mono)")
+            else:
+                self.passed.append("TTS is mono")
+
+            # Check bit depth
+            print(f"Bit Depth: {audio.sample_width * 8} bit")
+            if audio.sample_width != 2:
+                self.warnings.append(f"Non-standard bit depth: {audio.sample_width * 8}bit")
+            else:
+                self.passed.append("Bit depth OK: 16-bit")
+
+            # Check volume
+            print(f"RMS: {audio.rms}")
+            print(f"dBFS: {audio.dBFS:.2f}")
+            print(f"Max: {audio.max}")
+
+            if audio.dBFS < -20:
+                self.warnings.append(f"TTS audio very quiet: {audio.dBFS:.2f}dBFS")
+            elif audio.dBFS > -3:
+                self.warnings.append(f"TTS audio might clip: {audio.dBFS:.2f}dBFS")
+            else:
+                self.passed.append(f"TTS volume OK: {audio.dBFS:.2f}dBFS")
+
+            # Check for silence
+            if audio.rms < 100:
+                self.issues.append(f"TTS audio is too quiet (RMS: {audio.rms})")
+
+            # Check duration
+            duration = len(audio) / 1000.0
+            print(f"Duration: {duration:.2f}s")
+            if duration < 0.5:
+                self.warnings.append(f"Very short audio: {duration:.2f}s")
+
+            return audio
+
+        except Exception as e:
+            self.issues.append(f"Failed to load TTS audio: {e}")
+            raise
+
+    def examin_conversion_accuracy(self, original_audio: AudioSegment):
+        """Test 2: Check conversion maintains correct timing"""
+        print("\n" + "=" * 70)
+        print("TEST 2: CONVERSION ACCURACY")
+        print("=" * 70)
+
+        # Original duration
+        original_duration = len(original_audio) / 1000.0
+        print(f"Original duration: {original_duration:.3f}s")
+
+        # Convert to 8kHz
+        converted = original_audio.set_channels(1)
+        if converted.sample_width != 2:
+            converted = converted.set_sample_width(2)
+
+        print(f"Before resample: {converted.frame_rate}Hz")
+        converted = converted.set_frame_rate(8000)
+        print(f"After resample: {converted.frame_rate}Hz")
+
+        # Check duration after conversion
+        converted_duration = len(converted) / 1000.0
+        print(f"Converted duration: {converted_duration:.3f}s")
+
+        # Calculate ratio
+        ratio = converted_duration / original_duration
+        print(f"Duration ratio: {ratio:.4f}x")
+
+        if abs(ratio - 1.0) < 0.001:
+            self.passed.append(f"Conversion preserves duration perfectly (ratio: {ratio:.4f})")
+        elif abs(ratio - 1.0) < 0.01:
+            self.passed.append(f"Conversion duration OK (ratio: {ratio:.4f})")
+        else:
+            self.issues.append(f"Duration changed! Ratio: {ratio:.4f} (should be 1.0)")
+            if ratio > 1.0:
+                self.issues.append(f"  → Audio will play {ratio:.2f}x SLOWER (underwater effect)")
+            else:
+                self.issues.append(f"  → Audio will play {1 / ratio:.2f}x FASTER (chipmunk effect)")
+
+        return converted
+
+    def examin_mulaw_conversion(self, audio_8khz: AudioSegment):
+        """Test 3: Check mulaw conversion"""
+        print("\n" + "=" * 70)
+        print("TEST 3: MULAW CONVERSION")
+        print("=" * 70)
+
+        # Get PCM
+        pcm_data = audio_8khz.raw_data
+        print(f"PCM size: {len(pcm_data)} bytes")
+
+        # Expected PCM size
+        duration = len(audio_8khz) / 1000.0
+        expected_pcm = int(8000 * 2 * duration)  # 8kHz * 2 bytes * duration
+        print(f"Expected PCM: {expected_pcm} bytes")
+
+        if abs(len(pcm_data) - expected_pcm) > expected_pcm * 0.01:
+            self.issues.append(f"PCM size mismatch: got {len(pcm_data)}, expected {expected_pcm}")
+        else:
+            self.passed.append("PCM size correct")
+
+        # Convert to mulaw
+        mulaw_data = audioop.lin2ulaw(pcm_data, 2)
+        print(f"Mulaw size: {len(mulaw_data)} bytes")
+
+        # Expected mulaw size (1 byte per sample)
+        expected_mulaw = expected_pcm // 2
+        print(f"Expected mulaw: {expected_mulaw} bytes")
+
+        if abs(len(mulaw_data) - expected_mulaw) > expected_mulaw * 0.01:
+            self.issues.append(f"Mulaw size mismatch: got {len(mulaw_data)}, expected {expected_mulaw}")
+        else:
+            self.passed.append("Mulaw size correct")
+
+        # Calculate duration
+        mulaw_duration = len(mulaw_data) / 8000.0
+        print(f"Mulaw duration: {mulaw_duration:.3f}s")
+
+        original_duration = len(audio_8khz) / 1000.0
+        ratio = mulaw_duration / original_duration
+        print(f"Duration ratio: {ratio:.4f}x")
+
+        if abs(ratio - 1.0) > 0.01:
+            self.issues.append(f"Mulaw duration wrong: {ratio:.4f}x")
+        else:
+            self.passed.append(f"Mulaw duration correct: {ratio:.4f}x")
+
+        return mulaw_data
+
+    def examin_mulaw_quality(self, mulaw_data: bytes):
+        """Test 4: Check mulaw data quality"""
+        print("\n" + "=" * 70)
+        print("TEST 4: MULAW DATA QUALITY")
+        print("=" * 70)
+
+        # Check for all-zero or all-FF (silence/error indicators)
+        unique_bytes = set(mulaw_data[:1000])  # Check first 1000 bytes
+        print(f"Unique byte values in first 1000: {len(unique_bytes)}")
+
+        if len(unique_bytes) < 10:
+            self.issues.append(f"Very few unique mulaw values: {len(unique_bytes)} (might be silence or error)")
+        elif len(unique_bytes) < 50:
+            self.warnings.append(f"Limited mulaw variation: {len(unique_bytes)} unique values")
+        else:
+            self.passed.append(f"Good mulaw variation: {len(unique_bytes)} unique values")
+
+        # Check for common values
+        if 0xFF in list(mulaw_data[:100]):
+            count_ff = list(mulaw_data[:100]).count(0xFF)
+            if count_ff > 50:
+                self.warnings.append(f"Many 0xFF bytes (silence?): {count_ff}/100")
+
+        # Convert back to PCM to check quality
+        pcm_reconstructed = audioop.ulaw2lin(mulaw_data, 2)
+        audio_reconstructed = AudioSegment(
+            data=pcm_reconstructed,
+            sample_width=2,
+            frame_rate=8000,
+            channels=1
+        )
+
+        print(f"Reconstructed RMS: {audio_reconstructed.rms}")
+        print(f"Reconstructed dBFS: {audio_reconstructed.dBFS:.2f}")
+
+        if audio_reconstructed.rms < 100:
+            self.issues.append(f"Reconstructed audio too quiet: RMS {audio_reconstructed.rms}")
+        else:
+            self.passed.append(f"Reconstructed audio volume OK: RMS {audio_reconstructed.rms}")
+
+        return audio_reconstructed
+
+    def examin_chunk_sending(self, mulaw_data: bytes):
+        """Test 5: Check chunking for Twilio"""
+        print("\n" + "=" * 70)
+        print("TEST 5: TWILIO CHUNK SENDING")
+        print("=" * 70)
+
+        chunk_size = 160  # 20ms at 8kHz
+        total_chunks = len(mulaw_data) // chunk_size
+        last_chunk_size = len(mulaw_data) % chunk_size
+
+        print(f"Total mulaw bytes: {len(mulaw_data)}")
+        print(f"Chunk size: {chunk_size} bytes (20ms)")
+        print(f"Full chunks: {total_chunks}")
+        print(f"Last chunk: {last_chunk_size} bytes")
+
+        if last_chunk_size > 0:
+            self.warnings.append(f"Last chunk is partial: {last_chunk_size} bytes (will be padded)")
+
+        # Calculate timing
+        total_duration = len(mulaw_data) / 8000.0
+        chunks_duration = (total_chunks * chunk_size) / 8000.0
+
+        print(f"Audio duration: {total_duration:.3f}s")
+        print(f"Chunks duration: {chunks_duration:.3f}s")
+
+        # Calculate send time with 20ms delays
+        send_time = total_chunks * 0.02
+        print(f"Time to send (at 20ms/chunk): {send_time:.3f}s")
+
+        ratio = send_time / total_duration
+        print(f"Real-time ratio: {ratio:.4f}x")
+
+        if abs(ratio - 1.0) < 0.05:
+            self.passed.append(f"Sending timing correct: {ratio:.4f}x real-time")
+        else:
+            self.warnings.append(f"Sending timing off: {ratio:.4f}x real-time")
+
+    def save_example_files(self, original: AudioSegment, converted: AudioSegment,
+                      reconstructed: AudioSegment):
+        """Save test files for manual listening"""
+        print("\n" + "=" * 70)
+        print("SAVING TEST FILES")
+        print("=" * 70)
+
+        files = []
+
+        # Save original
+        original.export("recording/try1_original.wav", format="wav")
+        files.append("recording/try1_original.wav")
+        print("✓ Saved: recording/try1_original.wav (TTS output)")
+
+        # Save converted (8kHz)
+        converted.export("recording/try2_converted_8khz.wav", format="wav")
+        files.append("recording/try2_converted_8khz.wav")
+        print("✓ Saved: recording/try2_converted_8khz.wav (After conversion to 8kHz)")
+
+        # Save reconstructed (after mulaw roundtrip)
+        reconstructed.export("recording/try3_reconstructed.wav", format="wav")
+        files.append("recording/try3_reconstructed.wav")
+        print("✓ Saved: recording/try3_reconstructed.wav (After mulaw conversion)")
+
+        print("\n" + "=" * 70)
+        print("LISTENING TEST")
+        print("=" * 70)
+        print("Listen to these files in order:")
+        print("1. try1_original.wav     - Should sound good")
+        print("2. try2_converted_8khz.wav - Should sound same speed (phone quality)")
+        print("3. try3_reconstructed.wav  - Should match #2 (this goes to Twilio)")
+        print()
+        print("If #3 sounds bad, the issue is in the conversion.")
+        print("If #3 sounds good, the issue is in how it's sent to Twilio.")
+
+        return files
+
+    def print_summary(self):
+        """Print test summary"""
+        print("\n" + "=" * 70)
+        print("TEST SUMMARY")
+        print("=" * 70)
+
+        print(f"\n✅ PASSED ({len(self.passed)}):")
+        for item in self.passed:
+            print(f"  • {item}")
+
+        if self.warnings:
+            print(f"\n⚠️  WARNINGS ({len(self.warnings)}):")
+            for item in self.warnings:
+                print(f"  • {item}")
+
+        if self.issues:
+            print(f"\n❌ ISSUES ({len(self.issues)}):")
+            for item in self.issues:
+                print(f"  • {item}")
+            print("\n🔧 THESE ISSUES WILL CAUSE QUALITY PROBLEMS!")
+        else:
+            print("\n✅ NO CRITICAL ISSUES FOUND!")
+            print("If quality is still bad, the issue might be:")
+            print("  • TTS provider voice quality")
+            print("  • Network issues during call")
+            print("  • Twilio account settings")
+            print("  • Phone/carrier quality")
+
+
+async def trywith_tts(tts_provider, text: str, language: str = 'en-US'):
+    """Test with actual TTS"""
+    print("\n" + "=" * 70)
+    print(f"TESTING WITH TTS: {tts_provider.provider_name}")
+    print("=" * 70)
+    print(f"Text: {text}")
+    print(f"Language: {language}")
+
+    # Generate TTS
+    print("\nGenerating TTS audio...")
+    audio_bytes = await tts_provider.synthesize(text=text, language=language)
+    print(f"✓ Generated {len(audio_bytes)} bytes")
+
+    # Run tests
+    tester = AudioQualityTester()
+
+    original = tester.examin_tts_quality(audio_bytes)
+    converted = tester.examin_conversion_accuracy(original)
+    mulaw_data = tester.examin_mulaw_conversion(converted)
+    reconstructed = tester.examin_mulaw_quality(mulaw_data)
+    tester.examin_chunk_sending(mulaw_data)
+    tester.save_example_files(original, converted, reconstructed)
+    tester.print_summary()
+
+    return tester
+
+
+async def trywith_file(audio_file: str):
+    """Test with audio file"""
+    print("\n" + "=" * 70)
+    print(f"TESTING WITH FILE: {audio_file}")
+    print("=" * 70)
+
+    with open(audio_file, 'rb') as f:
+        audio_bytes = f.read()
+
+    print(f"Loaded {len(audio_bytes)} bytes")
+
+    # Run tests
+    tester = AudioQualityTester()
+
+    original = tester.examin_tts_quality(audio_bytes)
+    converted = tester.examin_conversion_accuracy(original)
+    mulaw_data = tester.examin_mulaw_conversion(converted)
+    reconstructed = tester.examin_mulaw_quality(mulaw_data)
+    tester.examin_chunk_sending(mulaw_data)
+    tester.save_example_files(original, converted, reconstructed)
+    tester.print_summary()
+
+    return tester
+
+
+class TTSService:
+    """
+    A service class for text-to-speech operations with simplified interface.
+    Handles file management and audio playback.
+    """
+
+    def __init__(
+            self,
+            output_dir: str = "tts_output",
+            engine: Optional[str] = None
+    ):
+        """
+        Initialize the TTSService.
+
+        Args:
+            output_dir: Directory to save audio files (default: 'tts_output')
+            engine: TTS engine to use (default: from TTS_ENGINE env var or 'elevenlabs')
+        """
+        self.output_dir = Path(output_dir)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        self.tts = TTSFactory.create(engine)
+
+    async def create_file(
+            self,
+            text: str,
+            file_type: str = "mp3",
+            voice: Optional[str] = None,
+            language: str = 'en-US'
+    ) -> str:
+        """
+        Convert text to speech and save to a file.
+
+        Args:
+            text: Text to convert to speech
+            file_type: Output file type (e.g., 'mp3', 'wav')
+            voice: Voice ID/name to use (provider-specific)
+            language: Language code (e.g., 'en-US', 'ar-SA')
+
+        Returns:
+            Path to the generated audio file
+        """
+        # Generate a filename based on text content and timestamp
+        from datetime import datetime
+        import hashlib
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        text_hash = hashlib.md5(text.encode()).hexdigest()[:8]
+        filename = f"tts_{timestamp}_{text_hash}.{file_type.lstrip('.')}"
+        output_path = str(self.output_dir / filename)
+
+        # Use the TTS provider to generate speech
+        await self.tts.synthesize(
+            text=text,
+            output_path=output_path,
+            voice=voice,
+            language=language
+        )
+
+        return output_path
+
+    async def play_voice(
+            self,
+            text: str,
+            voice: Optional[str] = None,
+            language: str = 'en-US'
+    ) -> None:
+        """
+        Convert text to speech and play it immediately.
+
+        Args:
+            text: Text to convert to speech
+            voice: Voice ID/name to use (provider-specific)
+            language: Language code (e.g., 'en-US', 'ar-SA')
+        """
+        # Generate speech in memory
+        audio_data = await self.tts.synthesize(
+            text=text,
+            output_path=None,  # Get audio data in memory
+            voice=voice,
+            language=language
+        )
+
+        # Play the audio
+        try:
+            import sounddevice as sd
+            import soundfile as sf
+            import io
+
+            # Create a file-like object from bytes
+            audio_file = io.BytesIO(audio_data)
+
+            # Read and play the audio
+            data, samplerate = sf.read(audio_file)
+            sd.play(data, samplerate)
+            sd.wait()  # Wait until playback is finished
+
+        except ImportError:
+            raise ImportError(
+                "Audio playback requires sounddevice and soundfile. "
+                "Install with: pip install sounddevice soundfile"
+            )
+
+
+# Example usage
+if __name__ == "__main__":
+    import asyncio
+
+
+    async def example():
+        tts_service = TTSService(output_dir="recording")
+
+        # Create and save an audio file
+        file_path = await tts_service.create_file(
+            "Hello, this is a test of the text-to-speech service.",
+            file_type="mp3"
+        )
+        print(f"Audio file created at: {file_path}")
+
+        # Play audio directly
+        await tts_service.play_voice("This is a test of audio playback.")
+
+        await trywith_file(file_path)
+
+    asyncio.run(example())
