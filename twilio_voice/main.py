@@ -1,46 +1,557 @@
-import logging
+"""
+Real-Time Twilio Phone Call WebSocket Handler
+Handles incoming phone calls via Twilio Media Streams
+WITH INTERRUPTION SUPPORT - Can interrupt AI while speaking
+
+Features:
+- WebSocket connection to Twilio Media Streams
+- Real-time audio streaming (mulaw 8kHz)
+- Speech detection with pause/silence detection
+- AI response generation
+- Interruption support (user can interrupt AI)
+- Audio playback through Twilio
+"""
+
 import os
 import json
-import httpx
-import requests
-from typing import Dict, Any, Optional
-from fastapi import FastAPI, Request, Response
-from fastapi.responses import PlainTextResponse
-from twilio.twiml.voice_response import VoiceResponse, Gather
-from twilio.twiml.messaging_response import MessagingResponse
-from twilio.rest import Client
-from dotenv import load_dotenv
-from conversation_manager.conversation_manager import ConversationManager
-import random
-import string
+import base64
+import asyncio
+import logging
+import wave
+import io
+import audioop
+from typing import Optional, Dict
+from datetime import datetime
+import tempfile
 
-# Configure logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
+from fastapi.responses import Response, PlainTextResponse
+from dotenv import load_dotenv
+
+from speach_to_text.stt_factory import get_stt_provider
+from speach_to_text.tts_factory import get_tts_provider
+from conversation_manager.conversation_manager import ConversationManager
 
 # Load environment variables
 load_dotenv()
 
-# Initialize FastAPI app
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 app = FastAPI()
 
-# Initialize Twilio client
-twilio_client = Client(
-    os.getenv('TWILIO_ACCOUNT_SID'),
-    os.getenv('TWILIO_AUTH_TOKEN')
-)
-
-# Store conversation managers per call (to maintain state across requests)
-# This simulates the persistent conversation object in chat_cli.py
 conversation_store = {}
 
+class TwilioAudioBuffer:
+    """
+    Handles Twilio audio format conversion and buffering
+    Twilio uses mulaw 8kHz, we need to convert to linear PCM 16kHz for STT
+    """
+
+    def __init__(self, sample_rate: int = 16000):
+        self.sample_rate = sample_rate
+        self.twilio_sample_rate = 8000  # Twilio uses 8kHz
+        self.audio_buffer = []
+
+    def add_mulaw_chunk(self, mulaw_data: bytes):
+        """
+        Add mulaw audio chunk and convert to linear PCM
+
+        Args:
+            mulaw_data: Audio data in mulaw format from Twilio
+        """
+        # Convert mulaw to linear PCM (16-bit)
+        linear_data = audioop.ulaw2lin(mulaw_data, 2)
+
+        # Resample from 8kHz to 16kHz if needed
+        if self.sample_rate != self.twilio_sample_rate:
+            linear_data, _ = audioop.ratecv(
+                linear_data,
+                2,  # sample width (16-bit)
+                1,  # channels (mono)
+                self.twilio_sample_rate,
+                self.sample_rate,
+                None
+            )
+
+        self.audio_buffer.append(linear_data)
+
+    def get_audio_bytes(self) -> bytes:
+        """Get combined audio buffer as bytes"""
+        return b''.join(self.audio_buffer)
+
+    def clear(self):
+        """Clear the audio buffer"""
+        self.audio_buffer = []
+
+    def get_duration(self) -> float:
+        """Get duration of buffered audio in seconds"""
+        total_bytes = len(self.get_audio_bytes())
+        # 16-bit = 2 bytes per sample
+        total_samples = total_bytes / 2
+        return total_samples / self.sample_rate
+
+
+class InterruptibleTwilioPlayer:
+    """
+    Manages audio playback through Twilio WebSocket with interruption support
+    """
+
+    def __init__(self, websocket: WebSocket, stream_sid: str):
+        self.websocket = websocket
+        self.stream_sid = stream_sid
+        self.is_playing = False
+        self.should_stop = False
+        self.playback_task = None
+
+    async def play(self, audio_bytes: bytes, language: str = 'en-US'):
+        """
+        Play audio through Twilio WebSocket
+
+        Args:
+            audio_bytes: Audio data (MP3 format from TTS)
+            language: Language code for logging
+        """
+        self.is_playing = True
+        self.should_stop = False
+
+        try:
+            # Convert MP3 to mulaw 8kHz for Twilio
+            mulaw_data = await self._convert_to_mulaw(audio_bytes)
+
+            # Send audio in chunks to Twilio
+            chunk_size = 160  # 20ms of audio at 8kHz
+
+            for i in range(0, len(mulaw_data), chunk_size):
+                if self.should_stop:
+                    logger.info("🛑 Audio playback interrupted!")
+                    # Send clear message to stop audio
+                    await self._send_clear()
+                    break
+
+                chunk = mulaw_data[i:i + chunk_size]
+
+                # Send media message to Twilio
+                message = {
+                    "event": "media",
+                    "streamSid": self.stream_sid,
+                    "media": {
+                        "payload": base64.b64encode(chunk).decode('utf-8')
+                    }
+                }
+
+                await self.websocket.send_json(message)
+
+                # Small delay to match real-time playback (20ms chunks)
+                await asyncio.sleep(0.02)
+
+            if not self.should_stop:
+                logger.info("✅ Playback complete")
+
+        except Exception as e:
+            logger.error(f"❌ Playback error: {e}")
+        finally:
+            self.is_playing = False
+
+    async def _convert_to_mulaw(self, audio_bytes: bytes) -> bytes:
+        """
+        Convert audio (MP3) to mulaw 8kHz for Twilio
+
+        Args:
+            audio_bytes: Audio data in MP3 format
+
+        Returns:
+            mulaw encoded audio data
+        """
+        try:
+            from pydub import AudioSegment
+
+            # Load MP3
+            audio = AudioSegment.from_file(io.BytesIO(audio_bytes), format="mp3")
+
+            # Convert to mono 8kHz
+            audio = audio.set_channels(1)
+            audio = audio.set_frame_rate(8000)
+
+            # Get raw PCM data
+            pcm_data = audio.raw_data
+
+            # Convert to mulaw
+            mulaw_data = audioop.lin2ulaw(pcm_data, 2)
+
+            return mulaw_data
+
+        except Exception as e:
+            logger.error(f"❌ Audio conversion error: {e}")
+            raise
+
+    async def _send_clear(self):
+        """Send clear message to stop current audio playback"""
+        message = {
+            "event": "clear",
+            "streamSid": self.stream_sid
+        }
+        await self.websocket.send_json(message)
+
+    def stop(self):
+        """Stop audio playback immediately"""
+        if self.is_playing:
+            self.should_stop = True
+            logger.info("⚠️  Stopping audio playback...")
+
+
+class TwilioWebSocketHandler:
+    """
+    Main handler for Twilio WebSocket connection
+    Manages the conversation flow with interruption support
+    """
+
+    def __init__(
+        self,
+        websocket: WebSocket,
+        call_sid: str,
+        business_phone: str,
+        customer_phone: str,
+        language: str = 'en-US'
+    ):
+        self.websocket = websocket
+        self.call_sid = call_sid
+        self.business_phone = business_phone
+        self.customer_phone = customer_phone
+        self.language = language
+
+        # Initialize STT and TTS
+        stt_engine = os.getenv("STT_ENGINE")
+        tts_engine = os.getenv("TTS_ENGINE")
+
+        self.stt = get_stt_provider(stt_engine)
+        self.tts = get_tts_provider(tts_engine)
+
+        # Audio processing
+        self.audio_buffer = TwilioAudioBuffer(sample_rate=16000)
+        self.stream_sid = None
+        self.audio_player = None
+
+        # Speech detection
+        self.silence_threshold = 100  # RMS threshold for silence
+        self.interruption_threshold = 200  # Higher threshold during playback
+        self.silence_duration = 1.5  # Seconds of silence before transcribing
+        self.min_audio_length = 0.5  # Minimum audio length in seconds
+
+        # State tracking
+        self.is_speaking = False
+        self.silence_start = None
+        self.last_audio_time = None
+
+        # Conversation manager
+        self.conversation = None
+
+        logger.info(f"✅ TwilioWebSocketHandler initialized")
+        logger.info(f"   Call SID: {call_sid}")
+        logger.info(f"   STT Provider: {self.stt.provider_name}")
+        logger.info(f"   TTS Provider: {self.tts.provider_name}")
+        logger.info(f"   Language: {language}")
+
+    async def initialize_conversation(self):
+        """Initialize conversation manager"""
+        self.conversation = ConversationManager(
+            self.call_sid,
+            self.business_phone,
+            self.customer_phone
+        )
+        await self.conversation.initialize()
+        logger.info("✅ Conversation manager initialized")
+
+    async def handle_connection(self):
+        """
+        Main WebSocket connection handler
+        Processes incoming Twilio messages and manages conversation flow
+        """
+        try:
+            logger.info("📞 WebSocket connection established")
+
+            # Initialize conversation
+            await self.initialize_conversation()
+
+            # Send initial greeting
+            await self._send_initial_greeting()
+
+            # Main message loop
+            while True:
+                try:
+                    # Receive message from Twilio
+                    message = await self.websocket.receive_json()
+                    event = message.get('event')
+
+                    if event == 'start':
+                        await self._handle_start(message)
+
+                    elif event == 'media':
+                        await self._handle_media(message)
+
+                    elif event == 'stop':
+                        await self._handle_stop(message)
+                        break
+
+                    # Check for silence/pause
+                    await self._check_for_pause()
+
+                except WebSocketDisconnect:
+                    logger.info("📞 WebSocket disconnected")
+                    break
+
+        except Exception as e:
+            logger.error(f"❌ Error in WebSocket handler: {e}")
+            import traceback
+            traceback.print_exc()
+        finally:
+            await self._cleanup()
+
+    async def _handle_start(self, message: dict):
+        """Handle stream start event"""
+        self.stream_sid = message['start']['streamSid']
+        logger.info(f"📡 Stream started: {self.stream_sid}")
+
+        # Initialize audio player
+        self.audio_player = InterruptibleTwilioPlayer(
+            self.websocket,
+            self.stream_sid
+        )
+
+    async def _handle_media(self, message: dict):
+        """Handle incoming audio media"""
+        # Extract audio payload
+        payload = message['media']['payload']
+
+        # Decode base64
+        audio_data = base64.b64decode(payload)
+
+        # Add to buffer
+        self.audio_buffer.add_mulaw_chunk(audio_data)
+
+        # Calculate audio energy (volume) for speech detection
+        rms = self._calculate_rms(audio_data)
+
+        # Track last audio time
+        self.last_audio_time = asyncio.get_event_loop().time()
+
+        # Check if AI is speaking
+        ai_is_speaking = self.audio_player and self.audio_player.is_playing
+
+        # Use different threshold based on AI state
+        current_threshold = (
+            self.interruption_threshold if ai_is_speaking
+            else self.silence_threshold
+        )
+
+        # Detect speech vs silence
+        if rms > current_threshold:
+            # User is speaking
+
+            # If AI is speaking, interrupt it!
+            if ai_is_speaking:
+                logger.info("⚠️  INTERRUPTION DETECTED!")
+                self.audio_player.stop()
+                # Clear buffer and start fresh
+                self.audio_buffer.clear()
+                self.silence_start = None
+
+            if not self.is_speaking:
+                logger.info("🗣️  Speaking detected...")
+                self.is_speaking = True
+
+            self.silence_start = None
+        else:
+            # Silence detected
+            if self.is_speaking and self.silence_start is None:
+                self.silence_start = asyncio.get_event_loop().time()
+
+    async def _check_for_pause(self):
+        """Check if user has paused speaking (silence detection)"""
+        if not self.is_speaking or self.silence_start is None:
+            return
+
+        current_time = asyncio.get_event_loop().time()
+        silence_time = current_time - self.silence_start
+
+        if silence_time >= self.silence_duration:
+            # Pause detected - transcribe!
+            audio_duration = self.audio_buffer.get_duration()
+
+            if audio_duration >= self.min_audio_length:
+                logger.info(f"⏸️  Pause detected ({silence_time:.1f}s)")
+                logger.info(f"🎵 Audio length: {audio_duration:.1f}s")
+                logger.info("🔄 Transcribing...")
+
+                await self._process_audio()
+            else:
+                logger.info(f"⏭️  Audio too short ({audio_duration:.1f}s), skipping...")
+
+            # Reset state
+            self.audio_buffer.clear()
+            self.is_speaking = False
+            self.silence_start = None
+
+            logger.info("🎤 Ready for next input...")
+
+    async def _process_audio(self):
+        """Process buffered audio: transcribe, get AI response, and play"""
+        try:
+            # Get audio bytes
+            audio_bytes = self.audio_buffer.get_audio_bytes()
+
+            # Transcribe
+            transcript = await self._transcribe_audio(audio_bytes)
+
+            if not transcript or transcript.strip() == "":
+                logger.info("⚠️  Empty transcript, skipping...")
+                return
+
+            # Log user input
+            logger.info("")
+            logger.info("=" * 60)
+            logger.info(f"📝 USER: {transcript}")
+            logger.info("=" * 60)
+            logger.info("")
+
+            # Get AI response
+            ai_response = await self.conversation.handle_user_input(transcript)
+
+            logger.info("")
+            logger.info("=" * 60)
+            logger.info(f"🤖 AI: {ai_response}")
+            logger.info("=" * 60)
+            logger.info("")
+
+            # Synthesize and play response
+            await self._speak_response(ai_response)
+
+        except Exception as e:
+            logger.error(f"❌ Error processing audio: {e}")
+            import traceback
+            traceback.print_exc()
+
+    async def _transcribe_audio(self, audio_bytes: bytes) -> str:
+        """
+        Transcribe audio buffer
+
+        Args:
+            audio_bytes: Raw PCM audio data (16-bit, 16kHz, mono)
+
+        Returns:
+            Transcribed text
+        """
+        # Create temporary WAV file
+        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:
+            temp_path = f.name
+
+        try:
+            # Write to WAV file
+            with wave.open(temp_path, 'wb') as wf:
+                wf.setnchannels(1)  # Mono
+                wf.setsampwidth(2)  # 16-bit
+                wf.setframerate(16000)  # 16kHz
+                wf.writeframes(audio_bytes)
+
+            # Transcribe
+            transcript = await self.stt.transcribe_file(temp_path, self.language)
+            return transcript
+
+        finally:
+            # Cleanup
+            if os.path.exists(temp_path):
+                os.unlink(temp_path)
+
+    async def _speak_response(self, text: str):
+        """
+        Synthesize and play AI response
+
+        Args:
+            text: Text to speak
+        """
+        try:
+            # Add natural pause prefix
+            text_with_pause = "... sure! " + text
+
+            # Synthesize
+            logger.info("⏳ Synthesizing AI response...")
+            audio_bytes = await self.tts.synthesize(
+                text=text_with_pause,
+                language=self.language
+            )
+
+            logger.info(f"✅ Synthesized {len(audio_bytes)} bytes")
+
+            # Play through Twilio (can be interrupted)
+            logger.info("🔊 Playing AI response (can be interrupted)...")
+            await self.audio_player.play(audio_bytes, self.language)
+
+        except Exception as e:
+            logger.error(f"❌ Error speaking response: {e}")
+
+    async def _send_initial_greeting(self):
+        """Send initial greeting message"""
+        try:
+            # Wait for stream to be ready
+            await asyncio.sleep(1.0)
+
+            if not self.audio_player:
+                logger.warning("⚠️  Audio player not ready, skipping greeting")
+                return
+
+            # Get first message from conversation
+            first_message = "... sure! " + self.conversation.first_message()
+
+            logger.info(f"👋 Sending greeting: {first_message}")
+
+            # Synthesize and play
+            await self._speak_response(first_message)
+
+        except Exception as e:
+            logger.error(f"❌ Error sending greeting: {e}")
+
+    async def _handle_stop(self, message: dict):
+        """Handle stream stop event"""
+        logger.info("📞 Stream stopped")
+
+    def _calculate_rms(self, audio_data: bytes) -> float:
+        """
+        Calculate RMS (Root Mean Square) energy of audio
+        Used for speech detection
+
+        Args:
+            audio_data: Raw audio bytes (mulaw format)
+
+        Returns:
+            RMS value
+        """
+        try:
+            # Convert mulaw to linear
+            linear_data = audioop.ulaw2lin(audio_data, 2)
+
+            # Calculate RMS
+            rms = audioop.rms(linear_data, 2)
+            return rms
+
+        except Exception as e:
+            return 0
+
+    async def _cleanup(self):
+        """Cleanup resources"""
+        logger.info("🧹 Cleaning up...")
+
+        if self.audio_player and self.audio_player.is_playing:
+            self.audio_player.stop()
+
+
+# FastAPI Routes
 
 @app.get("/")
-async def home():
-    return {"message": "Twilio Voice Bot is running"}
+async def root():
+    """Health check endpoint"""
+    return {"status": "ok", "service": "Twilio WebSocket Handler"}
 
-
-@app.post("/call-events", response_class=PlainTextResponse)
+@app.api_route("/call-events", methods=["GET", "POST"], response_class=PlainTextResponse)
 async def call_events(request: Request):
     """Handle Twilio call status events like 'completed' (hangup)"""
     try:
@@ -77,242 +588,96 @@ async def call_events(request: Request):
         logger.error(f"❌ Error in /call-events: {str(e)}", exc_info=True)
         return PlainTextResponse("Error", status_code=500)
 
-
-@app.post("/voice", response_class=PlainTextResponse)
-async def voice(request: Request):
+@app.api_route("/voice", methods=["GET", "POST"])
+async def voice_webhook(request: Request):
     """
-    Handle incoming voice calls
-
-    MATCHES chat_cli.py FLOW:
-    1. Create/get ConversationManager
-    2. await conversation.initialize() (ONCE per call)
-    3. Print conversation.first_message() (for first message)
-    4. await conversation.handle_user_input() (for subsequent messages)
-    5. Check if 'Hangup'
+    Twilio voice webhook - returns TwiML to connect to WebSocket
     """
-    try:
-        form_data = await request.form()
-        call_sid = form_data.get('CallSid', 'default')
-        business_phone = form_data.get('Called')
-        customer_phone = form_data.get('Caller')
-        speech_result = form_data.get('SpeechResult', '').strip()
+    from_number = (await request.form()).get('From', 'unknown')
+    to_number = (await request.form()).get('To', 'unknown')
+    call_sid = (await request.form()).get('CallSid', 'unknown')
 
-        # Get or create conversation (simulates persistent object in CLI)
-        if call_sid not in conversation_store:
-            logger.info(f"🆕 Creating new conversation for call {call_sid}")
-            conversation = ConversationManager(
-                call_sid=call_sid,
-                business_phone=business_phone,
-                customer_phone=customer_phone
-            )
-            # MATCHES CLI: await conversation.initialize()
-            await conversation.initialize()
-            conversation_store[call_sid] = conversation
-        else:
-            logger.info(f"♻️ Reusing existing conversation for call {call_sid}")
-            conversation = conversation_store[call_sid]
+    logger.info(f"📞 Incoming call: {from_number} -> {to_number}")
+    logger.info(f"   Call SID: {call_sid}")
 
-        # MATCHES CLI: voice = conversation.get_conversation_voice()
-        voice = conversation.get_conversation_voice()
-        hints = conversation.hints
+    TWILIO_WEBSOCKET_URL = os.getenv("TWILIO_WEBSOCKET_URL")
+    # Determine WebSocket URL
+    # In production, use your public URL
+    ws_url = os.getenv("WEBSOCKET_URL", f"wss://{TWILIO_WEBSOCKET_URL}/ws")
 
-        voice_response = VoiceResponse()
-
-        # MATCHES CLI FLOW:
-        # if first message: print(conversation.first_message())
-        # else: ai_response = await conversation.handle_user_input(user_input)
-
-        if not speech_result:
-            # First message - MATCHES CLI: print(conversation.first_message())
-            logger.info(f"👋 First message for call {call_sid}")
-            greeting = conversation.first_message()
-            talk(voice, voice_response, greeting)
-        else:
-            # User provided speech - MATCHES CLI: await conversation.handle_user_input(user_input)
-            logger.info(f"🗣️ User input: {speech_result}")
-            ai_response = await conversation.handle_user_input(speech_result)
-
-            # MATCHES CLI: if ai_response == 'Hangup':
-            if ai_response == 'Hangup':
-                logger.info("🔚 Hangup requested")
-                hangup_message = await conversation.get_ai_response()
-                talk(voice, voice_response, hangup_message['content'])
-                voice_response.hangup()
-                return Response(content=str(voice_response), media_type='text/xml')
-            elif ai_response == 'update_customer_language':
-                logger.info("🌍 Language update requested")
-                message = await conversation.get_ai_response()
-                voice = conversation.get_conversation_voice()
-                talk(voice, voice_response, message['content'])
-            else:
-                # Regular response
-                talk(voice, voice_response, ai_response)
-
-        # Set up next input (Gather)
-        gather = Gather(
-            input='speech',
-            action='/voice',  # Changed to /voice to keep using same endpoint
-            method='POST',
-            speech_timeout='3',
-            language=voice['voice_language'],
-            speech_model='experimental_conversations',
-            barge_in=True,
-            hints=hints
+    # Append call parameters to WebSocket URL
+    from urllib.parse import urlencode
+    params = {
+        'from_number': from_number,
+        'to_number': to_number,
+        'call_sid': call_sid
+    }
+    if call_sid in conversation_store:
+        conversation = conversation_store[call_sid]
+    else:
+        conversation = ConversationManager(
+            call_sid=call_sid,
+            business_phone=to_number,
+            customer_phone=from_number
         )
-        voice_response.append(gather)
 
-        return Response(content=str(voice_response), media_type='text/xml')
+    ws_url_with_params = f"{ws_url}?{urlencode(params)}"
 
-    except Exception as e:
-        logger.error(f"❌ Error in voice endpoint: {str(e)}", exc_info=True)
-        error_response = VoiceResponse()
-        error_response.say("I'm sorry, something went wrong. Please try again later.")
-        return Response(content=str(error_response), media_type='text/xml')
+    # Build TwiML response
+    twiml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+    <Connect>
+        <Stream url="{ws_url_with_params}" />
+    </Connect>
+</Response>"""
+
+    return Response(content=twiml, media_type="application/xml")
 
 
-@app.post("/process_speech", response_class=PlainTextResponse)
-async def process_speech(request: Request):
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
     """
-    Alternative endpoint for processing speech (if needed for backward compatibility)
-    Redirects to /voice endpoint which now handles everything
+    WebSocket endpoint for Twilio Media Streams
     """
-    try:
-        form_data = await request.form()
-        call_sid = form_data.get('CallSid', 'default')
-        business_phone = form_data.get('Called')
-        customer_phone = form_data.get('Caller')
-        user_input = form_data.get('SpeechResult', '').strip()
+    await websocket.accept()
 
-        if not user_input:
-            voice_response = VoiceResponse()
-            voice_response.redirect('/voice')
-            return Response(content=str(voice_response), media_type='text/xml')
+    logger.info("🔌 WebSocket connection accepted")
 
-        logger.info(f"📝 Processing speech: {user_input}")
+    # Extract call parameters from query string
+    query_params = websocket.query_params
+    call_sid = query_params.get('call_sid', 'unknown_call_sid')
+    customer_phone = query_params.get('from_number', 'unknown')
+    business_phone = query_params.get('to_number', os.getenv("BUSINESS_PHONE", "+1234567890"))
 
-        # Get or create conversation
-        if call_sid not in conversation_store:
-            conversation = ConversationManager(
-                call_sid=call_sid,
-                business_phone=business_phone,
-                customer_phone=customer_phone
-            )
-            await conversation.initialize()
-            conversation_store[call_sid] = conversation
-        else:
-            conversation = conversation_store[call_sid]
+    logger.info(f"📋 Call Parameters:")
+    logger.info(f"   Call SID: {call_sid}")
+    logger.info(f"   From (Customer): {customer_phone}")
+    logger.info(f"   To (Business): {business_phone}")
 
-        voice = conversation.get_conversation_voice()
-        hints = conversation.hints
+    # Get language from environment
+    language = os.getenv("LANGUAGE", "en-US")
 
-        voice_response = VoiceResponse()
+    # Create handler
+    handler = TwilioWebSocketHandler(
+        websocket=websocket,
+        call_sid=call_sid,
+        business_phone=business_phone,
+        customer_phone=customer_phone,
+        language=language
+    )
 
-        # MATCHES CLI: ai_response = await conversation.handle_user_input(user_input)
-        ai_response = await conversation.handle_user_input(user_input)
-
-        # MATCHES CLI: if ai_response == 'Hangup':
-        if ai_response == 'Hangup':
-            logger.info("🔚 Hangup requested")
-            hangup_message = await conversation.get_ai_response()
-            talk(voice, voice_response, hangup_message['content'])
-            voice_response.hangup()
-            return Response(content=str(voice_response), media_type='text/xml')
-        elif ai_response == 'update_customer_language':
-            logger.info("🌍 Language update requested")
-            message = await conversation.get_ai_response()
-            voice = conversation.get_conversation_voice()
-            talk(voice, voice_response, message['content'])
-        else:
-            talk(voice, voice_response, ai_response)
-
-        # Set up next input
-        gather = Gather(
-            input='speech',
-            action='/process_speech',
-            method='POST',
-            speech_timeout='3',
-            language=voice['voice_language'],
-            speech_model='experimental_conversations',
-            barge_in=True,
-            hints=hints
-        )
-        voice_response.append(gather)
-
-        return Response(content=str(voice_response), media_type='text/xml')
-
-    except Exception as e:
-        logger.error(f"❌ Error in process_speech endpoint: {str(e)}", exc_info=True)
-        error_response = VoiceResponse()
-        try:
-            if call_sid in conversation_store:
-                voice = conversation_store[call_sid].get_conversation_voice()
-                talk(voice, error_response, "I'm sorry, something went wrong. Please try again later.")
-            else:
-                error_response.say("I'm sorry, something went wrong. Please try again later.")
-        except:
-            error_response.say("I'm sorry, something went wrong. Please try again later.")
-        return Response(content=str(error_response), media_type='text/xml')
-
-
-@app.post("/sms", response_class=PlainTextResponse)
-async def sms(request: Request):
-    """Handle incoming SMS messages"""
-    try:
-        sms_response = MessagingResponse()
-        form_data = await request.form()
-        business_phone = form_data.get('To')
-        customer_phone = form_data.get('From')
-        message_body = form_data.get('Body', '').strip()
-        message_sid = f"SMS_{generate_random_string()}"
-
-        # Get or create conversation
-        if message_sid not in conversation_store:
-            conversation = ConversationManager(
-                call_sid=message_sid,
-                business_phone=business_phone,
-                customer_phone=customer_phone
-            )
-            await conversation.initialize()
-            conversation_store[message_sid] = conversation
-        else:
-            conversation = conversation_store[message_sid]
-
-        call_messages = conversation.get_call_conversation()
-
-        if len(call_messages) == 1:
-            # First message
-            ai_response = await conversation.get_ai_response()
-            sms_response.message(ai_response['content'])
-        else:
-            # Process user input if present
-            if message_body:
-                ai_response = await conversation.handle_user_input(message_body)
-                sms_response.message(ai_response)
-
-        return Response(content=str(sms_response), media_type='text/xml')
-    except Exception as e:
-        logger.error(f"❌ Error in SMS endpoint: {str(e)}", exc_info=True)
-        error_response = MessagingResponse()
-        error_response.message("Sorry, something went wrong. Please try again later.")
-        return Response(content=str(error_response), media_type='text/xml')
-
-
-def generate_random_string(min_length=5, max_length=15):
-    """Generate random string"""
-    length = random.randint(min_length, max_length)
-    characters = string.ascii_letters + string.digits
-    return ''.join(random.choices(characters, k=length))
-
-
-def talk(voice, voice_response, text):
-    """Add speech to voice response"""
-    logger.info(f"🗣️ Response: {text[:100]}...")
-    logger.info(f"🌍 Language: {voice['voice_language']}")
-    logger.info(f"🎤 Voice: {voice['voice_name']}")
-    voice_response.say(text, language=voice['voice_language'], voice=voice['voice_name'])
+    # Handle connection
+    await handler.handle_connection()
 
 
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    port = int(os.getenv("PORT", 8000))
+
+    logger.info("🚀 Starting Twilio WebSocket Handler")
+    logger.info(f"   Port: {port}")
+    logger.info(f"   WebSocket endpoint: ws://localhost:{port}/ws")
+    logger.info(f"   Voice webhook: http://localhost:{port}/voice")
+
+    uvicorn.run(app, host="0.0.0.0", port=port)
