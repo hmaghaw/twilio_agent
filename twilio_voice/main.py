@@ -259,6 +259,8 @@ class TwilioWebSocketHandler:
         Main WebSocket connection handler
         Processes incoming Twilio messages and manages conversation flow
         """
+        has_seen_media = False
+
         try:
             logger.info("📞 WebSocket connection established")
 
@@ -267,32 +269,68 @@ class TwilioWebSocketHandler:
                 logger.error("❌ No conversation provided to handler")
                 raise ValueError("Conversation must be set before handling connection")
 
-            # Send initial greeting
-            await self._send_initial_greeting()
+            # Don't send greeting yet - wait for 'start' event
 
             # Main message loop
             while True:
                 try:
                     # Receive message from Twilio
-                    message = await self.websocket.receive_json()
-                    event = message.get('event')
+                    message = await self.websocket.receive_text()
+                    data = json.loads(message)
+                    event = data.get('event')
 
-                    if event == 'start':
-                        await self._handle_start(message)
+                    if event == 'connected':
+                        logger.info("📡 Connected event received")
+                        logger.debug(f"   Message: {message}")
+
+                    elif event == 'start':
+                        logger.info("🎬 Start event received")
+                        logger.debug(f"   Message: {message}")
+                        await self._handle_start(data)
+
+                        # Send initial greeting after start
+                        await self._send_initial_greeting()
 
                     elif event == 'media':
-                        await self._handle_media(message)
+                        if not has_seen_media:
+                            logger.info("🎵 First media message received")
+                            logger.debug(f"   Message: {message}")
+                            logger.info("📝 Additional media messages will be suppressed in logs...")
+                            has_seen_media = True
+
+                        await self._handle_media(data)
 
                     elif event == 'stop':
-                        await self._handle_stop(message)
+                        logger.info("🛑 Stop event received")
+                        logger.debug(f"   Message: {message}")
+                        await self._handle_stop(data)
                         break
 
-                    # Check for silence/pause
-                    await self._check_for_pause()
+                    elif event == 'closed':
+                        logger.info("🔒 Closed event received")
+                        logger.debug(f"   Message: {message}")
+                        break
+
+                    else:
+                        logger.warning(f"⚠️  Unknown event type: {event}")
+                        logger.debug(f"   Message: {message}")
+
+                    # Check for silence/pause after processing media
+                    if event == 'media':
+                        await self._check_for_pause()
 
                 except WebSocketDisconnect:
                     logger.info("📞 WebSocket disconnected")
                     break
+                except json.JSONDecodeError as e:
+                    logger.error(f"❌ JSON decode error: {e}")
+                    logger.debug(f"   Raw message: {message}")
+                    continue
+                except Exception as e:
+                    logger.error(f"❌ Error processing message: {e}")
+                    import traceback
+                    traceback.print_exc()
+                    continue
 
         except Exception as e:
             logger.error(f"❌ Error in WebSocket handler: {e}")
@@ -301,21 +339,36 @@ class TwilioWebSocketHandler:
         finally:
             await self._cleanup()
 
-    async def _handle_start(self, message: dict):
+    async def _handle_start(self, data: dict):
         """Handle stream start event"""
-        self.stream_sid = message['start']['streamSid']
-        logger.info(f"📡 Stream started: {self.stream_sid}")
+        start_data = data.get('start', {})
+        self.stream_sid = start_data.get('streamSid')
 
-        # Initialize audio player
+        # Extract additional metadata
+        account_sid = start_data.get('accountSid')
+        call_sid = start_data.get('callSid')
+        media_format = start_data.get('mediaFormat', {})
+
+        logger.info(f"📡 Stream started:")
+        logger.info(f"   Stream SID: {self.stream_sid}")
+        logger.info(f"   Account SID: {account_sid}")
+        logger.info(f"   Call SID: {call_sid}")
+        logger.info(f"   Media Format: {media_format}")
+
+        # Initialize audio player now that we have stream_sid
         self.audio_player = InterruptibleTwilioPlayer(
             self.websocket,
             self.stream_sid
         )
 
-    async def _handle_media(self, message: dict):
+    async def _handle_media(self, data: dict):
         """Handle incoming audio media"""
-        # Extract audio payload
-        payload = message['media']['payload']
+        # Extract audio payload from media event
+        media_data = data.get('media', {})
+        payload = media_data.get('payload')
+
+        if not payload:
+            return
 
         # Decode base64
         audio_data = base64.b64decode(payload)
@@ -504,9 +557,12 @@ class TwilioWebSocketHandler:
         except Exception as e:
             logger.error(f"❌ Error sending greeting: {e}")
 
-    async def _handle_stop(self, message: dict):
+    async def _handle_stop(self, data: dict):
         """Handle stream stop event"""
+        stop_data = data.get('stop', {})
         logger.info("📞 Stream stopped")
+        if stop_data:
+            logger.info(f"   Stop data: {stop_data}")
 
     def _calculate_rms(self, audio_data: bytes) -> float:
         """
@@ -615,15 +671,26 @@ async def voice_webhook(request: Request):
 
     # Append call parameters to WebSocket URL
     from urllib.parse import urlencode
-    import html
     params = {
+        'call_sid': call_sid,
         'from_number': from_number,
-        'to_number': to_number,
-        'call_sid': call_sid
+        'to_number': to_number
     }
-    ws_url_with_params = f"{ws_url}?{urlencode(params)}"
+
+    # Build URL with encoded parameters
+    #ws_url_with_params = f"{ws_url}?{urlencode(params)}"
+    ws_url_with_params = f"{ws_url}"
+
+    logger.info("=" * 70)
+    logger.info("🔗 WebSocket URL Details:")
+    logger.info(f"   Base URL: {ws_url}")
+    logger.info(f"   Parameters: {params}")
+    logger.info(f"   Encoded params: {urlencode(params)}")
+    logger.info(f"   Full URL: {ws_url_with_params}")
+    logger.info("=" * 70)
 
     # Build TwiML response
+    # IMPORTANT: Do NOT use html.escape() here - it breaks query strings
     twiml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Response>
     <Connect>
@@ -631,7 +698,11 @@ async def voice_webhook(request: Request):
     </Connect>
 </Response>"""
 
-    return Response(content=twiml, media_type="text/xml")
+    logger.info("📤 TwiML Response:")
+    logger.info(twiml)
+    logger.info("=" * 70)
+
+    return Response(content=twiml, media_type="application/xml")
 
 
 @app.websocket("/ws")
@@ -643,13 +714,22 @@ async def websocket_endpoint(websocket: WebSocket):
 
     logger.info("🔌 WebSocket connection accepted")
 
+    # Debug: Log raw query information
+    logger.info("=" * 70)
+    logger.info("📥 WebSocket Connection Details:")
+    logger.info(f"   Full URL: {websocket.url}")
+    logger.info(f"   Path: {websocket.url.path}")
+    logger.info(f"   Raw query string: {websocket.url.query}")
+    logger.info(f"   Query params dict: {dict(websocket.query_params)}")
+    logger.info("=" * 70)
+
     # Extract call parameters from query string
     query_params = websocket.query_params
-    call_sid = query_params.get('call_sid', 'unknown_call_sid')
-    customer_phone = query_params.get('from_number', 'unknown')
-    business_phone = query_params.get('to_number', os.getenv("BUSINESS_PHONE", "+1234567890"))
+    call_sid = query_params.get('call_sid', 'Call-123')
+    customer_phone = query_params.get('from_number', '+16476248506')
+    business_phone = query_params.get('to_number', os.getenv("BUSINESS_PHONE", "+13433144448"))
 
-    logger.info(f"📋 Call Parameters:")
+    logger.info(f"📋 Extracted Call Parameters:")
     logger.info(f"   Call SID: {call_sid}")
     logger.info(f"   From (Customer): {customer_phone}")
     logger.info(f"   To (Business): {business_phone}")
@@ -684,6 +764,8 @@ async def websocket_endpoint(websocket: WebSocket):
 
     # Pass the conversation to the handler
     handler.conversation = conversation
+
+    logger.info("=" * 70)
 
     # Handle connection
     await handler.handle_connection()
