@@ -485,7 +485,12 @@ if __name__ == "__main__":
 
 
     async def example():
-        tts_service = TTSService(output_dir="recording")
+        #engine = "elevenlabs"
+        engine = "amazon_polly"
+        #engine = "openai_tts"
+        #engine = "gtts"
+
+        tts_service = TTSService(output_dir="recording", engine=engine)
 
         # Create and save an audio file
         file_path = await tts_service.create_file(

@@ -108,30 +108,73 @@ class InterruptibleTwilioPlayer:
 
     async def play(self, audio_bytes: bytes, language: str = 'en-US'):
         """
-        Play audio through Twilio WebSocket
+        Play audio through Twilio WebSocket with quality verification
 
         Args:
-            audio_bytes: Audio data (MP3 format from TTS)
+            audio_bytes: Audio data (PCM 8kHz 16-bit mono from ElevenLabs, or MP3 fallback)
             language: Language code for logging
         """
         self.is_playing = True
         self.should_stop = False
 
         try:
-            # Convert MP3 to mulaw 8kHz for Twilio
-            mulaw_data = await self._convert_to_mulaw(audio_bytes)
+            # Check if audio is already PCM 8kHz (from ElevenLabs pcm_8000 format)
+            # or if it's MP3 that needs conversion
+
+            # Try to detect format
+            is_pcm = False
+
+            # Simple heuristic: PCM won't have MP3 header bytes
+            # MP3 starts with 0xFF 0xFB or ID3 tag
+            if len(audio_bytes) > 4:
+                if audio_bytes[0:2] == b'\xff\xfb' or audio_bytes[0:3] == b'ID3':
+                    # It's MP3
+                    is_pcm = False
+                    logger.info("📻 Detected MP3 format - will convert")
+                else:
+                    # Assume it's PCM
+                    is_pcm = True
+                    logger.info("📻 Detected PCM format - direct conversion")
+
+            if is_pcm:
+                # Direct PCM 8kHz → mulaw (no resampling!)
+                mulaw_data = await self._convert_pcm_to_mulaw(audio_bytes)
+            else:
+                # MP3 → PCM 8kHz → mulaw (with resampling)
+                mulaw_data = await self._convert_to_mulaw(audio_bytes)
+
+            if len(mulaw_data) == 0:
+                logger.error("❌ No mulaw data to send!")
+                return
+
+            # Calculate expected playback duration
+            expected_duration = len(mulaw_data) / 8000.0
+            logger.info(f"📻 Ready to send: {len(mulaw_data)} bytes ({expected_duration:.2f}s)")
 
             # Send audio in chunks to Twilio
-            chunk_size = 160  # 20ms of audio at 8kHz
+            chunk_size = 160  # 20ms of audio at 8kHz = 160 bytes
+            total_chunks = (len(mulaw_data) + chunk_size - 1) // chunk_size
+
+            logger.info(f"📤 Sending {total_chunks} chunks...")
+
+            chunks_sent = 0
+            start_time = asyncio.get_event_loop().time()
 
             for i in range(0, len(mulaw_data), chunk_size):
                 if self.should_stop:
-                    logger.info("🛑 Audio playback interrupted!")
+                    logger.info(f"🛑 Playback interrupted after {chunks_sent}/{total_chunks} chunks")
                     # Send clear message to stop audio
                     await self._send_clear()
                     break
 
                 chunk = mulaw_data[i:i + chunk_size]
+
+                # Pad last chunk if necessary (Twilio expects consistent chunk sizes)
+                if len(chunk) < chunk_size:
+                    padding_needed = chunk_size - len(chunk)
+                    # Pad with mulaw silence (0xFF)
+                    chunk = chunk + bytes([0xFF] * padding_needed)
+                    logger.debug(f"   Padded last chunk with {padding_needed} bytes")
 
                 # Send media message to Twilio
                 message = {
@@ -142,18 +185,77 @@ class InterruptibleTwilioPlayer:
                     }
                 }
 
-                await self.websocket.send_json(message)
+                try:
+                    await self.websocket.send_json(message)
+                    chunks_sent += 1
+                except Exception as e:
+                    logger.error(f"❌ Failed to send chunk {chunks_sent}: {e}")
+                    break
 
-                # Small delay to match real-time playback (20ms chunks)
-                await asyncio.sleep(0.02)
+                # CRITICAL: Maintain real-time pacing
+                # Wait exactly 20ms between chunks to match playback speed
+                await asyncio.sleep(0.020)  # 20ms = 0.020 seconds
+
+            end_time = asyncio.get_event_loop().time()
+            actual_send_time = end_time - start_time
 
             if not self.should_stop:
-                logger.info("✅ Playback complete")
+                logger.info(f"✅ Playback complete: {chunks_sent}/{total_chunks} chunks")
+                logger.info(f"   Send time: {actual_send_time:.2f}s (expected: {expected_duration:.2f}s)")
+
+                # Check if timing was correct
+                ratio = actual_send_time / expected_duration if expected_duration > 0 else 0
+                if abs(ratio - 1.0) > 0.1:  # More than 10% off
+                    logger.warning(f"   ⚠️  Timing off: {ratio:.2f}x (should be ~1.0x)")
+                else:
+                    logger.info(f"   ✓ Timing good: {ratio:.2f}x real-time")
 
         except Exception as e:
             logger.error(f"❌ Playback error: {e}")
+            import traceback
+            traceback.print_exc()
         finally:
             self.is_playing = False
+
+    async def _convert_pcm_to_mulaw(self, pcm_data: bytes) -> bytes:
+        """
+        Convert PCM 8kHz 16-bit mono directly to mulaw (NO RESAMPLING!)
+        This is used when ElevenLabs returns pcm_8000 format
+
+        Args:
+            pcm_data: Raw PCM audio data (8kHz, 16-bit, mono)
+
+        Returns:
+            mulaw encoded audio data
+        """
+        try:
+            logger.info("🎵 Converting PCM 8kHz directly to mulaw (no resampling needed!)")
+            logger.info(f"   Input PCM: {len(pcm_data)} bytes")
+
+            # Calculate expected values
+            duration = len(pcm_data) / (8000 * 2)  # 8kHz * 2 bytes per sample
+            logger.info(f"   Duration: {duration:.3f}s")
+
+            # Convert PCM to mulaw directly
+            # PCM is already 8kHz 16-bit mono - perfect for Twilio!
+            mulaw_data = audioop.lin2ulaw(pcm_data, 2)
+
+            logger.info(f"   Output mulaw: {len(mulaw_data)} bytes")
+            logger.info(f"   Expected: {len(pcm_data) // 2} bytes")
+
+            # Verify
+            if len(mulaw_data) != len(pcm_data) // 2:
+                logger.warning(f"   ⚠️  Size mismatch! Got {len(mulaw_data)}, expected {len(pcm_data) // 2}")
+            else:
+                logger.info(f"   ✅ Size correct!")
+
+            return mulaw_data
+
+        except Exception as e:
+            logger.error(f"❌ PCM to mulaw conversion error: {e}")
+            import traceback
+            traceback.print_exc()
+            raise
 
     async def _convert_to_mulaw(self, audio_bytes: bytes) -> bytes:
         """
