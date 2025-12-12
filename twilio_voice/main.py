@@ -704,7 +704,7 @@ class TwilioWebSocketHandler:
         """
         try:
             # Add natural pause prefix
-            text_with_pause = "... sure! " + text
+            text_with_pause =  text
 
             # Synthesize with quality logging
             logger.info("⏳ Synthesizing AI response...")
