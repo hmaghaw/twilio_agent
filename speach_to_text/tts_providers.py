@@ -80,7 +80,7 @@ class OpenAITTS(BaseTTSProvider):
                 model=self.model,
                 voice=voice,
                 input=text,
-                format=output_format
+                response_format=output_format
             )
 
             # Return audio bytes

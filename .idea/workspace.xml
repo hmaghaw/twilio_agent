@@ -7,7 +7,6 @@
     <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Generate files in different formats and understand the paremeters">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/audio_diagnostics/tts_generator.py" beforeDir="false" afterPath="$PROJECT_DIR$/audio_diagnostics/tts_generator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/speach_to_text/tts_providers.py" beforeDir="false" afterPath="$PROJECT_DIR$/speach_to_text/tts_providers.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -100,7 +99,7 @@
     "Python.stt_factory.executor": "Run",
     "Python.test_businesses.executor": "Run",
     "Python.try_tts.executor": "Run",
-    "Python.tts_generator.executor": "Run",
+    "Python.tts_generator.executor": "Debug",
     "Python.twilio_voice_bot (1).executor": "Debug",
     "Python.twilio_voice_bot.executor": "Run",
     "Python.utility (1).executor": "Run",
@@ -463,15 +462,7 @@
       <workItem from="1761740851532" duration="66632000" />
       <workItem from="1765122749729" duration="45534000" />
       <workItem from="1765372687933" duration="5202000" />
-      <workItem from="1765377993183" duration="67490000" />
-    </task>
-    <task id="LOCAL-00231" summary="Handle Multiple Items in a more effecient way">
-      <option name="closed" value="true" />
-      <created>1761775218334</created>
-      <option name="number" value="00231" />
-      <option name="presentableId" value="LOCAL-00231" />
-      <option name="project" value="LOCAL" />
-      <updated>1761775218334</updated>
+      <workItem from="1765377993183" duration="68821000" />
     </task>
     <task id="LOCAL-00232" summary="Ask one question at a time">
       <option name="closed" value="true" />
@@ -857,7 +848,15 @@
       <option name="project" value="LOCAL" />
       <updated>1765503740906</updated>
     </task>
-    <option name="localTasksCounter" value="280" />
+    <task id="LOCAL-00280" summary="Generate files in different formats and understand the paremeters">
+      <option name="closed" value="true" />
+      <created>1765552354633</created>
+      <option name="number" value="00280" />
+      <option name="presentableId" value="LOCAL-00280" />
+      <option name="project" value="LOCAL" />
+      <updated>1765552354633</updated>
+    </task>
+    <option name="localTasksCounter" value="281" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -1057,7 +1056,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/audio_diagnostics/tts_generator.py</url>
-          <line>549</line>
+          <line>560</line>
           <option name="timeStamp" value="698" />
         </line-breakpoint>
       </breakpoints>
@@ -1121,7 +1120,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$gemini_cli.coverage" NAME="gemini_cli Coverage Results" MODIFIED="1764689893610" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$conversation.coverage" NAME="conversation Coverage Results" MODIFIED="1762434898103" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
     <SUITE FILE_PATH="coverage/windsurf_01$conversation_manager__1_.coverage" NAME="conversation_manager (1) Coverage Results" MODIFIED="1752248519118" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/conversation_manager" />
-    <SUITE FILE_PATH="coverage/windsurf_01$tts_generator.coverage" NAME="tts_generator Coverage Results" MODIFIED="1765552247399" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/audio_diagnostics" />
+    <SUITE FILE_PATH="coverage/windsurf_01$tts_generator.coverage" NAME="tts_generator Coverage Results" MODIFIED="1765553371747" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/audio_diagnostics" />
     <SUITE FILE_PATH="coverage/windsurf_01$cache.coverage" NAME="cache Coverage Results" MODIFIED="1764341998646" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$podcast.coverage" NAME="podcast Coverage Results" MODIFIED="1764335549719" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$api_demo.coverage" NAME="api_demo Coverage Results" MODIFIED="1749576376674" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />

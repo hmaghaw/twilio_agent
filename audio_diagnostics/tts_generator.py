@@ -517,19 +517,30 @@ class TTSService:
         return output_path
 
     def mp3_to_twilio_pcm(self, mp3_bytes, output_path="audio_diagnostics/recording/converted.wav"):
-        # Step 1: decode
+        # Decode
         audio = AudioSegment.from_file(io.BytesIO(mp3_bytes), format="mp3")
-        # Step 2–4: mono, resample, 16-bit
-        audio = audio.set_channels(1).set_frame_rate(8000).set_sample_width(2)
-        # Step 5: normalize to −16 dBFS
-        change = -16.0 - audio.dBFS
+
+        # Convert to mono first (preserves more information)
+        audio = audio.set_channels(1)
+
+        # Normalize BEFORE resampling for better dynamics
+        # -14 dBFS gives more headroom, -16 is safer for preventing clipping
+        target_dBFS = -14.0  # Try -14 to -16 range
+        change = target_dBFS - audio.dBFS
         audio = audio.apply_gain(change)
+
+        # Apply high-pass filter to remove rumble/noise below speech range
+        # Then resample with enhanced quality
         audio.export(output_path, format="wav", parameters=[
-        "-af", "equalizer=f=3200:t=q:w=1:g=3,equalizer=f=6000:t=q:w=2:g=3,aresample=resampler=soxr:precision=28",
-        "-ar", "8000", "-ac", "1", "-acodec", "pcm_s16le"
-    ])
-        # Step 6: output
-        return audio.raw_data
+    "-af", "highpass=f=100,equalizer=f=3000:t=q:w=1:g=4",
+    "-ar", "8000",
+    "-ac", "1",
+    "-acodec", "pcm_s16le"
+])
+
+        # Re-import to get raw_data at correct sample rate
+        processed = AudioSegment.from_wav(output_path)
+        return processed.raw_data
 
 # Example usage
 if __name__ == "__main__":
@@ -538,7 +549,7 @@ if __name__ == "__main__":
 
     async def example():
         engines = ["elevenlabs", "amazon_polly", "openai_tts", "gtts"]
-        engine=engines[0]
+        engine=engines[2]
         output_format = ""
         text = "Thank you for calling masrawy. How can I help you today?"
         tts_service = TTSService(output_dir="recording", engine=engine)
@@ -547,7 +558,7 @@ if __name__ == "__main__":
         #output_format = "pcm_8000"
         #output_format = "pcm_16000"
         # First get the audio bytes from the TTS provider
-        audio_bytes = await tts_service.tts.synthesize(text=text, output_format=output_format)
+        audio_bytes = await tts_service.tts.synthesize(text=text)
         if 'pcm' in output_format:
             tts_service.convert_to_wav(audio_bytes, engine, output_format, frame_rate=24000)
         else:
