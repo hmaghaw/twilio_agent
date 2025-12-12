@@ -31,7 +31,7 @@ from dotenv import load_dotenv
 from speach_to_text.stt_factory import get_stt_provider
 from speach_to_text.tts_factory import get_tts_provider
 from conversation_manager.conversation_manager import ConversationManager
-
+from pydub import AudioSegment
 # Load environment variables
 load_dotenv()
 
@@ -152,7 +152,7 @@ class InterruptibleTwilioPlayer:
             logger.info(f"📻 Ready to send: {len(mulaw_data)} bytes ({expected_duration:.2f}s)")
 
             # Send audio in chunks to Twilio
-            chunk_size = 160  # 20ms of audio at 8kHz = 160 bytes
+            chunk_size = 800  # 20ms of audio at 8kHz = 160 bytes
             total_chunks = (len(mulaw_data) + chunk_size - 1) // chunk_size
 
             logger.info(f"📤 Sending {total_chunks} chunks...")
@@ -669,6 +669,32 @@ class TwilioWebSocketHandler:
             if os.path.exists(temp_path):
                 os.unlink(temp_path)
 
+    def mp3_to_twilio_pcm(self, mp3_bytes, output_path="converted.wav"):
+        # Decode
+        audio = AudioSegment.from_file(io.BytesIO(mp3_bytes), format="mp3")
+
+        # Convert to mono first (preserves more information)
+        audio = audio.set_channels(1)
+
+        # Normalize BEFORE resampling for better dynamics
+        # -14 dBFS gives more headroom, -16 is safer for preventing clipping
+        target_dBFS = -14.0  # Try -14 to -16 range
+        change = target_dBFS - audio.dBFS
+        audio = audio.apply_gain(change)
+
+        # Apply high-pass filter to remove rumble/noise below speech range
+        # Then resample with enhanced quality
+        audio.export(output_path, format="wav", parameters=[
+            "-af", "highpass=f=100,equalizer=f=3000:t=q:w=1:g=4",
+            "-ar", "8000",
+            "-ac", "1",
+            "-acodec", "pcm_s16le"
+        ])
+
+        # Re-import to get raw_data at correct sample rate
+        processed = AudioSegment.from_wav(output_path)
+        return processed.raw_data
+
     async def _speak_response(self, text: str):
         """
         Synthesize and play AI response with optimized quality
@@ -684,11 +710,11 @@ class TwilioWebSocketHandler:
             logger.info("⏳ Synthesizing AI response...")
             logger.info(f"   Text length: {len(text_with_pause)} chars")
 
-            audio_bytes = await self.tts.synthesize(
+            mp3_audio_bytes = await self.tts.synthesize(
                 text=text_with_pause,
                 language=self.language
             )
-
+            audio_bytes = self.mp3_to_twilio_pcm(mp3_audio_bytes)
             logger.info(f"✅ Synthesized {len(audio_bytes)} bytes")
             logger.info(f"   Rate: {len(audio_bytes) / len(text_with_pause):.1f} bytes/char")
 
@@ -712,7 +738,7 @@ class TwilioWebSocketHandler:
                 return
 
             # Get first message from conversation
-            first_message = "... sure! " + self.conversation.first_message()
+            first_message = self.conversation.first_message()
 
             logger.info(f"👋 Sending greeting: {first_message}")
 
