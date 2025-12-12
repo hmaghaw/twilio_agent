@@ -19,21 +19,19 @@ class BaseTTSProvider:
     async def synthesize(
         self,
         text: str,
-        output_path: Optional[str] = None,
         voice: Optional[str] = None,
         language: str = 'en-US'
-    ) -> Union[bytes, str]:
+    ) -> bytes:
         """
         Synthesize text to speech
 
         Args:
             text: Text to convert to speech
-            output_path: Optional path to save audio file
             voice: Voice ID/name to use
             language: Language code
 
         Returns:
-            Audio bytes if no output_path, otherwise path to saved file
+            Audio bytes of the synthesized speech
         """
         raise NotImplementedError
 
@@ -64,10 +62,9 @@ class OpenAITTS(BaseTTSProvider):
     async def synthesize(
         self,
         text: str,
-        output_path: Optional[str] = None,
         voice: Optional[str] = None,
         language: str = 'en-US'
-    ) -> Union[bytes, str]:
+    ) -> bytes:
         """
         Synthesize with OpenAI TTS
 
@@ -83,16 +80,8 @@ class OpenAITTS(BaseTTSProvider):
                 input=text
             )
 
-            # Get audio bytes
-            audio_bytes = response.content
-
-            if output_path:
-                # Save to file
-                with open(output_path, 'wb') as f:
-                    f.write(audio_bytes)
-                return output_path
-            else:
-                return audio_bytes
+            # Return audio bytes
+            return response.content
 
         except Exception as e:
             logger.error(f"❌ OpenAI TTS error: {e}")
@@ -132,10 +121,9 @@ class ElevenLabsTTS(BaseTTSProvider):
     async def synthesize(
         self,
         text: str,
-        output_path: Optional[str] = None,
         voice: Optional[str] = None,
         language: str = 'en-US'
-    ) -> Union[bytes, str]:
+    ) -> bytes:
         """
         Synthesize with ElevenLabs
 
@@ -158,16 +146,8 @@ class ElevenLabsTTS(BaseTTSProvider):
                 model_id=self.model
             )
 
-            # Convert generator to bytes
-            audio_bytes = b''.join(audio_generator)
-
-            if output_path:
-                # Save to file
-                with open(output_path, 'wb') as f:
-                    f.write(audio_bytes)
-                return output_path
-            else:
-                return audio_bytes
+            # Convert generator to bytes and return
+            return b''.join(audio_generator)
 
         except Exception as e:
             logger.error(f"❌ ElevenLabs TTS error: {e}")
@@ -237,10 +217,9 @@ class GoogleTTS(BaseTTSProvider):
     async def synthesize(
         self,
         text: str,
-        output_path: Optional[str] = None,
         voice: Optional[str] = None,
         language: str = 'en-US'
-    ) -> Union[bytes, str]:
+    ) -> bytes:
         """Synthesize with Google Cloud TTS"""
 
         # Set voice
@@ -275,14 +254,7 @@ class GoogleTTS(BaseTTSProvider):
                 audio_config=audio_config
             )
 
-            audio_bytes = response.audio_content
-
-            if output_path:
-                with open(output_path, 'wb') as f:
-                    f.write(audio_bytes)
-                return output_path
-            else:
-                return audio_bytes
+            return response.audio_content
 
         except Exception as e:
             logger.error(f"❌ Google TTS error: {e}")
@@ -330,10 +302,9 @@ class AmazonPollyTTS(BaseTTSProvider):
     async def synthesize(
         self,
         text: str,
-        output_path: Optional[str] = None,
         voice: Optional[str] = None,
         language: str = 'en-US'
-    ) -> Union[bytes, str]:
+    ) -> bytes:
         """Synthesize with Amazon Polly"""
 
         if not voice:
@@ -355,15 +326,8 @@ class AmazonPollyTTS(BaseTTSProvider):
                 VoiceId=voice
             )
 
-            # Read audio stream
-            audio_bytes = response['AudioStream'].read()
-
-            if output_path:
-                with open(output_path, 'wb') as f:
-                    f.write(audio_bytes)
-                return output_path
-            else:
-                return audio_bytes
+            # Read and return audio stream
+            return response['AudioStream'].read()
 
         except Exception as e:
             logger.error(f"❌ Amazon Polly error: {e}")
@@ -416,36 +380,36 @@ class DeepgramTTS(BaseTTSProvider):
     async def synthesize(
         self,
         text: str,
-        output_path: Optional[str] = None,
         voice: Optional[str] = None,
         language: str = 'en-US'
-    ) -> Union[bytes, str]:
+    ) -> bytes:
         """Synthesize with Deepgram TTS"""
 
         if not voice:
             voice = os.getenv('DEEPGRAM_TTS_VOICE', 'aura-asteria-en')
 
         try:
-            # Prepare options
+            # Generate speech to a temporary file
+            temp_file = 'temp_audio.mp3'
             options = {
                 'text': text,
                 'model': voice
             }
 
-            # Generate speech
-            response = self.client.speak.v('1').save(
-                output_path if output_path else 'temp_audio.mp3',
-                options
-            )
+            # Generate speech to temp file
+            self.client.speak.v('1').save(temp_file, options)
 
-            if output_path:
-                return output_path
-            else:
-                # Read temp file and return bytes
-                with open('temp_audio.mp3', 'rb') as f:
-                    audio_bytes = f.read()
-                os.remove('temp_audio.mp3')
-                return audio_bytes
+            # Read and return the audio data
+            with open(temp_file, 'rb') as f:
+                audio_bytes = f.read()
+            
+            # Clean up temp file
+            try:
+                os.remove(temp_file)
+            except Exception as e:
+                logger.warning(f"Warning: Could not remove temp file {temp_file}: {e}")
+            
+            return audio_bytes
 
         except Exception as e:
             logger.error(f"❌ Deepgram TTS error: {e}")
@@ -491,10 +455,9 @@ class gTTS_Provider(BaseTTSProvider):
     async def synthesize(
         self,
         text: str,
-        output_path: Optional[str] = None,
         voice: Optional[str] = None,
         language: str = 'en-US'
-    ) -> Union[bytes, str]:
+    ) -> bytes:
         """Synthesize with gTTS (free)"""
 
         # Extract language code (en-US -> en)
@@ -503,18 +466,13 @@ class gTTS_Provider(BaseTTSProvider):
         try:
             # Generate speech
             tts = self.gTTS(text=text, lang=lang_code, slow=False)
-
-            if output_path:
-                # Save to file
-                await asyncio.to_thread(tts.save, output_path)
-                return output_path
-            else:
-                # Save to BytesIO and return
-                from io import BytesIO
-                fp = BytesIO()
-                await asyncio.to_thread(tts.write_to_fp, fp)
-                fp.seek(0)
-                return fp.read()
+            
+            # Save to BytesIO and return
+            from io import BytesIO
+            fp = BytesIO()
+            await asyncio.to_thread(tts.write_to_fp, fp)
+            fp.seek(0)
+            return fp.read()
 
         except Exception as e:
             logger.error(f"❌ gTTS error: {e}")

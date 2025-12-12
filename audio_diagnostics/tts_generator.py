@@ -398,43 +398,64 @@ class TTSService:
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.tts = TTSFactory.create(engine)
 
-    async def create_file(
+    def save_audio_to_file(
             self,
-            text: str,
-            file_type: str = "mp3",
-            voice: Optional[str] = None,
-            language: str = 'en-US'
+            audio_bytes: bytes,
+            file_type: str = "mp3"
     ) -> str:
         """
-        Convert text to speech and save to a file.
+        Save audio bytes to a file with the specified format.
 
         Args:
-            text: Text to convert to speech
-            file_type: Output file type (e.g., 'mp3', 'wav')
-            voice: Voice ID/name to use (provider-specific)
-            language: Language code (e.g., 'en-US', 'ar-SA')
+            audio_bytes: Raw audio data
+            file_type: Output file type (e.g., 'mp3', 'wav', 'pcm')
 
         Returns:
-            Path to the generated audio file
+            Path to the saved audio file
         """
-        # Generate a filename based on text content and timestamp
         from datetime import datetime
         import hashlib
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        text_hash = hashlib.md5(text.encode()).hexdigest()[:8]
+        text_hash = hashlib.md5(audio_bytes).hexdigest()[:8]
         filename = f"tts_{timestamp}_{text_hash}.{file_type.lstrip('.')}"
         output_path = str(self.output_dir / filename)
 
-        # Use the TTS provider to generate speech
-        await self.tts.synthesize(
-            text=text,
-            output_path=output_path,
-            voice=voice,
-            language=language
-        )
+        try:
+            with open(output_path, 'wb') as f:
+                f.write(audio_bytes)
+            return output_path
+        except Exception as e:
+            raise IOError(f"Failed to save audio to {output_path}: {str(e)}")
 
-        return output_path
+    def convert_audio_format(self, audio_bytes: bytes, file_type: str = "mp3"):
+        if file_type.lower() != 'mp3':
+            from pydub import AudioSegment
+            from io import BytesIO
+
+            # Load the audio (assuming it's in mp3 format from the TTS)
+            audio = AudioSegment.from_mp3(BytesIO(audio_bytes))
+
+            # Convert to the desired format
+            output = BytesIO()
+            if file_type.lower() == 'wav':
+                audio.export(output, format='wav')
+            elif file_type.lower() == 'pcm':
+                # For raw PCM, we need to specify the format
+                audio = audio.set_frame_rate(8000).set_channels(1).set_sample_width(2)
+                output = audio.raw_data
+            elif file_type.lower() == 'raw':
+                # Raw audio data
+                output = audio.raw_data
+            else:
+                # For other formats, try to export directly
+                audio.export(output, format=file_type.lower())
+
+            if isinstance(output, BytesIO):
+                output.seek(0)
+                audio_bytes = output.read()
+
+        return audio_bytes
 
     async def play_voice(
             self,
@@ -453,7 +474,6 @@ class TTSService:
         # Generate speech in memory
         audio_data = await self.tts.synthesize(
             text=text,
-            output_path=None,  # Get audio data in memory
             voice=voice,
             language=language
         )
@@ -485,18 +505,17 @@ if __name__ == "__main__":
 
 
     async def example():
-        #engine = "elevenlabs"
-        engine = "amazon_polly"
-        #engine = "openai_tts"
-        #engine = "gtts"
+        engines = ["elevenlabs", "amazon_polly", "openai_tts", "gtts"]
 
-        tts_service = TTSService(output_dir="recording", engine=engine)
+        text = "Hello, this is a test of the text-to-speech service."
+        tts_service = TTSService(output_dir="recording", engine=engines[3])
 
+        # First get the audio bytes from the TTS provider
+        audio_bytes = await tts_service.tts.synthesize(text=text)
+        Update_audio_bytes = tts_service.convert_audio_format(audio_bytes, file_type="mp3")
+        file_path = tts_service.save_audio_to_file(Update_audio_bytes, file_type="mp3")
         # Create and save an audio file
-        file_path = await tts_service.create_file(
-            "Hello, this is a test of the text-to-speech service.",
-            file_type="mp3"
-        )
+
         print(f"Audio file created at: {file_path}")
 
         # Play audio directly
