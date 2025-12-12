@@ -398,9 +398,21 @@ class TTSService:
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.tts = TTSFactory.create(engine)
 
+    def create_file_path(self, audio_bytes,engine, output_format, file_type):
+        from datetime import datetime
+        import hashlib
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        text_hash = hashlib.md5(audio_bytes).hexdigest()[:8]
+        filename = f"tts_{engine}_{output_format}_{timestamp}_{text_hash}.{file_type.lstrip('.')}"
+        output_path = str(self.output_dir / filename)
+        return output_path
+
     def save_audio_to_file(
             self,
             audio_bytes: bytes,
+            engine,
+            output_format,
             file_type: str = "mp3"
     ) -> str:
         """
@@ -413,13 +425,7 @@ class TTSService:
         Returns:
             Path to the saved audio file
         """
-        from datetime import datetime
-        import hashlib
-
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        text_hash = hashlib.md5(audio_bytes).hexdigest()[:8]
-        filename = f"tts_{timestamp}_{text_hash}.{file_type.lstrip('.')}"
-        output_path = str(self.output_dir / filename)
+        output_path = self.create_file_path(audio_bytes,engine, output_format, file_type)
 
         try:
             with open(output_path, 'wb') as f:
@@ -498,6 +504,32 @@ class TTSService:
                 "Install with: pip install sounddevice soundfile"
             )
 
+    def convert_to_wav(self, audio_bytes, engine, output_format, frame_rate=8000):
+        audio = AudioSegment(
+            data=audio_bytes,
+            sample_width=2,  # 16-bit = 2 bytes per sample
+            frame_rate=frame_rate,  # 8 kHz = 8000 samples/sec
+            channels=1  # mono
+        )
+        output_path = self.create_file_path(audio_bytes, engine, output_format, "wav")
+
+        audio.export(output_path, format="wav")
+        return output_path
+
+    def mp3_to_twilio_pcm(self, mp3_bytes, output_path="audio_diagnostics/recording/converted.wav"):
+        # Step 1: decode
+        audio = AudioSegment.from_file(io.BytesIO(mp3_bytes), format="mp3")
+        # Step 2–4: mono, resample, 16-bit
+        audio = audio.set_channels(1).set_frame_rate(8000).set_sample_width(2)
+        # Step 5: normalize to −16 dBFS
+        change = -16.0 - audio.dBFS
+        audio = audio.apply_gain(change)
+        audio.export(output_path, format="wav", parameters=[
+        "-af", "equalizer=f=3200:t=q:w=1:g=3,equalizer=f=6000:t=q:w=2:g=3,aresample=resampler=soxr:precision=28",
+        "-ar", "8000", "-ac", "1", "-acodec", "pcm_s16le"
+    ])
+        # Step 6: output
+        return audio.raw_data
 
 # Example usage
 if __name__ == "__main__":
@@ -506,21 +538,34 @@ if __name__ == "__main__":
 
     async def example():
         engines = ["elevenlabs", "amazon_polly", "openai_tts", "gtts"]
-
-        text = "Hello, this is a test of the text-to-speech service."
-        tts_service = TTSService(output_dir="recording", engine=engines[3])
-
+        engine=engines[0]
+        output_format = ""
+        text = "Thank you for calling masrawy. How can I help you today?"
+        tts_service = TTSService(output_dir="recording", engine=engine)
+        output_format = "mp3_22050_32"
+        #output_format = "mp3_44100_192"
+        #output_format = "pcm_8000"
+        #output_format = "pcm_16000"
         # First get the audio bytes from the TTS provider
-        audio_bytes = await tts_service.tts.synthesize(text=text)
-        Update_audio_bytes = tts_service.convert_audio_format(audio_bytes, file_type="mp3")
-        file_path = tts_service.save_audio_to_file(Update_audio_bytes, file_type="mp3")
-        # Create and save an audio file
+        audio_bytes = await tts_service.tts.synthesize(text=text, output_format=output_format)
+        if 'pcm' in output_format:
+            tts_service.convert_to_wav(audio_bytes, engine, output_format, frame_rate=24000)
+        else:
+            file_path = tts_service.save_audio_to_file(audio_bytes, engine, output_format, file_type="mp3")
+            wav_file_path = tts_service.create_file_path(audio_bytes, engine, output_format, file_type="wav")
+            tts_service.mp3_to_twilio_pcm(audio_bytes, wav_file_path)
 
         print(f"Audio file created at: {file_path}")
 
-        # Play audio directly
-        await tts_service.play_voice("This is a test of audio playback.")
-
+        # Update_audio_bytes = tts_service.convert_audio_format(audio_bytes, file_type="mp3")
+        # file_path = tts_service.save_audio_to_file(Update_audio_bytes, file_type="mp3")
+        # # Create and save an audio file
+        #
+        # print(f"Audio file created at: {file_path}")
+        #
+        # # Play audio directly
+        # await tts_service.play_voice("This is a test of audio playback.")
+        #
         await trywith_file(file_path)
 
     asyncio.run(example())
