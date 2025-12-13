@@ -353,7 +353,6 @@ class TwilioWebSocketHandler:
 
         # Speech detection
         self.silence_threshold = 100  # RMS threshold for silence
-        self.interruption_threshold = 200  # Higher threshold during playback
         self.silence_duration = 1.5  # Seconds of silence before transcribing
         self.min_audio_length = 0.5  # Minimum audio length in seconds
 
@@ -368,6 +367,14 @@ class TwilioWebSocketHandler:
         # Interruption handling
         self.last_interruption_time = None
         self.interruption_cooldown = 0.3  # Prevent multiple rapid interruptions
+
+        # Interruption handling - require sustained speech
+        self.interruption_start_time = None  # When potential interruption started
+        self.interruption_threshold = 300  # Higher threshold during playback
+        self.interruption_min_duration = 0.4  # Require 400ms of sustained speech
+        self.interruption_cooldown_period = 0.8  # Don't interrupt in first 0.8s of AI
+        self.playback_start_time = None
+
 
         self.current_playback_task = None
         # Processing state
@@ -503,15 +510,6 @@ class TwilioWebSocketHandler:
             # Check if AI is speaking
             ai_is_speaking = self.audio_player and self.audio_player.is_playing
 
-            # 🔍 LOG INSTANCE INFO
-            if self.audio_player:
-                logger.info(f"🔍 [MEDIA] audio_player exists: id={id(self.audio_player)}, is_playing={self.audio_player.is_playing}")
-
-            # 🔍 LOG EVERY MEDIA PACKET WHEN AI IS SUPPOSEDLY SPEAKING
-            if ai_is_speaking:
-                logger.info(f"🔍 [MEDIA] AI speaking | RMS: {rms:>4} | Threshold: {self.interruption_threshold} | is_playing: {self.audio_player.is_playing}")
-
-
             current_threshold = (
                 self.interruption_threshold if ai_is_speaking
                 else self.silence_threshold
@@ -520,46 +518,53 @@ class TwilioWebSocketHandler:
             if rms > current_threshold:
                 # User is speaking
 
-                logger.info(f"🗣️  [MEDIA] User speech detected | RMS: {rms} | AI speaking: {ai_is_speaking}")
-
                 if ai_is_speaking:
-                    logger.info("=" * 80)
-                    logger.info("⚠️  ⚠️  ⚠️  INTERRUPTION DETECTED! ⚠️  ⚠️  ⚠️")
-                    logger.info(f"   Current time: {current_time}")
-                    logger.info(f"   RMS: {rms} > Threshold: {current_threshold}")
-                    logger.info(f"   audio_player: {self.audio_player}")
-                    logger.info(
-                        f"   audio_player.is_playing: {self.audio_player.is_playing if self.audio_player else 'N/A'}")
-                    logger.info(
-                        f"   audio_player.should_stop (before): {self.audio_player.should_stop if self.audio_player else 'N/A'}")
-                    logger.info(
-                        f"   audio_player.playback_task: {self.audio_player.playback_task if self.audio_player else 'N/A'}")
-                    logger.info("=" * 80)
+                    # Check cooldown period (don't interrupt immediately after AI starts)
+                    if self.playback_start_time:
+                        elapsed = current_time - self.playback_start_time
+                        if elapsed < self.interruption_cooldown_period:
+                            logger.debug(f"   In cooldown: {elapsed:.2f}s < {self.interruption_cooldown_period}s")
+                            return
 
-                    try:
-                        # CRITICAL: Stop the AI immediately
-                        self.audio_player.stop()
+                    # Start tracking interruption duration
+                    if self.interruption_start_time is None:
+                        self.interruption_start_time = current_time
+                        logger.debug(f"   Potential interruption started...")
+                        return
 
-                        logger.info(f"   ✅ stop() called")
-                        logger.info(f"   audio_player.should_stop (after): {self.audio_player.should_stop}")
+                    # Check if we've had sustained speech long enough
+                    interruption_duration = current_time - self.interruption_start_time
 
-                        # Wait a bit for the stop to take effect
-                        await asyncio.sleep(0.1)
+                    if interruption_duration >= self.interruption_min_duration:
+                        # Sustained speech confirmed - INTERRUPT!
+                        logger.info(f"⚠️ INTERRUPTION CONFIRMED! ({interruption_duration:.2f}s of sustained speech)")
 
-                        # Clear all buffers
-                        self.audio_buffer.clear()
-                        self.silence_start = None
-                        self.is_speaking = False
+                        # Reset tracking
+                        self.interruption_start_time = None
 
-                        logger.info("✅ AI stopped, buffers cleared, ready for user input")
-                        logger.info("=" * 80)
-                    except Exception as e:
-                        logger.error(f"❌ Error during interruption: {e}")
-                        import traceback
-                        traceback.print_exc()
+                        try:
+                            # Stop the AI
+                            self.audio_player.stop()
+                            await asyncio.sleep(0.1)
 
-                    # Don't add this chunk - start fresh
-                    return
+                            # Clear buffers
+                            self.audio_buffer.clear()
+                            self.silence_start = None
+                            self.is_speaking = False
+
+                            logger.info("✅ AI stopped, buffers cleared, ready for user input")
+                        except Exception as e:
+                            logger.error(f"❌ Error during interruption: {e}")
+                            import traceback
+                            traceback.print_exc()
+
+                        # Don't add this chunk - start fresh
+                        return
+                    else:
+                        # Still building up to minimum duration
+                        logger.debug(
+                            f"   Interruption building: {interruption_duration:.2f}s / {self.interruption_min_duration}s")
+                        return
 
                 if not self.is_speaking:
                     logger.info("🗣️  Speaking detected...")
@@ -571,7 +576,12 @@ class TwilioWebSocketHandler:
             else:
                 # Silence detected
 
-                # ⚠️ CRITICAL: Only buffer audio if AI is NOT speaking
+                # Reset interruption tracking if silence during AI speech
+                if ai_is_speaking and self.interruption_start_time is not None:
+                    logger.debug(f"   Interruption cancelled (returned to silence)")
+                    self.interruption_start_time = None
+
+                # Only buffer audio if AI is NOT speaking
                 if self.is_speaking and not ai_is_speaking:
                     self.audio_buffer.add_mulaw_chunk(audio_data)
 
@@ -753,17 +763,18 @@ class TwilioWebSocketHandler:
             # Play through Twilio (can be interrupted)
             logger.info("🔊 Playing AI response (INTERRUPTIBLE)...")
 
-            # ✅ CRITICAL FIX: Just create the task, DON'T await it
-            # This allows _handle_media() to run concurrently
+            # Track when playback starts for cooldown
+            self.playback_start_time = asyncio.get_event_loop().time()
+
+            # Reset interruption tracking
+            self.interruption_start_time = None
+
+            # Create background task
             playback_task = asyncio.create_task(
                 self.audio_player.play(audio_bytes, self.language)
             )
 
-            # Store the task
             self.current_playback_task = playback_task
-
-            # ⚠️ DON'T AWAIT HERE - let it run in background!
-            # The task will complete on its own while _handle_media() continues to run
 
         except Exception as e:
             logger.error(f"❌ Error in _speak_response: {e}")
