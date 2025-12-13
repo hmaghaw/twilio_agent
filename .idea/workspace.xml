@@ -4,9 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Generate files in different formats and understand the paremeters">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Remove unnecessary padding">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/audio_diagnostics/tts_generator.py" beforeDir="false" afterPath="$PROJECT_DIR$/audio_diagnostics/tts_generator.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -142,7 +141,7 @@
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\speach_to_text" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.tts_generator">
+  <component name="RunManager" selected="Python.main">
     <configuration default="true" type="docker-deploy" factoryName="docker-compose.yml" temporary="true">
       <deployment type="docker-compose.yml">
         <settings />
@@ -374,8 +373,8 @@
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Python.tts_generator" />
         <item itemvalue="Python.main" />
+        <item itemvalue="Python.tts_generator" />
         <item itemvalue="Python.audio_simulator - generate" />
         <item itemvalue="Python.comprehensive_audio" />
         <item itemvalue="Python tests.Python tests in C:/Users/HanyE/PycharmProjects/windsurf-01/audio_diagnostics/comprehensive_audio.py" />
@@ -462,31 +461,7 @@
       <workItem from="1761740851532" duration="66632000" />
       <workItem from="1765122749729" duration="45534000" />
       <workItem from="1765372687933" duration="5202000" />
-      <workItem from="1765377993183" duration="68821000" />
-    </task>
-    <task id="LOCAL-00232" summary="Ask one question at a time">
-      <option name="closed" value="true" />
-      <created>1761780663390</created>
-      <option name="number" value="00232" />
-      <option name="presentableId" value="LOCAL-00232" />
-      <option name="project" value="LOCAL" />
-      <updated>1761780663390</updated>
-    </task>
-    <task id="LOCAL-00233" summary="A better move towards less confirmation">
-      <option name="closed" value="true" />
-      <created>1761861534936</created>
-      <option name="number" value="00233" />
-      <option name="presentableId" value="LOCAL-00233" />
-      <option name="project" value="LOCAL" />
-      <updated>1761861534936</updated>
-    </task>
-    <task id="LOCAL-00234" summary="Over Summarizing almost done">
-      <option name="closed" value="true" />
-      <created>1761862777592</created>
-      <option name="number" value="00234" />
-      <option name="presentableId" value="LOCAL-00234" />
-      <option name="project" value="LOCAL" />
-      <updated>1761862777592</updated>
+      <workItem from="1765377993183" duration="79485000" />
     </task>
     <task id="LOCAL-00235" summary="Revert To Auto Bilingual">
       <option name="closed" value="true" />
@@ -856,7 +831,31 @@
       <option name="project" value="LOCAL" />
       <updated>1765552354633</updated>
     </task>
-    <option name="localTasksCounter" value="281" />
+    <task id="LOCAL-00281" summary="All engines create mp3 and it is converted to wav">
+      <option name="closed" value="true" />
+      <created>1765553914407</created>
+      <option name="number" value="00281" />
+      <option name="presentableId" value="LOCAL-00281" />
+      <option name="project" value="LOCAL" />
+      <updated>1765553914407</updated>
+    </task>
+    <task id="LOCAL-00282" summary="A working version of the WS">
+      <option name="closed" value="true" />
+      <created>1765581478992</created>
+      <option name="number" value="00282" />
+      <option name="presentableId" value="LOCAL-00282" />
+      <option name="project" value="LOCAL" />
+      <updated>1765581478992</updated>
+    </task>
+    <task id="LOCAL-00283" summary="Remove unnecessary padding">
+      <option name="closed" value="true" />
+      <created>1765582180872</created>
+      <option name="number" value="00283" />
+      <option name="presentableId" value="LOCAL-00283" />
+      <option name="project" value="LOCAL" />
+      <updated>1765582180874</updated>
+    </task>
+    <option name="localTasksCounter" value="284" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -874,9 +873,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Add test STT with all providers" />
-    <MESSAGE value="Befor fixing ElevenLabs" />
-    <MESSAGE value="testing the different STT" />
     <MESSAGE value="STT engine" />
     <MESSAGE value="STT engine factory" />
     <MESSAGE value="Add simulator to the call" />
@@ -899,7 +895,10 @@
     <MESSAGE value="Add some debugging info" />
     <MESSAGE value="Allow PCM direct format" />
     <MESSAGE value="Generate files in different formats and understand the paremeters" />
-    <option name="LAST_COMMIT_MESSAGE" value="Generate files in different formats and understand the paremeters" />
+    <MESSAGE value="All engines create mp3 and it is converted to wav" />
+    <MESSAGE value="A working version of the WS" />
+    <MESSAGE value="Remove unnecessary padding" />
+    <option name="LAST_COMMIT_MESSAGE" value="Remove unnecessary padding" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -981,7 +980,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>752</line>
+          <line>778</line>
           <option name="timeStamp" value="638" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -1021,7 +1020,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>921</line>
+          <line>947</line>
           <option name="timeStamp" value="682" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -1058,6 +1057,31 @@
           <url>file://$PROJECT_DIR$/audio_diagnostics/tts_generator.py</url>
           <line>560</line>
           <option name="timeStamp" value="698" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
+          <line>712</line>
+          <option name="timeStamp" value="704" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/speach_to_text/tts_providers.py</url>
+          <line>479</line>
+          <option name="timeStamp" value="705" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/audio_diagnostics/tts_generator.py</url>
+          <line>564</line>
+          <option name="timeStamp" value="706" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/audio_diagnostics/tts_generator.py</url>
+          <line>566</line>
+          <option name="timeStamp" value="707" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
+          <line>673</line>
+          <option name="timeStamp" value="708" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -1120,7 +1144,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$gemini_cli.coverage" NAME="gemini_cli Coverage Results" MODIFIED="1764689893610" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$conversation.coverage" NAME="conversation Coverage Results" MODIFIED="1762434898103" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
     <SUITE FILE_PATH="coverage/windsurf_01$conversation_manager__1_.coverage" NAME="conversation_manager (1) Coverage Results" MODIFIED="1752248519118" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/conversation_manager" />
-    <SUITE FILE_PATH="coverage/windsurf_01$tts_generator.coverage" NAME="tts_generator Coverage Results" MODIFIED="1765553371747" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/audio_diagnostics" />
+    <SUITE FILE_PATH="coverage/windsurf_01$tts_generator.coverage" NAME="tts_generator Coverage Results" MODIFIED="1765570347281" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/audio_diagnostics" />
     <SUITE FILE_PATH="coverage/windsurf_01$cache.coverage" NAME="cache Coverage Results" MODIFIED="1764341998646" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$podcast.coverage" NAME="podcast Coverage Results" MODIFIED="1764335549719" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/google" />
     <SUITE FILE_PATH="coverage/windsurf_01$api_demo.coverage" NAME="api_demo Coverage Results" MODIFIED="1749576376674" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
@@ -1129,7 +1153,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$covert_from_wav_to_mp3.coverage" NAME="covert_from_wav_to_mp3 Coverage Results" MODIFIED="1765470257315" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/audio_diagnostics" />
     <SUITE FILE_PATH="coverage/windsurf_01$transb.coverage" NAME="transb Coverage Results" MODIFIED="1764000109681" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$main.coverage" NAME="main Coverage Results" MODIFIED="1765485553116" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$main.coverage" NAME="main Coverage Results" MODIFIED="1765581977522" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot__1_.coverage" NAME="twilio_voice_bot (1) Coverage Results" MODIFIED="1749704639161" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$api_tools.coverage" NAME="api_tools Coverage Results" MODIFIED="1749676731588" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$create_env_file.coverage" NAME="create_env_file Coverage Results" MODIFIED="1765296512401" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />

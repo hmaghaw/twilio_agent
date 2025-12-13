@@ -669,30 +669,45 @@ class TwilioWebSocketHandler:
             if os.path.exists(temp_path):
                 os.unlink(temp_path)
 
-    def mp3_to_twilio_pcm(self, mp3_bytes, output_path="converted.wav"):
-        # Decode
+    import io
+    from pydub import AudioSegment
+
+    def mp3_to_twilio_pcm(self, mp3_bytes, output_path=None):
+        """
+        Convert MP3 bytes to Twilio-compatible PCM16 8kHz mono audio.
+        Optionally save to a WAV file if output_path is provided.
+        Returns: PCM16 raw bytes (ready for Twilio streaming)
+        """
+        # 1️⃣ Decode MP3
         audio = AudioSegment.from_file(io.BytesIO(mp3_bytes), format="mp3")
 
-        # Convert to mono first (preserves more information)
+        # 2️⃣ Convert to mono (preserves intelligibility)
         audio = audio.set_channels(1)
 
-        # Normalize BEFORE resampling for better dynamics
-        # -14 dBFS gives more headroom, -16 is safer for preventing clipping
-        target_dBFS = -14.0  # Try -14 to -16 range
+        # 3️⃣ Normalize loudness BEFORE resampling
+        target_dBFS = -14.0
         change = target_dBFS - audio.dBFS
         audio = audio.apply_gain(change)
 
-        # Apply high-pass filter to remove rumble/noise below speech range
-        # Then resample with enhanced quality
-        audio.export(output_path, format="wav", parameters=[
-            "-af", "highpass=f=100,equalizer=f=3000:t=q:w=1:g=4",
+        # 4️⃣ Export to in-memory buffer with filters + resampling
+        buffer = io.BytesIO()
+        audio.export(buffer, format="wav", parameters=[
+            "-af", "highpass=f=100,equalizer=f=3000:t=q:w=1:g=4,aresample=resampler=soxr:precision=28",
             "-ar", "8000",
             "-ac", "1",
             "-acodec", "pcm_s16le"
         ])
+        buffer.seek(0)
 
-        # Re-import to get raw_data at correct sample rate
-        processed = AudioSegment.from_wav(output_path)
+        # 5️⃣ Re-import from memory to get PCM16 8kHz mono
+        processed = AudioSegment.from_file(buffer, format="wav")
+
+        # 6️⃣ Optionally save to disk
+        if output_path:
+            processed.export(output_path, format="wav")
+            print(f"✅ Saved Twilio-ready WAV: {output_path}")
+
+        # 7️⃣ Return PCM16 raw bytes for Twilio streaming
         return processed.raw_data
 
     async def _speak_response(self, text: str):
