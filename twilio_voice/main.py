@@ -32,6 +32,67 @@ from speach_to_text.stt_factory import get_stt_provider
 from speach_to_text.tts_factory import get_tts_provider
 from conversation_manager.conversation_manager import ConversationManager
 from pydub import AudioSegment
+
+import time
+from functools import wraps
+from collections import defaultdict
+
+# Performance tracking
+performance_stats = defaultdict(list)
+
+
+def track_performance(func_name=None):
+    """Decorator to track function execution time"""
+
+    def decorator(func):
+        name = func_name or func.__name__
+
+        @wraps(func)
+        async def async_wrapper(*args, **kwargs):
+            start = time.perf_counter()
+            try:
+                result = await func(*args, **kwargs)
+                return result
+            finally:
+                duration = (time.perf_counter() - start) * 1000  # Convert to ms
+                performance_stats[name].append(duration)
+                logger.info(f"⏱️  [{name}] took {duration:.2f}ms")
+
+        @wraps(func)
+        def sync_wrapper(*args, **kwargs):
+            start = time.perf_counter()
+            try:
+                result = func(*args, **kwargs)
+                return result
+            finally:
+                duration = (time.perf_counter() - start) * 1000
+                performance_stats[name].append(duration)
+                logger.info(f"⏱️  [{name}] took {duration:.2f}ms")
+
+        return async_wrapper if asyncio.iscoroutinefunction(func) else sync_wrapper
+
+    return decorator
+
+def print_performance_stats():
+    """Print aggregated performance statistics"""
+    logger.info("=" * 80)
+    logger.info("📊 PERFORMANCE STATISTICS")
+    logger.info("=" * 80)
+
+    for func_name, durations in sorted(performance_stats.items()):
+        if not durations:
+            continue
+
+        avg = sum(durations) / len(durations)
+        min_time = min(durations)
+        max_time = max(durations)
+        total = sum(durations)
+        count = len(durations)
+
+        logger.info(
+            f"{func_name:30} | Calls: {count:4} | Avg: {avg:7.2f}ms | Min: {min_time:7.2f}ms | Max: {max_time:7.2f}ms | Total: {total:9.2f}ms")
+
+    logger.info("=" * 80)
 # Load environment variables
 load_dotenv()
 
@@ -353,8 +414,8 @@ class TwilioWebSocketHandler:
 
         # Speech detection
         self.silence_threshold = 100  # RMS threshold for silence
-        self.silence_duration = 1.5  # Seconds of silence before transcribing
-        self.min_audio_length = 0.5  # Minimum audio length in seconds
+        self.silence_duration = 0.8  # Seconds of silence before transcribing
+        self.min_audio_length = 0.25  # Minimum audio length in seconds
 
         # State tracking
         self.is_speaking = False
@@ -492,6 +553,7 @@ class TwilioWebSocketHandler:
             self.stream_sid
         )
 
+    @track_performance("handle_media")
     async def _handle_media(self, data: dict):
         """Handle incoming audio media with improved interruption handling"""
         media_data = data.get('media', {})
@@ -593,6 +655,7 @@ class TwilioWebSocketHandler:
             import traceback
             traceback.print_exc()
 
+    @track_performance("check_for_pause")
     async def _check_for_pause(self):
         """Check if user has paused speaking (silence detection)"""
         if not self.is_speaking or self.silence_start is None:
@@ -626,6 +689,7 @@ class TwilioWebSocketHandler:
 
             logger.info("🎤 Ready for next input...")
 
+    @track_performance("process_audio")
     async def _process_audio(self):
         """Process buffered audio: transcribe, get AI response, and play"""
 
@@ -655,7 +719,8 @@ class TwilioWebSocketHandler:
             logger.info("")
 
             # Get AI response
-            ai_response = await self.conversation.handle_user_input(transcript)
+            #ai_response = await self.conversation.handle_user_input(transcript)
+            ai_response = await self.get_ai_response(transcript)
 
             logger.info("")
             logger.info("=" * 60)
@@ -673,6 +738,12 @@ class TwilioWebSocketHandler:
         finally:
             self.is_processing = False  # Always reset the flag
 
+    @track_performance("get_ai_response")
+    async def get_ai_response(self, transcript):
+        ai_response = await self.conversation.handle_user_input(transcript)
+        return ai_response
+
+    @track_performance("transcribe_audio")
     async def _transcribe_audio(self, audio_bytes: bytes) -> str:
         """
         Transcribe audio buffer
@@ -706,7 +777,7 @@ class TwilioWebSocketHandler:
 
     import io
     from pydub import AudioSegment
-
+    @track_performance("mp3_to_twilio_pcm")
     def mp3_to_twilio_pcm(self, mp3_bytes, output_path=None):
         """
         Convert MP3 bytes to Twilio-compatible PCM16 8kHz mono audio.
@@ -745,6 +816,7 @@ class TwilioWebSocketHandler:
         # 7️⃣ Return PCM16 raw bytes for Twilio streaming
         return processed.raw_data
 
+    @track_performance("speak_response")
     async def _speak_response(self, text: str):
         """
         Synthesize and play AI response with interruption support
@@ -837,7 +909,8 @@ class TwilioWebSocketHandler:
 
         if self.audio_player and self.audio_player.is_playing:
             self.audio_player.stop()
-
+        # Print performance stats
+        print_performance_stats()
 
 # FastAPI Routes
 
