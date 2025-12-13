@@ -104,79 +104,68 @@ class InterruptibleTwilioPlayer:
         self.stream_sid = stream_sid
         self.is_playing = False
         self.should_stop = False
-        self.playback_task = None
+        self.playback_task: Optional[asyncio.Task] = None
 
     async def play(self, audio_bytes: bytes, language: str = 'en-US'):
         """
         Play audio through Twilio WebSocket with quality verification
-
-        Args:
-            audio_bytes: Audio data (PCM 8kHz 16-bit mono from ElevenLabs, or MP3 fallback)
-            language: Language code for logging
+        This method can be cancelled mid-playback
         """
+        # Store the current task so it can be cancelled
+        self.playback_task = asyncio.current_task()
+
+        logger.info(f"🔍 [PLAY] Setting is_playing = True (was {self.is_playing})")
         self.is_playing = True
         self.should_stop = False
+        logger.info(f"🔍 [PLAY] is_playing is now: {self.is_playing}")
+        logger.info(f"🔍 [PLAY] self = {id(self)}")
 
         try:
-            # Check if audio is already PCM 8kHz (from ElevenLabs pcm_8000 format)
-            # or if it's MP3 that needs conversion
-
-            # Try to detect format
+            # Detect format and convert
             is_pcm = False
-
-            # Simple heuristic: PCM won't have MP3 header bytes
-            # MP3 starts with 0xFF 0xFB or ID3 tag
             if len(audio_bytes) > 4:
                 if audio_bytes[0:2] == b'\xff\xfb' or audio_bytes[0:3] == b'ID3':
-                    # It's MP3
                     is_pcm = False
                     logger.info("📻 Detected MP3 format - will convert")
                 else:
-                    # Assume it's PCM
                     is_pcm = True
                     logger.info("📻 Detected PCM format - direct conversion")
 
             if is_pcm:
-                # Direct PCM 8kHz → mulaw (no resampling!)
                 mulaw_data = await self._convert_pcm_to_mulaw(audio_bytes)
             else:
-                # MP3 → PCM 8kHz → mulaw (with resampling)
                 mulaw_data = await self._convert_to_mulaw(audio_bytes)
 
             if len(mulaw_data) == 0:
                 logger.error("❌ No mulaw data to send!")
                 return
 
-            # Calculate expected playback duration
             expected_duration = len(mulaw_data) / 8000.0
             logger.info(f"📻 Ready to send: {len(mulaw_data)} bytes ({expected_duration:.2f}s)")
+            logger.info(f"🔍 [PLAY] Before loop: is_playing = {self.is_playing}")
 
-            # Send audio in chunks to Twilio
-            chunk_size = 800  # 20ms of audio at 8kHz = 160 bytes
+            chunk_size = 160  # 20ms at 8kHz
             total_chunks = (len(mulaw_data) + chunk_size - 1) // chunk_size
 
             logger.info(f"📤 Sending {total_chunks} chunks...")
 
             chunks_sent = 0
             start_time = asyncio.get_event_loop().time()
+            expected_time_per_chunk = 0.020  # 20ms per chunk
 
             for i in range(0, len(mulaw_data), chunk_size):
+                # Check stop flag FIRST
                 if self.should_stop:
-                    logger.info(f"🛑 Playback interrupted after {chunks_sent}/{total_chunks} chunks")
-                    # Send clear message to stop audio
+                    logger.info(f"🛑 Playback STOPPED after {chunks_sent}/{total_chunks} chunks")
+                    logger.info(f"   should_stop was True at chunk {chunks_sent}")
                     await self._send_clear()
-                    break
+                    return  # Exit cleanly
 
                 chunk = mulaw_data[i:i + chunk_size]
 
-                # Pad last chunk if necessary (Twilio expects consistent chunk sizes)
                 if len(chunk) < chunk_size:
-                    padding_needed = chunk_size - len(chunk)
-                    # Pad with mulaw silence (0xFF)
-                    chunk = chunk + bytes([0xFF] * padding_needed)
-                    logger.debug(f"   Padded last chunk with {padding_needed} bytes")
+                    chunk = chunk + bytes([0xFF] * (chunk_size - len(chunk)))
 
-                # Send media message to Twilio
                 message = {
                     "event": "media",
                     "streamSid": self.stream_sid,
@@ -188,13 +177,34 @@ class InterruptibleTwilioPlayer:
                 try:
                     await self.websocket.send_json(message)
                     chunks_sent += 1
+
+                    # 🔍 DEBUG: Log every 100 chunks
+                    if chunks_sent % 100 == 0:
+                        elapsed = asyncio.get_event_loop().time() - start_time
+                        logger.info(
+                            f"   Sent {chunks_sent}/{total_chunks} chunks ({elapsed:.1f}s elapsed, should_stop={self.should_stop}, is_playing={self.is_playing})")
+
                 except Exception as e:
                     logger.error(f"❌ Failed to send chunk {chunks_sent}: {e}")
                     break
 
-                # CRITICAL: Maintain real-time pacing
-                # Wait exactly 20ms between chunks to match playback speed
-                await asyncio.sleep(0.020)  # 20ms = 0.020 seconds
+                # Check stop flag AGAIN
+                if self.should_stop:
+                    logger.info(f"🛑 Playback STOPPED after {chunks_sent}/{total_chunks} chunks")
+                    logger.info(f"   should_stop was True after sending chunk {chunks_sent}")
+                    await self._send_clear()
+                    return  # Exit cleanly
+
+                # ⚠️ CRITICAL: Time-based pacing to ensure real-time playback
+                expected_time = start_time + (chunks_sent * expected_time_per_chunk)
+                current_time = asyncio.get_event_loop().time()
+                sleep_time = expected_time - current_time
+
+                if sleep_time > 0:
+                    await asyncio.sleep(sleep_time)
+                else:
+                    # We're behind schedule, yield control anyway
+                    await asyncio.sleep(0)
 
             end_time = asyncio.get_event_loop().time()
             actual_send_time = end_time - start_time
@@ -203,164 +213,111 @@ class InterruptibleTwilioPlayer:
                 logger.info(f"✅ Playback complete: {chunks_sent}/{total_chunks} chunks")
                 logger.info(f"   Send time: {actual_send_time:.2f}s (expected: {expected_duration:.2f}s)")
 
-                # Check if timing was correct
-                ratio = actual_send_time / expected_duration if expected_duration > 0 else 0
-                if abs(ratio - 1.0) > 0.1:  # More than 10% off
-                    logger.warning(f"   ⚠️  Timing off: {ratio:.2f}x (should be ~1.0x)")
+                # Verify timing
+                timing_ratio = actual_send_time / expected_duration if expected_duration > 0 else 0
+                if timing_ratio < 0.5:
+                    logger.error(f"   ❌ CRITICAL: Audio sent too fast! Ratio: {timing_ratio:.2f}x")
+                elif timing_ratio > 1.2:
+                    logger.warning(f"   ⚠️  Audio sent slower than expected. Ratio: {timing_ratio:.2f}x")
                 else:
-                    logger.info(f"   ✓ Timing good: {ratio:.2f}x real-time")
+                    logger.info(f"   ✅ Timing good: {timing_ratio:.2f}x real-time")
+
+                # ⚠️⚠️⚠️ CRITICAL: Keep is_playing=True during buffer drain
+                logger.info(f"🔍 [PLAY] Entering buffer drain: is_playing = {self.is_playing}")
+                logger.info(f"   Waiting for Twilio buffer to drain (still interruptible)...")
+
+                buffer_drain_time = 1.0
+                check_interval = 0.1
+                elapsed = 0
+
+                while elapsed < buffer_drain_time and not self.should_stop:
+                    logger.info(
+                        f"   🔍 Buffer drain: {elapsed:.1f}s, is_playing={self.is_playing}, should_stop={self.should_stop}")
+                    await asyncio.sleep(check_interval)
+                    elapsed += check_interval
+
+                if self.should_stop:
+                    logger.info("🛑 Interrupted during buffer drain!")
+                    await self._send_clear()
+                    return
+
+        except asyncio.CancelledError:
+            logger.info("🛑 Playback task CANCELLED via exception")
+            await self._send_clear()
 
         except Exception as e:
             logger.error(f"❌ Playback error: {e}")
             import traceback
             traceback.print_exc()
+
         finally:
+            logger.info(f"🔍 [PLAY] FINALLY block: is_playing = {self.is_playing}, setting to False")
             self.is_playing = False
+            self.playback_task = None
+            logger.info("✅ is_playing set to False")
 
     async def _convert_pcm_to_mulaw(self, pcm_data: bytes) -> bytes:
-        """
-        Convert PCM 8kHz 16-bit mono directly to mulaw (NO RESAMPLING!)
-        This is used when ElevenLabs returns pcm_8000 format
-
-        Args:
-            pcm_data: Raw PCM audio data (8kHz, 16-bit, mono)
-
-        Returns:
-            mulaw encoded audio data
-        """
+        """Convert PCM 8kHz 16-bit mono directly to mulaw"""
         try:
-            logger.info("🎵 Converting PCM 8kHz directly to mulaw (no resampling needed!)")
-            logger.info(f"   Input PCM: {len(pcm_data)} bytes")
-
-            # Calculate expected values
-            duration = len(pcm_data) / (8000 * 2)  # 8kHz * 2 bytes per sample
-            logger.info(f"   Duration: {duration:.3f}s")
-
-            # Convert PCM to mulaw directly
-            # PCM is already 8kHz 16-bit mono - perfect for Twilio!
+            logger.info("🎵 Converting PCM 8kHz directly to mulaw")
             mulaw_data = audioop.lin2ulaw(pcm_data, 2)
-
             logger.info(f"   Output mulaw: {len(mulaw_data)} bytes")
-            logger.info(f"   Expected: {len(pcm_data) // 2} bytes")
-
-            # Verify
-            if len(mulaw_data) != len(pcm_data) // 2:
-                logger.warning(f"   ⚠️  Size mismatch! Got {len(mulaw_data)}, expected {len(pcm_data) // 2}")
-            else:
-                logger.info(f"   ✅ Size correct!")
-
             return mulaw_data
-
         except Exception as e:
             logger.error(f"❌ PCM to mulaw conversion error: {e}")
-            import traceback
-            traceback.print_exc()
             raise
 
     async def _convert_to_mulaw(self, audio_bytes: bytes) -> bytes:
-        """
-        Convert audio (MP3) to mulaw 8kHz for Twilio with high quality
-        CRITICAL: Must ensure correct sample rate to avoid slow/fast playback
-
-        Args:
-            audio_bytes: Audio data in MP3 format
-
-        Returns:
-            mulaw encoded audio data
-        """
+        """Convert audio (MP3) to mulaw 8kHz for Twilio"""
         try:
             from pydub import AudioSegment
 
-            # Load MP3
             audio = AudioSegment.from_file(io.BytesIO(audio_bytes), format="mp3")
+            logger.info(f"🎵 Input audio: {audio.frame_rate}Hz, {audio.channels}ch")
 
-            logger.info(f"🎵 Input audio: {audio.frame_rate}Hz, {audio.channels}ch, {audio.sample_width*8}bit, {len(audio)}ms")
-
-            # CRITICAL: Convert to exact format Twilio expects
-            # 1. Mono
             if audio.channels > 1:
                 audio = audio.set_channels(1)
-                logger.info("   ✓ Converted to mono")
-
-            # 2. 16-bit sample width
             if audio.sample_width != 2:
                 audio = audio.set_sample_width(2)
-                logger.info("   ✓ Converted to 16-bit")
-
-            # 3. CRITICAL: Resample to EXACTLY 8000 Hz
-            # This is where the "underwater" effect comes from if wrong!
             if audio.frame_rate != 8000:
-                original_rate = audio.frame_rate
-                logger.info(f"   ⚠️  Resampling {original_rate}Hz → 8000Hz")
-
-                # Use pydub's set_frame_rate which uses ffmpeg (high quality)
                 audio = audio.set_frame_rate(8000)
 
-                # Verify the conversion
-                logger.info(f"   ✓ Resampled successfully to {audio.frame_rate}Hz")
-            else:
-                logger.info("   ✓ Already at 8000Hz")
-
-            # 4. Normalize to -3dB to prevent clipping but maintain quality
             target_dBFS = -3.0
             change_in_dBFS = target_dBFS - audio.dBFS
             audio = audio.apply_gain(change_in_dBFS)
-            logger.info(f"   ✓ Normalized to {target_dBFS}dBFS (adjusted by {change_in_dBFS:.1f}dB)")
 
-            # Optional enhancements (uncomment if needed):
-
-            # Remove frequencies phones can't reproduce
-            # audio = audio.high_pass_filter(300)
-            # audio = audio.low_pass_filter(3400)
-
-            # Compress dynamic range for consistent volume
-            # audio = audio.compress_dynamic_range(threshold=-20.0, ratio=3.0)
-
-            # 5. Get raw PCM data
             pcm_data = audio.raw_data
-
-            # Verify PCM data
-            expected_bytes = int(8000 * 2 * (len(audio) / 1000.0))  # 8kHz * 2 bytes * duration
-            logger.info(f"   PCM: {len(pcm_data)} bytes (expected ~{expected_bytes} bytes)")
-
-            if abs(len(pcm_data) - expected_bytes) > expected_bytes * 0.1:
-                logger.warning(f"   ⚠️  PCM size mismatch! Got {len(pcm_data)}, expected {expected_bytes}")
-
-            # 6. Convert PCM to mulaw
             mulaw_data = audioop.lin2ulaw(pcm_data, 2)
 
-            # Verify mulaw data
-            expected_mulaw = expected_bytes // 2  # mulaw is 1 byte per sample
-            logger.info(f"   Mulaw: {len(mulaw_data)} bytes (expected ~{expected_mulaw} bytes)")
-            logger.info(f"   Duration: {len(mulaw_data) / 8000:.2f}s")
-
-            # Final verification
-            if len(mulaw_data) == 0:
-                logger.error("   ❌ CRITICAL: Empty mulaw data!")
-                raise ValueError("Audio conversion produced empty output")
-
+            logger.info(f"   Mulaw: {len(mulaw_data)} bytes ({len(mulaw_data) / 8000:.2f}s)")
             return mulaw_data
 
         except Exception as e:
             logger.error(f"❌ Audio conversion error: {e}")
-            import traceback
-            traceback.print_exc()
             raise
 
     async def _send_clear(self):
-        """Send clear message to stop current audio playback"""
-        message = {
-            "event": "clear",
-            "streamSid": self.stream_sid
-        }
-        await self.websocket.send_json(message)
+        """Send clear message to stop current audio playback in Twilio"""
+        try:
+            message = {
+                "event": "clear",
+                "streamSid": self.stream_sid
+            }
+            await self.websocket.send_json(message)
+            logger.info("📤 Sent CLEAR event to Twilio")
+        except Exception as e:
+            logger.error(f"❌ Failed to send clear: {e}")
 
     def stop(self):
         """Stop audio playback immediately"""
         if self.is_playing:
+            logger.info("🛑 STOPPING audio playback NOW...")
             self.should_stop = True
-            logger.info("⚠️  Stopping audio playback...")
 
+            # Cancel the playback task if it exists
+            if self.playback_task and not self.playback_task.done():
+                logger.info("🛑 Cancelling playback task...")
+                self.playback_task.cancel()
 
 class TwilioWebSocketHandler:
     """
@@ -408,6 +365,13 @@ class TwilioWebSocketHandler:
         # Conversation manager
         self.conversation = None
 
+        # Interruption handling
+        self.last_interruption_time = None
+        self.interruption_cooldown = 0.3  # Prevent multiple rapid interruptions
+
+        self.current_playback_task = None
+        # Processing state
+        self.is_processing = False  # NEW: Prevent concurrent processing
         logger.info(f"✅ TwilioWebSocketHandler initialized")
         logger.info(f"   Call SID: {call_sid}")
         logger.info(f"   STT Provider: {self.stt.provider_name}")
@@ -522,61 +486,112 @@ class TwilioWebSocketHandler:
         )
 
     async def _handle_media(self, data: dict):
-        """Handle incoming audio media"""
-        # Extract audio payload from media event
+        """Handle incoming audio media with improved interruption handling"""
         media_data = data.get('media', {})
         payload = media_data.get('payload')
 
         if not payload:
             return
 
-        # Decode base64
-        audio_data = base64.b64decode(payload)
+        try:
+            audio_data = base64.b64decode(payload)
+            rms = self._calculate_rms(audio_data)
+            current_time = asyncio.get_event_loop().time()
 
-        # Add to buffer
-        self.audio_buffer.add_mulaw_chunk(audio_data)
+            self.last_audio_time = current_time
 
-        # Calculate audio energy (volume) for speech detection
-        rms = self._calculate_rms(audio_data)
+            # Check if AI is speaking
+            ai_is_speaking = self.audio_player and self.audio_player.is_playing
 
-        # Track last audio time
-        self.last_audio_time = asyncio.get_event_loop().time()
+            # 🔍 LOG INSTANCE INFO
+            if self.audio_player:
+                logger.info(f"🔍 [MEDIA] audio_player exists: id={id(self.audio_player)}, is_playing={self.audio_player.is_playing}")
 
-        # Check if AI is speaking
-        ai_is_speaking = self.audio_player and self.audio_player.is_playing
-
-        # Use different threshold based on AI state
-        current_threshold = (
-            self.interruption_threshold if ai_is_speaking
-            else self.silence_threshold
-        )
-
-        # Detect speech vs silence
-        if rms > current_threshold:
-            # User is speaking
-
-            # If AI is speaking, interrupt it!
+            # 🔍 LOG EVERY MEDIA PACKET WHEN AI IS SUPPOSEDLY SPEAKING
             if ai_is_speaking:
-                logger.info("⚠️  INTERRUPTION DETECTED!")
-                self.audio_player.stop()
-                # Clear buffer and start fresh
-                self.audio_buffer.clear()
+                logger.info(f"🔍 [MEDIA] AI speaking | RMS: {rms:>4} | Threshold: {self.interruption_threshold} | is_playing: {self.audio_player.is_playing}")
+
+
+            current_threshold = (
+                self.interruption_threshold if ai_is_speaking
+                else self.silence_threshold
+            )
+
+            if rms > current_threshold:
+                # User is speaking
+
+                logger.info(f"🗣️  [MEDIA] User speech detected | RMS: {rms} | AI speaking: {ai_is_speaking}")
+
+                if ai_is_speaking:
+                    logger.info("=" * 80)
+                    logger.info("⚠️  ⚠️  ⚠️  INTERRUPTION DETECTED! ⚠️  ⚠️  ⚠️")
+                    logger.info(f"   Current time: {current_time}")
+                    logger.info(f"   RMS: {rms} > Threshold: {current_threshold}")
+                    logger.info(f"   audio_player: {self.audio_player}")
+                    logger.info(
+                        f"   audio_player.is_playing: {self.audio_player.is_playing if self.audio_player else 'N/A'}")
+                    logger.info(
+                        f"   audio_player.should_stop (before): {self.audio_player.should_stop if self.audio_player else 'N/A'}")
+                    logger.info(
+                        f"   audio_player.playback_task: {self.audio_player.playback_task if self.audio_player else 'N/A'}")
+                    logger.info("=" * 80)
+
+                    try:
+                        # CRITICAL: Stop the AI immediately
+                        self.audio_player.stop()
+
+                        logger.info(f"   ✅ stop() called")
+                        logger.info(f"   audio_player.should_stop (after): {self.audio_player.should_stop}")
+
+                        # Wait a bit for the stop to take effect
+                        await asyncio.sleep(0.1)
+
+                        # Clear all buffers
+                        self.audio_buffer.clear()
+                        self.silence_start = None
+                        self.is_speaking = False
+
+                        logger.info("✅ AI stopped, buffers cleared, ready for user input")
+                        logger.info("=" * 80)
+                    except Exception as e:
+                        logger.error(f"❌ Error during interruption: {e}")
+                        import traceback
+                        traceback.print_exc()
+
+                    # Don't add this chunk - start fresh
+                    return
+
+                if not self.is_speaking:
+                    logger.info("🗣️  Speaking detected...")
+                    self.is_speaking = True
+
+                self.audio_buffer.add_mulaw_chunk(audio_data)
                 self.silence_start = None
 
-            if not self.is_speaking:
-                logger.info("🗣️  Speaking detected...")
-                self.is_speaking = True
+            else:
+                # Silence detected
 
-            self.silence_start = None
-        else:
-            # Silence detected
-            if self.is_speaking and self.silence_start is None:
-                self.silence_start = asyncio.get_event_loop().time()
+                # ⚠️ CRITICAL: Only buffer audio if AI is NOT speaking
+                if self.is_speaking and not ai_is_speaking:
+                    self.audio_buffer.add_mulaw_chunk(audio_data)
+
+                    if self.silence_start is None:
+                        self.silence_start = current_time
+
+        except Exception as e:
+            logger.error(f"❌ Error in _handle_media: {e}")
+            import traceback
+            traceback.print_exc()
 
     async def _check_for_pause(self):
         """Check if user has paused speaking (silence detection)"""
         if not self.is_speaking or self.silence_start is None:
             return
+
+        # ⚠️ NEW: Don't process audio if AI is currently speaking
+        # This prevents queuing up user input during AI playback
+        if self.audio_player and self.audio_player.is_playing:
+            return  # Skip - AI is still talking
 
         current_time = asyncio.get_event_loop().time()
         silence_time = current_time - self.silence_start
@@ -603,6 +618,14 @@ class TwilioWebSocketHandler:
 
     async def _process_audio(self):
         """Process buffered audio: transcribe, get AI response, and play"""
+
+        # Prevent concurrent processing
+        if self.is_processing:
+            logger.info("⚠️  Already processing audio, skipping...")
+            return
+
+        self.is_processing = True
+
         try:
             # Get audio bytes
             audio_bytes = self.audio_buffer.get_audio_bytes()
@@ -637,6 +660,8 @@ class TwilioWebSocketHandler:
             logger.error(f"❌ Error processing audio: {e}")
             import traceback
             traceback.print_exc()
+        finally:
+            self.is_processing = False  # Always reset the flag
 
     async def _transcribe_audio(self, audio_bytes: bytes) -> str:
         """
@@ -712,33 +737,36 @@ class TwilioWebSocketHandler:
 
     async def _speak_response(self, text: str):
         """
-        Synthesize and play AI response with optimized quality
-
-        Args:
-            text: Text to speak
+        Synthesize and play AI response with interruption support
         """
         try:
-            # Add natural pause prefix
-            text_with_pause =  text
-
-            # Synthesize with quality logging
             logger.info("⏳ Synthesizing AI response...")
-            logger.info(f"   Text length: {len(text_with_pause)} chars")
+            logger.info(f"   Text length: {len(text)} chars")
 
             mp3_audio_bytes = await self.tts.synthesize(
-                text=text_with_pause,
+                text=text,
                 language=self.language
             )
             audio_bytes = self.mp3_to_twilio_pcm(mp3_audio_bytes)
             logger.info(f"✅ Synthesized {len(audio_bytes)} bytes")
-            logger.info(f"   Rate: {len(audio_bytes) / len(text_with_pause):.1f} bytes/char")
 
             # Play through Twilio (can be interrupted)
-            logger.info("🔊 Playing AI response (can be interrupted)...")
-            await self.audio_player.play(audio_bytes, self.language)
+            logger.info("🔊 Playing AI response (INTERRUPTIBLE)...")
+
+            # ✅ CRITICAL FIX: Just create the task, DON'T await it
+            # This allows _handle_media() to run concurrently
+            playback_task = asyncio.create_task(
+                self.audio_player.play(audio_bytes, self.language)
+            )
+
+            # Store the task
+            self.current_playback_task = playback_task
+
+            # ⚠️ DON'T AWAIT HERE - let it run in background!
+            # The task will complete on its own while _handle_media() continues to run
 
         except Exception as e:
-            logger.error(f"❌ Error speaking response: {e}")
+            logger.error(f"❌ Error in _speak_response: {e}")
             import traceback
             traceback.print_exc()
 
