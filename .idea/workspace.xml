@@ -4,11 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Gemini Started to work">
-      <change afterPath="$PROJECT_DIR$/gemini/gemini_cli_standalone.py" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="A working version of Gemini cli with all requirements inside *Standalone)">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/multi_provider_ai_client.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/multi_provider_ai_client.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gemini/gemini_cli_standalone.py" beforeDir="false" afterPath="$PROJECT_DIR$/gemini/gemini_cli_standalone.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -95,6 +95,7 @@
     "Python.dummy_mcp.executor": "Run",
     "Python.dummy_with_conversation_manager.executor": "Debug",
     "Python.dummy_with_mcp.executor": "Run",
+    "Python.gemini_cli_standalone.executor": "Run",
     "Python.main (1).executor": "Run",
     "Python.main.executor": "Run",
     "Python.phone_call_simulator (1).executor": "Run",
@@ -473,15 +474,7 @@
       <workItem from="1761740851532" duration="66632000" />
       <workItem from="1765122749729" duration="45534000" />
       <workItem from="1765372687933" duration="5202000" />
-      <workItem from="1765377993183" duration="114579000" />
-    </task>
-    <task id="LOCAL-00240" summary="Cleanup&#10;- Remove comments and print Statements">
-      <option name="closed" value="true" />
-      <created>1761916677481</created>
-      <option name="number" value="00240" />
-      <option name="presentableId" value="LOCAL-00240" />
-      <option name="project" value="LOCAL" />
-      <updated>1761916677481</updated>
+      <workItem from="1765377993183" duration="119329000" />
     </task>
     <task id="LOCAL-00241" summary="Compress the menu so it takes less tokens">
       <option name="closed" value="true" />
@@ -867,7 +860,15 @@
       <option name="project" value="LOCAL" />
       <updated>1765663493561</updated>
     </task>
-    <option name="localTasksCounter" value="289" />
+    <task id="LOCAL-00289" summary="A working version of Gemini cli with all requirements inside *Standalone)">
+      <option name="closed" value="true" />
+      <created>1765809198090</created>
+      <option name="number" value="00289" />
+      <option name="presentableId" value="LOCAL-00289" />
+      <option name="project" value="LOCAL" />
+      <updated>1765809198091</updated>
+    </task>
+    <option name="localTasksCounter" value="290" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -885,7 +886,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Just to make sure I did not miss anything. However, I will make cleanup later" />
     <MESSAGE value="Add interruptions that works with headphones" />
     <MESSAGE value="Remove credentials from Boto3" />
     <MESSAGE value="Better error handling for TTS" />
@@ -910,7 +910,8 @@
     <MESSAGE value="Considering considering cough as not an interruption" />
     <MESSAGE value="Adding performance statistics" />
     <MESSAGE value="Gemini Started to work" />
-    <option name="LAST_COMMIT_MESSAGE" value="Gemini Started to work" />
+    <MESSAGE value="A working version of Gemini cli with all requirements inside *Standalone)" />
+    <option name="LAST_COMMIT_MESSAGE" value="A working version of Gemini cli with all requirements inside *Standalone)" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -1096,11 +1097,6 @@
           <option name="timeStamp" value="716" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/gemini/gemini_cli_standalone.py</url>
-          <line>753</line>
-          <option name="timeStamp" value="718" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
           <line>790</line>
           <option name="timeStamp" value="719" />
@@ -1111,24 +1107,9 @@
           <option name="timeStamp" value="720" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/gemini/gemini_cli_standalone.py</url>
-          <line>751</line>
-          <option name="timeStamp" value="722" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/gemini/dummy_with_conversation_manager.py</url>
           <line>667</line>
           <option name="timeStamp" value="723" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/gemini/gemini_cli_standalone.py</url>
-          <line>687</line>
-          <option name="timeStamp" value="724" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/gemini/gemini_cli_standalone.py</url>
-          <line>758</line>
-          <option name="timeStamp" value="725" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -1185,7 +1166,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$main__1_.coverage" NAME="main (1) Coverage Results" MODIFIED="1764192653685" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$eleven_labs_websocket.coverage" NAME="eleven_labs_websocket Coverage Results" MODIFIED="1762444448842" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$speach_to_text.coverage" NAME="speach_to_text Coverage Results" MODIFIED="1762431663629" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
-    <SUITE FILE_PATH="coverage/windsurf_01$dummy_with_mcp.coverage" NAME="dummy_with_mcp Coverage Results" MODIFIED="1765809027285" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/gemini" />
+    <SUITE FILE_PATH="coverage/windsurf_01$dummy_with_mcp.coverage" NAME="gemini_cli_standalone Coverage Results" MODIFIED="1765813783394" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/gemini" />
     <SUITE FILE_PATH="coverage/windsurf_01$gemini.coverage" NAME="gemini Coverage Results" MODIFIED="1764174582120" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials" />
     <SUITE FILE_PATH="coverage/windsurf_01$stream.coverage" NAME="stream Coverage Results" MODIFIED="1762438036563" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
     <SUITE FILE_PATH="coverage/windsurf_01$mcp_server.coverage" NAME="restaurant_mcp_server Coverage Results" MODIFIED="1762273919914" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/mcp_server" />

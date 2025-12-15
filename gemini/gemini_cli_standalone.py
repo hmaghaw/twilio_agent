@@ -733,63 +733,92 @@ chat = client.chats.create(model=MODEL_NAME, config=config)
 # --- 3. ASYNCHRONOUS INTERACTIVE CONVERSATION LOOP ---
 
 async def run_chat_loop():
-    # ... (Your existing run_chat_loop logic remains the same, as it handles the generic call) ...
-    print(
-        "\n🤖 Bot: Greetings! I can execute the MCP tools. Ask me what tools I have, or ask me to perform an action. Type 'quit' to exit.")
-    print("---")
-
+    logger.info(
+        "🤖 Bot: Greetings! I can execute the MCP tools. Ask me what tools I have, or ask me to perform an action. Type 'quit' to exit.")
+    logger.info("---")
+    can_take_user_input = True
     while True:
         try:
-            user_input = await asyncio.to_thread(input, "👤 You: ")
+            # 1. Read user input
+            if can_take_user_input:
+                user_input = await asyncio.to_thread(input, "👤 You: ")
 
-            if user_input.lower() in ['quit', 'exit']:
-                print("\n🤖 Bot: Farewell!")
-                break
+                if user_input.lower() in ['quit', 'exit']:
+                    print("\n🤖 Bot: Farewell!")
+                    break
 
-            if not user_input.strip():
-                continue
+                if not user_input.strip():
+                    continue
 
+            # 2. Send input to Gemini (First Call)
             response = chat.send_message(user_input)
-
-            if response.function_calls:
+            can_take_user_input = True
+            # --- Tool Calling Logic ---
+            while response.function_calls:
                 logger.info("[AGENT] --> Gemini requested a function call. Executing tool...")
 
                 function_responses_parts = []
+
+                # Execute ALL requested calls
                 for func_call in response.function_calls:
                     function_name = func_call.name
                     function_args = dict(func_call.args)
 
-                    # CRITICAL: Tool lookup is now based on the generic executor
                     tool_function = AVAILABLE_TOOLS.get(function_name)
 
                     if tool_function:
-                        # Call the generic executor with the arguments Gemini provides
+                        # CRITICAL: Call the executor to get the raw JSON result
                         tool_result = await tool_function(**function_args)
-                        is_error = json.loads(tool_result)['isError']
-                        if not is_error:
-                            response = json.loads(json.loads(tool_result)['content'][0]['text'])['response']
-                        logger.info(f"   - Tool result received for {function_name}.")
-                        print(f"[MCP Response]: {response}")
-                        # function_responses_parts.append(
-                        #     types.Part.from_function_response(
-                        #         name=function_name,
-                        #         response={'content': tool_result}
-                        #     )
-                        # )
+
+                        logger.info(f"   - Tool result received for {function_name}. Preparing response part.")
+
+                        # CRITICAL FIX: Package the raw tool_result JSON STRING
+                        # into a Part object to send back to the model.
+                        function_responses_parts.append(
+                            types.Part.from_function_response(
+                                name=function_name,
+                                response={'content': tool_result}
+                            )
+                        )
                     else:
                         logger.error(f"[AGENT] ERROR: Unknown function: {function_name}")
+                        function_responses_parts.append(
+                            types.Part.from_function_response(
+                                name=function_name,
+                                response={'content': json.dumps({"error": f"Tool '{function_name}' not available."})}
+                            )
+                        )
 
-                # logger.info("[AGENT] --> Sending function results back to Gemini for final answer...")
-                # response = chat.send_message(function_responses_parts)
+                # 3. Send the Tool Results Back to Gemini (Second Call)
+                # The model uses this data to generate the final human-readable response.
+                logger.info("[AGENT] --> Sending tool results back to Gemini for final answer...")
+
+                # FIX 1: Remove 'contents=' (as per previous error resolution)
+                # FIX 2: This new response will either contain final text or another function_call
+                response = chat.send_message(function_responses_parts)
+
+            # --- Final Response ---
+            final_text = response.text
+
+            if final_text is None or final_text.strip() == "":
+                # Fallback for empty text responses (e.g., if tool call failed or model filtered output)
+                logger.warning("🤖 Received an empty text response. Check model filters or tool execution logic.")
+                print("\n🤖 Bot: Retry")
+                can_take_user_input = False
             else:
-                print(f"\n🤖 Bot: {response.text}\n")
+                # 4. Display the FINAL human-readable text
+                print(f"\n🤖 Bot: {final_text}\n")
+
 
         except KeyboardInterrupt:
             print("\n\n🤖 Bot: Session interrupted. Farewell!")
             break
         except Exception as e:
-            logger.error(f"\nAn unhandled error occurred in the loop: {e}")
+            logger.error(f"\nAn unhandled error occurred in the loop: {e}", exc_info=True)
             break
+
+
+# ... (main block remains the same) ...
 
 
 if __name__ == '__main__':
