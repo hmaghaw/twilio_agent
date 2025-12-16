@@ -93,7 +93,7 @@ class ConversationManager():
         #     )
         # )
 
-        self.client = get_ai_client()
+
 
         self.call_meta = self.redis.get_call_meta()
         if not self.call_meta:
@@ -121,6 +121,9 @@ class ConversationManager():
             self.system_prompt = self.redis.get_value(f"{self.call_sid}-system_prompt")
             self.hints = self.redis.get_value(f"{self.call_sid}-hints")
             pass
+
+        #self.client = get_ai_client(self.system_prompt)
+        self.client = None
 
     def first_message(self):
         first_name = self.call_meta['customer']['first_name']
@@ -517,13 +520,13 @@ class ConversationManager():
 
             logger.info(f"✅ Received response from {self.client.provider}")
 
-            # ✅ Unified response structure (dict)
-            result = response.get('content', '')
+            tool_calls = response.get('tool_calls', [])
+
+            # Text content that may precede the tool call
+            assistant_content = response.get('content', '')
 
             # Check if tool/function was called
-            if 'tool_calls' in response and response['tool_calls']:
-                tool_calls = response['tool_calls']
-
+            if tool_calls:
                 logger.info(f"🔧 Processing {len(tool_calls)} tool call(s)")
 
                 tool_results = []
@@ -531,27 +534,51 @@ class ConversationManager():
                     # ✅ Dictionary access (works with all providers)
                     self.redis.add_call_conversation(
                         role="assistant",
-                        content=result,
+                        content=assistant_content,
                         tool_call_id=tool_call['id'],
                         tool_name=tool_call['function']['name'],
                         tool_arguments=tool_call['function']['arguments']
                     )
 
+                # 2. Iterate through tool calls and execute
+                for tool_call in tool_calls:
+
+                    # FIX: Use safe .get() access and check for empty name
+                    func_data = tool_call.get('function', {})
+                    tool_name = func_data.get('name')
+                    tool_arguments = func_data.get('arguments')
+                    tool_call_id = tool_call.get('id')
+
+                    if not tool_name:
+                        logger.error(
+                            f"❌ Tool call missing name or name is empty. Skipping execution for ID: {tool_call_id}")
+                        tool_results.append(f"Tool execution failed: Missing tool name.")
+                        continue
+
+                    # Log execution intent
+                    logger.info(f"Executing MCP tool: {tool_name} with args: {tool_arguments}")
+
+                    # 3. Execute the tool
                     tool_result = await self._execute_mcp_tool(
-                        tool_name=tool_call['function']['name'],
-                        tool_arguments=tool_call['function']['arguments'],
-                        tool_call_id=tool_call['id']
+                        tool_name=tool_name,
+                        tool_arguments=tool_arguments,
+                        tool_call_id=tool_call_id
                     )
 
                     tool_results.append(tool_result)
 
+                # 4. Prepare return for tool execution phase (role: tool)
+                # The result for this turn should be the combined tool output
                 result = "\n".join(tool_results)
                 role = "tool"
+
             else:
+                # 5. Standard text response (No tool call)
                 self.redis.add_call_conversation(
                     role="assistant",
-                    content=result
+                    content=assistant_content
                 )
+                result = assistant_content
                 role = "assistant"
 
             return {"role": role, "content": result}

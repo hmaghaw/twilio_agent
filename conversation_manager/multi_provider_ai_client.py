@@ -9,6 +9,11 @@ import json
 import logging
 from typing import Dict, List, Any, Optional
 from dotenv import load_dotenv
+# import google.generativeai as genai
+# from google.generativeai.types import HarmCategory, HarmBlockThreshold
+import httpx
+from google import genai
+from google.genai import types
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -26,9 +31,17 @@ class MultiProviderAIClient:
     - deepseek
     """
 
-    def __init__(self):
-        self.provider = os.getenv('AI_MODEL', 'openai').lower()
+    def __init__(self, system_prompt="", mcp_tools=None, mcp_session_id=None):
+        self.provider = os.getenv('AI_MODEL', 'openai')
+        self.mcp_url = "https://mcp.polydial.com/mcp"
+
         self.client = None
+        self.mcp_session_id=mcp_session_id
+        self.mcp_tools = mcp_tools
+        self.gemini_mcp_tool = None
+        self.gemini_available_tools = None
+        self.chat = None
+        self.system_prompt = system_prompt
         self._initialize_client()
         logger.info(f"🤖 Initialized AI client with provider: {self.provider}")
 
@@ -60,16 +73,94 @@ class MultiProviderAIClient:
             logger.error(f"❌ Failed to initialize OpenAI: {e}")
             raise
 
+    async def execute_gemini_mcp_tool(self, tool_name: str, arguments: dict = None) -> str:
+        """
+        Generic method registered with Gemini. It executes any known MCP tool
+        using the correct JSON-RPC 'tools/call' structure.
+        """
+        if not self.mcp_session_id:
+            return json.dumps({"error": "MCP session not initialized. Cannot execute tool."})
+
+        if tool_name not in json.dumps(self.mcp_tools):
+            # Fallback to a dictionary for arguments if None was passed by Gemini
+            arguments = arguments if arguments is not None else {}
+            return json.dumps({"error": f"Tool '{tool_name}' not found in MCP tool list"})
+
+        logger.info(f"[MCP EXEC] --> Executing tool: {tool_name} with args: {arguments}")
+
+        headers = {"Accept": "application/json", "Content-Type": "application/json",
+                   "mcp-session-id": self.mcp_session_id}
+
+        # *** CRITICAL FIX: STRUCTURE THE PAYLOAD FOR JSON-RPC 'tools/call' ***
+        payload = {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",  # <--- Use the standard execution method name
+            "params": {
+                "name": tool_name,  # <--- Pass the actual tool name here
+                "arguments": arguments  # <--- Pass the arguments here
+            }
+        }
+        # *************************************************************************
+
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as http_client:
+                response = await http_client.post(self.mcp_url, json=payload, headers=headers)
+
+                if response.status_code != 200:
+                    return json.dumps({"error": f"MCP tool execution failed with status {response.status_code}",
+                                       "detail": response.text})
+
+                result = response.json()
+
+                if 'error' in result:
+                    # Log the full error from the server for better debugging
+                    logger.error(f"[MCP EXEC] Tool execution returned error: {result.get('error')}")
+                    return json.dumps({"tool_error": result['error']})
+
+                # Return the result object as a JSON string for Gemini
+                return json.dumps(result.get('result'))
+
+        except Exception as e:
+            return json.dumps({"network_error": str(e)})
+
     def _init_gemini(self):
         """Initialize Google Gemini client"""
         try:
-            import google.generativeai as genai
-            api_key = os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_API_KEY')
-            if not api_key:
-                raise ValueError("GEMINI_API_KEY or GOOGLE_API_KEY not found in environment")
-            genai.configure(api_key=api_key)
-            # Store the genai module for later use
-            self.client = genai
+            model = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')
+            self.gemini_available_tools = {
+                'execute_mcp_tool': self.execute_gemini_mcp_tool
+            }
+
+            self.gemini_mcp_tool = types.Tool(
+                function_declarations=[
+                    # Register the generic executor function
+                    types.FunctionDeclaration(
+                        name='execute_mcp_tool',
+                        description="Executes any available Model Context Protocol (MCP) tool using its name and arguments. Available tools are listed in the prompt.",
+                        parameters=types.Schema(
+                            type=types.Type.OBJECT,
+                            properties={
+                                "tool_name": types.Schema(
+                                    type=types.Type.STRING,
+                                    description="The name of the MCP tool to execute (e.g., 'get_current_weather', 'get_profile')."
+                                ),
+                                "arguments": types.Schema(
+                                    type=types.Type.OBJECT,
+                                    description="A JSON object containing the arguments required by the MCP tool."
+                                ),
+                            },
+                            required=["tool_name", "arguments"]
+                        )
+                    )
+                ]
+            )
+            self.client = genai.Client()
+            config = types.GenerateContentConfig(
+                system_instruction=self.system_prompt,
+                tools=[self.gemini_mcp_tool]  # Register the single generic tool
+            )
+            self.chat = self.client.chats.create(model=model, config=config)
             logger.info(f"✅ Gemini client initialized")
         except Exception as e:
             logger.error(f"❌ Failed to initialize Gemini: {e}")
@@ -123,12 +214,12 @@ class MultiProviderAIClient:
         return int(tokens_map.get(self.provider, '4096'))
 
     async def get_completion(
-        self,
-        messages: List[Dict[str, str]],
-        temperature: Optional[float] = None,
-        max_tokens: Optional[int] = None,
-        tools: Optional[List[Dict]] = None,
-        tool_choice: Optional[str] = None
+            self,
+            messages: List[Dict[str, str]],
+            temperature: Optional[float] = None,
+            max_tokens: Optional[int] = None,
+            tools: Optional[List[Dict]] = None,
+            tool_choice: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         Get completion from the configured AI provider.
@@ -151,15 +242,36 @@ class MultiProviderAIClient:
 
         try:
             if self.provider == 'openai':
+                # This is an async function, so we await it
                 return await self._get_openai_completion(messages, temperature, max_tokens, tools, tool_choice)
+
             elif self.provider == 'gemini':
+                # FIX: Use asyncio.to_thread to run the synchronous _get_gemini_completion
+                # on a separate thread, preventing the main event loop from blocking.
+                # import asyncio
+                # return await asyncio.to_thread(
+                #     self._get_gemini_completion,
+                #     messages,
+                #     temperature,
+                #     max_tokens,
+                #     tools
+                #     # Note: tool_choice is not passed to _get_gemini_completion based on its signature
+                # )
                 return await self._get_gemini_completion(messages, temperature, max_tokens, tools)
             elif self.provider == 'claude':
+                # This is an async function, so we await it
                 return await self._get_claude_completion(messages, temperature, max_tokens, tools, tool_choice)
+
             elif self.provider == 'deepseek':
+                # This is an async function, so we await it
                 return await self._get_deepseek_completion(messages, temperature, max_tokens, tools, tool_choice)
+
+            else:
+                raise ValueError(f"Unknown provider: {self.provider}")
+
         except Exception as e:
             logger.error(f"❌ Error getting completion from {self.provider}: {e}", exc_info=True)
+            # Note: If you want to show the specific error from the thread to the caller, keep the raise:
             raise
 
     async def _get_openai_completion(self, messages, temperature, max_tokens, tools, tool_choice):
@@ -201,310 +313,78 @@ class MultiProviderAIClient:
 
         return result
 
+    import os
+    import json
+    import logging  # Assuming you have a logger instance defined as 'logger'
+
+    # Get logger instance
+    logger = logging.getLogger(__name__)
+
+    # Removed 'async' to match synchronous API calls
     async def _get_gemini_completion(self, messages, temperature, max_tokens, tools):
-        """Get completion from Google Gemini (supports Gemini 2.0 function calling)"""
-        import google.generativeai as genai
-        from google.generativeai.types import HarmCategory, HarmBlockThreshold
+        """Get completion from Google Gemini (supports function calling/tool use)"""
+        user_input = messages[-1]
 
-        # Configure API key
-        genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
+        response = self.chat.send_message(user_input['content'])
+        can_take_user_input = True
+        # --- Tool Calling Logic ---
+        while response.function_calls:
+            logger.info("[AGENT] --> Gemini requested a function call. Executing tool...")
 
-        # Extract system instruction
-        system_instruction = None
-        conversation_messages = []
+            function_responses_parts = []
 
-        for msg in messages:
-            if msg['role'] == 'system':
-                system_instruction = msg['content']
-            else:
-                conversation_messages.append(msg)
+            # Execute ALL requested calls
+            for func_call in response.function_calls:
+                function_name = func_call.name
+                function_args = dict(func_call.args)
 
-        # Convert to Gemini format with strict alternation
-        gemini_history = []
-        last_user_message = None
+                tool_function = self.gemini_available_tools.get(function_name)
+                if tool_function:
+                    # CRITICAL: Call the executor to get the raw JSON result
+                    tool_result = await tool_function(**function_args)
 
-        i = 0
-        while i < len(conversation_messages):
-            msg = conversation_messages[i]
+                    logger.info(f"   - Tool result received for {function_name}. Preparing response part.")
 
-            if msg['role'] == 'user':
-                last_user_message = msg['content']
-                i += 1
-
-            elif msg['role'] == 'assistant':
-                # Only add to history if we have a preceding user message
-                if last_user_message:
-                    gemini_history.append({
-                        'role': 'user',
-                        'parts': [last_user_message]
-                    })
-
-                    # Handle assistant response with potential tool calls
-                    assistant_content = msg.get('content', '')
-                    tool_calls = msg.get('tool_calls', [])
-
-                    if tool_calls:
-                        # Gemini format for function calls
-                        parts = []
-                        if assistant_content:
-                            parts.append(assistant_content)
-
-                        for tc in tool_calls:
-                            func = tc.get('function', {})
-                            args = json.loads(func.get('arguments', '{}'))
-                            parts.append({
-                                'function_call': {
-                                    'name': func.get('name'),
-                                    'args': args
-                                }
-                            })
-
-                        gemini_history.append({
-                            'role': 'model',
-                            'parts': parts
-                        })
-                    else:
-                        gemini_history.append({
-                            'role': 'model',
-                            'parts': [assistant_content or '']
-                        })
-
-                    last_user_message = None
-                i += 1
-
-            elif msg['role'] == 'tool':
-                # Handle tool results - Gemini needs these for multi-turn
-                tool_name = msg.get('name', 'unknown')
-                tool_content = msg.get('content', '')
-
-                # Try to parse as JSON, otherwise use as string
-                try:
-                    result_data = json.loads(tool_content)
-                except:
-                    result_data = {'result': tool_content}
-
-                # Add tool response to history
-                if gemini_history and gemini_history[-1]['role'] == 'model':
-                    # Append to last model response
-                    gemini_history.append({
-                        'role': 'user',
-                        'parts': [{
-                            'function_response': {
-                                'name': tool_name,
-                                'response': result_data
-                            }
-                        }]
-                    })
-                i += 1
-
-        # Ensure we have a user message to send
-        if not last_user_message:
-            # If conversation ends with assistant/tool, we need to prompt
-            last_user_message = "Continue"
-
-        # Configure generation
-        generation_config = genai.types.GenerationConfig(
-            temperature=temperature,
-            max_output_tokens=max_tokens,
-        )
-
-        # Relaxed safety settings
-        safety_settings = {
-            HarmCategory.HARM_CATEGORY_HATE_SPEECH: HarmBlockThreshold.BLOCK_NONE,
-            HarmCategory.HARM_CATEGORY_HARASSMENT: HarmBlockThreshold.BLOCK_NONE,
-            HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT: HarmBlockThreshold.BLOCK_NONE,
-            HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT: HarmBlockThreshold.BLOCK_NONE,
-        }
-
-        # Convert tools to Gemini format
-        gemini_tools = None
-        if tools and len(tools) > 0:
-            gemini_tools = self._convert_tools_to_gemini_format(tools)
-            if gemini_tools:
-                logger.info(f"🔧 Converted {len(tools)} tools for Gemini 2.0")
-            else:
-                logger.warning(f"⚠️ Failed to convert tools for Gemini, proceeding without tools")
-
-        # Get model name - DEFAULT TO 2.0!
-        model_name = os.getenv('GEMINI_MODEL', 'gemini-2.0-flash-exp')
-
-        # Create model
-        model_kwargs = {
-            'model_name': model_name,
-            'safety_settings': safety_settings
-        }
-
-        if system_instruction:
-            model_kwargs['system_instruction'] = system_instruction
-
-        if gemini_tools:
-            model_kwargs['tools'] = gemini_tools
-
-        model = genai.GenerativeModel(**model_kwargs)
-
-        # Start chat with history
-        chat = model.start_chat(history=gemini_history)
-
-        try:
-            # Send the last user message
-            response = chat.send_message(
-                last_user_message,
-                generation_config=generation_config
-            )
-
-            # Build result
-            result = {
-                'role': 'assistant',
-                'content': ''
-            }
-
-            # Extract text content
-            if hasattr(response, 'text'):
-                result['content'] = response.text
-
-            # Check for function calls
-            if hasattr(response, 'candidates') and len(response.candidates) > 0:
-                candidate = response.candidates[0]
-                if hasattr(candidate.content, 'parts'):
-                    tool_calls = []
-                    for part in candidate.content.parts:
-                        if hasattr(part, 'function_call'):
-                            fc = part.function_call
-
-                            # DEBUG logging
-                            logger.info(f"🔍 Gemini function_call: name='{fc.name}', args={fc.args}")
-
-                            # Skip empty names
-                            if not fc.name or not str(fc.name).strip():
-                                logger.warning(f"⚠️ Skipping function_call with empty name")
-                                continue
-
-                            # Convert args
-                            if fc.args:
-                                try:
-                                    args_dict = dict(fc.args)
-                                except Exception:
-                                    args_dict = {}
-                            else:
-                                args_dict = {}
-
-                            tool_calls.append({
-                                'id': f"call_{fc.name}_{len(tool_calls)}",
-                                'type': 'function',
-                                'function': {
-                                    'name': fc.name,
-                                    'arguments': json.dumps(args_dict)
-                                }
-                            })
-
-                    if tool_calls:
-                        result['tool_calls'] = tool_calls
-                        logger.info(f"🔧 Gemini requested {len(tool_calls)} valid tool call(s)")
-
-            return result
-
-        except Exception as e:
-            error_msg = str(e)
-            if 'finish_reason: 12' in error_msg or 'StopCandidateException' in error_msg:
-                logger.warning(f"⚠️ Gemini response blocked (safety filter)")
-                return {
-                    'role': 'assistant',
-                    'content': "I apologize, but I need to rephrase my response. Could you please ask your question again?"
-                }
-            raise
-
-    def _convert_tools_to_gemini_format(self, tools):
-        """Convert OpenAI-style tools to Gemini format"""
-        try:
-            gemini_tools = []
-
-            for i, tool in enumerate(tools):
-                try:
-                    if tool.get('type') != 'function':
-                        continue
-
-                    func = tool.get('function', {})
-                    func_name = func.get('name')
-
-                    if not func_name:
-                        logger.warning(f"⚠️ Tool {i} missing name, skipping")
-                        continue
-
-                    # Get parameters schema
-                    parameters = func.get('parameters', {})
-
-                    # Remove unsupported JSON Schema fields
-                    parameters = self._clean_schema_for_gemini(parameters)
-
-                    # Build Gemini function declaration
-                    gemini_func = {
-                        'name': func_name,
-                        'description': func.get('description', ''),
-                        'parameters': parameters
-                    }
-
-                    gemini_tools.append(gemini_func)
-                    logger.debug(f"✅ Converted tool: {func_name}")
-
-                except Exception as e:
-                    logger.warning(
-                        f"⚠️ Failed to convert tool {i}: {func.get('function', {}).get('name', 'unknown')}: {e}")
-                    continue
-
-            if not gemini_tools:
-                return None
-
-            # Return in Gemini's expected format
-            return [{'function_declarations': gemini_tools}]
-
-        except Exception as e:
-            logger.error(f"❌ Error converting tools to Gemini format: {e}")
-            return None
-
-    def _clean_schema_for_gemini(self, schema):
-        """Remove JSON Schema fields not supported by Gemini"""
-        if not isinstance(schema, dict):
-            return schema
-
-        # Create a clean copy
-        cleaned = {}
-
-        # Fields to remove (Gemini doesn't support these)
-        skip_fields = {
-            '$defs', '$ref', 'additionalProperties', 'examples',
-            'default', 'title', 'minItems', 'maxItems',
-            'minimum', 'maximum', 'pattern', 'format'
-        }
-
-        for key, value in schema.items():
-            if key in skip_fields:
-                continue
-
-            # Recursively clean nested objects
-            if isinstance(value, dict):
-                cleaned[key] = self._clean_schema_for_gemini(value)
-            elif isinstance(value, list):
-                cleaned[key] = [
-                    self._clean_schema_for_gemini(item) if isinstance(item, dict) else item
-                    for item in value
-                ]
-            else:
-                # Fix type field - Gemini expects uppercase for primitive types
-                if key == 'type' and isinstance(value, str):
-                    # Map OpenAI types to Gemini types
-                    type_mapping = {
-                        'string': 'STRING',
-                        'number': 'NUMBER',
-                        'integer': 'INTEGER',
-                        'boolean': 'BOOLEAN',
-                        'array': 'ARRAY',
-                        'object': 'OBJECT'
-                    }
-                    cleaned[key] = type_mapping.get(value.lower(), value.upper())
+                    # CRITICAL FIX: Package the raw tool_result JSON STRING
+                    # into a Part object to send back to the model.
+                    function_responses_parts.append(
+                        types.Part.from_function_response(
+                            name=function_name,
+                            response={'content': tool_result}
+                        )
+                    )
                 else:
-                    cleaned[key] = value
+                    logger.error(f"[AGENT] ERROR: Unknown function: {function_name}")
+                    function_responses_parts.append(
+                        types.Part.from_function_response(
+                            name=function_name,
+                            response={'content': json.dumps({"error": f"Tool '{function_name}' not available."})}
+                        )
+                    )
 
-        return cleaned
+            # 3. Send the Tool Results Back to Gemini (Second Call)
+            # The model uses this data to generate the final human-readable response.
+            logger.info("[AGENT] --> Sending tool results back to Gemini for final answer...")
+
+            # FIX 1: Remove 'contents=' (as per previous error resolution)
+            # FIX 2: This new response will either contain final text or another function_call
+            response = self.chat.send_message(function_responses_parts)
+
+        # --- Final Response ---
+        final_text = response.text
+
+        if final_text is None or final_text.strip() == "":
+            # Fallback for empty text responses (e.g., if tool call failed or model filtered output)
+            logger.warning("🤖 Received an empty text response. Check model filters or tool execution logic.")
+            print("\n🤖 Bot: Retry")
+            can_take_user_input = False
+        else:
+            # 4. Display the FINAL human-readable text
+            print(f"\n🤖 Bot: {final_text}\n")
+        result = {
+            'content': final_text
+        }
+        return result
 
     async def _get_claude_completion(self, messages, temperature, max_tokens, tools, tool_choice):
         """Get completion from Anthropic Claude"""
@@ -696,11 +576,11 @@ class MultiProviderAIClient:
 _ai_client_instance = None
 
 
-def get_ai_client() -> MultiProviderAIClient:
+def get_ai_client(system_prompt="", mcp_tool=None, mcp_session_id=None) -> MultiProviderAIClient:
     """Get or create the global AI client instance"""
     global _ai_client_instance
     if _ai_client_instance is None:
-        _ai_client_instance = MultiProviderAIClient()
+        _ai_client_instance = MultiProviderAIClient(system_prompt, mcp_tool, mcp_session_id)
     return _ai_client_instance
 
 

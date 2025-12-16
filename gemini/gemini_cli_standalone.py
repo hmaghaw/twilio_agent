@@ -494,7 +494,7 @@ Before final submission, when the customer says they’re ready to place it:
 - If no tool is required, continue responding normally.                
 """
 
-SYSTEM_INSTRUCTION = prompt()
+system_prompt = prompt()
 
 
 # --- 1. MCP CLIENT CLASS (Tool Execution Logic) ---
@@ -594,7 +594,7 @@ class MCPClient:
 
     # --- MCPClient: execute_mcp_tool Method (FIXED PAYLOAD) ---
 
-    async def execute_mcp_tool(self, tool_name: str, arguments: dict = None) -> str:
+    async def execute_gemini_mcp_tool(self, tool_name: str, arguments: dict = None) -> str:
         """
         Generic method registered with Gemini. It executes any known MCP tool
         using the correct JSON-RPC 'tools/call' structure.
@@ -686,7 +686,7 @@ else:
 
 # The single function Gemini will call, which is the generic executor
 AVAILABLE_TOOLS = {
-    'execute_mcp_tool': mcp_client.execute_mcp_tool
+    'execute_mcp_tool': mcp_client.execute_gemini_mcp_tool
 }
 
 # The declaration for Gemini
@@ -718,17 +718,17 @@ MCP_TOOL = types.Tool(
 print(f"Initializing {MODEL_NAME} with System Instruction:")
 # Now, we augment the prompt with the available tools so Gemini knows how to use 'execute_mcp_tool'
 tool_names = ", ".join(mcp_client.mcp_tools.keys()) if mcp_client.mcp_tools else "No tools available."
-augmented_system_instruction = f"{SYSTEM_INSTRUCTION}\n\n[AVAILABLE MCP TOOLS]: {tool_names}"
-
-print(f"'{augmented_system_instruction}'")
-print("-" * 30)
+# augmented_system_instruction = f"{SYSTEM_INSTRUCTION}\n\n[AVAILABLE MCP TOOLS]: {tool_names}"
+#
+# print(f"'{augmented_system_instruction}'")
+# print("-" * 30)
 
 config = types.GenerateContentConfig(
-    system_instruction=augmented_system_instruction,
+    system_instruction=system_prompt,
     tools=[MCP_TOOL]  # Register the single generic tool
 )
 chat = client.chats.create(model=MODEL_NAME, config=config)
-
+pass
 
 # --- 3. ASYNCHRONOUS INTERACTIVE CONVERSATION LOOP ---
 
