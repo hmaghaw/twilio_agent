@@ -31,10 +31,12 @@ class MultiProviderAIClient:
     - deepseek
     """
 
-    def __init__(self, call_sid, business_phone, customer_phone, redis, system_prompt="", mcp_tools=None, mcp_session_id=None ):
+    def __init__(self, call_sid, business_id, customer_id, business_phone, customer_phone, redis, system_prompt="", mcp_tools=None, mcp_session_id=None ):
         self.provider = os.getenv('AI_MODEL', 'openai')
         self.mcp_url = "https://mcp.polydial.com/mcp"
         self.call_sid=call_sid
+        self.business_id=business_id
+        self.customer_id=customer_id
         self.business_phone=business_phone
         self.customer_phone=customer_phone
         self.client = None
@@ -540,6 +542,8 @@ class MultiProviderAIClient:
         try:
             args = tool_arguments
             args['order']['call_sid'] = self.call_sid
+            args['order']['business_id'] = str(self.business_id)
+            args['order']['customer_id'] = str(self.customer_id)
             args['order']['business_phone'] = self.business_phone
             args['order']['customer_phone'] = self.customer_phone
 
@@ -632,11 +636,11 @@ class MultiProviderAIClient:
 _ai_client_instance = None
 
 
-def get_ai_client(call_sid, business_phone, customer_phone, redis, system_prompt="", mcp_tool=None, mcp_session_id=None) -> MultiProviderAIClient:
+def get_ai_client(call_sid, business_id, customer_id, business_phone, customer_phone, redis, system_prompt="", mcp_tool=None, mcp_session_id=None) -> MultiProviderAIClient:
     """Get or create the global AI client instance"""
     global _ai_client_instance
     if _ai_client_instance is None:
-        _ai_client_instance = MultiProviderAIClient(call_sid, business_phone, customer_phone, redis, system_prompt, mcp_tool, mcp_session_id)
+        _ai_client_instance = MultiProviderAIClient(call_sid, business_id, customer_id, business_phone, customer_phone, redis, system_prompt, mcp_tool, mcp_session_id)
     return _ai_client_instance
 
 

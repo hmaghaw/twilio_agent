@@ -148,6 +148,8 @@ class ConversationManager():
             for tool in self.mcp_tools:
                 logger.info(f"   - {tool['function']['name']}")
         self.client = get_ai_client(self.call_sid,
+                                    self.call_meta['business']['business_id'],
+                                    self.call_meta['customer']['customer_id'],
                                     self.business_phone,
                                     self.customer_phone,
                                     self.redis,
