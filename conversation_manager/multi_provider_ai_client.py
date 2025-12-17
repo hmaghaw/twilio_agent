@@ -132,7 +132,7 @@ class MultiProviderAIClient:
         try:
             model = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')
             self.gemini_available_tools = {
-                'execute_mcp_tool': self.execute_gemini_mcp_tool
+                'execute_mcp_tool': self._execute_mcp_tool
             }
 
             self.gemini_mcp_tool = types.Tool(
@@ -339,12 +339,17 @@ class MultiProviderAIClient:
             # Execute ALL requested calls
             for func_call in response.function_calls:
                 function_name = func_call.name
-                function_args = dict(func_call.args)
-
+                tool_arguments = dict(func_call.args)
+                tool_name= tool_arguments['tool_name']
                 tool_function = self.gemini_available_tools.get(function_name)
+                tool_call_id = "dummy"
                 if tool_function:
                     # CRITICAL: Call the executor to get the raw JSON result
-                    tool_result = await tool_function(**function_args)
+                    tool_result = await self._execute_mcp_tool(
+                        tool_name=tool_name,
+                        tool_arguments=tool_arguments['arguments'],
+                        tool_call_id=tool_call_id
+                    )
 
                     logger.info(f"   - Tool result received for {function_name}. Preparing response part.")
 
@@ -584,7 +589,7 @@ class MultiProviderAIClient:
             return error_msg
 
         try:
-            args = json.loads(tool_arguments)
+            args = tool_arguments
             args['order']['call_sid'] = self.call_sid
             args['order']['business_phone'] = self.business_phone
             args['order']['customer_phone'] = self.customer_phone

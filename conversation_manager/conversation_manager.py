@@ -470,7 +470,7 @@ class ConversationManager():
                     # 3. Execute the tool
                     tool_result = await self.client._execute_mcp_tool(
                         tool_name=tool_name,
-                        tool_arguments=tool_arguments,
+                        tool_arguments=json.loads(tool_arguments),
                         tool_call_id=tool_call_id
                     )
 
