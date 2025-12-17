@@ -47,6 +47,7 @@ class ConversationManager():
     @log_execution_time
     def __init__(self, call_sid, business_phone, customer_phone):
         # Initialize the CallMeta parent class
+        self.provider = os.getenv('AI_MODEL', 'openai')
         self.mcp_url = "https://mcp.polydial.com/mcp"
         self.mcp_session_id = None  # Will be set during initialize
         self.mcp_tools = []
@@ -93,7 +94,7 @@ class ConversationManager():
         #     )
         # )
 
-
+        self.client = None
 
         self.call_meta = self.redis.get_call_meta()
         if not self.call_meta:
@@ -122,9 +123,6 @@ class ConversationManager():
             self.hints = self.redis.get_value(f"{self.call_sid}-hints")
             pass
 
-        #self.client = get_ai_client(self.system_prompt)
-        self.client = None
-
     def first_message(self):
         first_name = self.call_meta['customer']['first_name']
         business_name = self.call_meta['business']['business_name']
@@ -149,7 +147,7 @@ class ConversationManager():
             logger.info(f"✅ Loaded {len(self.mcp_tools)} MCP tools:")
             for tool in self.mcp_tools:
                 logger.info(f"   - {tool['function']['name']}")
-
+        self.client = get_ai_client(self.system_prompt, self.mcp_tools, self.mcp_session_id)
         return self
 
     async def _initialize_mcp_session(self):
@@ -270,6 +268,9 @@ class ConversationManager():
 
         try:
             args = json.loads(tool_arguments)
+            args['order']['call_sid'] = self.call_sid
+            args['order']['business_phone'] = self.business_phone
+            args['order']['customer_phone'] = self.customer_phone
 
             logger.info(f"Executing MCP tool: {tool_name} with args: {args}")
 
@@ -509,7 +510,7 @@ class ConversationManager():
             return {"role": "assistant", "content": "I'm sorry, I couldn't retrieve the conversation history."}
 
         try:
-            logger.info(f"🤖 Requesting AI response from {self.client.provider}")
+            logger.info(f"🤖 Requesting AI response from {self.provider}")
 
             # ✅ Multi-provider unified API call
             response = await self.client.get_completion(
@@ -518,7 +519,7 @@ class ConversationManager():
                 tool_choice="auto"
             )
 
-            logger.info(f"✅ Received response from {self.client.provider}")
+            logger.info(f"✅ Received response from {self.provider}")
 
             tool_calls = response.get('tool_calls', [])
 
