@@ -31,11 +31,14 @@ class MultiProviderAIClient:
     - deepseek
     """
 
-    def __init__(self, system_prompt="", mcp_tools=None, mcp_session_id=None):
+    def __init__(self, call_sid, business_phone, customer_phone, redis, system_prompt="", mcp_tools=None, mcp_session_id=None ):
         self.provider = os.getenv('AI_MODEL', 'openai')
         self.mcp_url = "https://mcp.polydial.com/mcp"
-
+        self.call_sid=call_sid
+        self.business_phone=business_phone
+        self.customer_phone=customer_phone
         self.client = None
+        self.redis = redis
         self.mcp_session_id=mcp_session_id
         self.mcp_tools = mcp_tools
         self.gemini_mcp_tool = None
@@ -571,16 +574,115 @@ class MultiProviderAIClient:
 
         return result
 
+    async def _execute_mcp_tool(self, tool_name: str, tool_arguments: str, tool_call_id: str) -> str:
+        """
+        Execute an MCP tool using JSON-RPC over HTTP.
+        """
+        if not self.mcp_session_id:
+            error_msg = "Cannot execute tool: MCP session not initialized"
+            logger.error(error_msg)
+            return error_msg
+
+        try:
+            args = json.loads(tool_arguments)
+            args['order']['call_sid'] = self.call_sid
+            args['order']['business_phone'] = self.business_phone
+            args['order']['customer_phone'] = self.customer_phone
+
+            logger.info(f"Executing MCP tool: {tool_name} with args: {args}")
+
+            headers = {
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "mcp-session-id": self.mcp_session_id  # ← Session ID in header
+            }
+
+            async with httpx.AsyncClient(timeout=30.0) as http_client:
+                response = await http_client.post(
+                    self.mcp_url,
+                    json={
+                        "jsonrpc": "2.0",
+                        "id": 3,
+                        "method": "tools/call",
+                        "params": {
+                            "name": tool_name,
+                            "arguments": args
+                        }
+                    },
+                    headers=headers
+                )
+
+                if response.status_code != 200:
+                    error_msg = f"Tool call failed: {response.status_code} - {response.text}"
+                    logger.error(error_msg)
+
+                    self.redis.add_call_conversation(
+                        role="tool",
+                        content=error_msg,
+                        tool_call_id=tool_call_id,
+                        tool_name=tool_name
+                    )
+
+                    return error_msg
+
+                result = response.json()
+                logger.info(f"Tool response: {result}")
+
+                # Extract content from JSON-RPC response
+                tool_result_data = result.get('result', {})
+                content = tool_result_data.get('content', [])
+
+                # Parse content
+                if isinstance(content, list):
+                    content_parts = []
+                    for block in content:
+                        if isinstance(block, dict):
+                            if 'text' in block:
+                                content_parts.append(block['text'])
+                            else:
+                                content_parts.append(json.dumps(block))
+                        else:
+                            content_parts.append(str(block))
+
+                    tool_result = "\n".join(content_parts) if content_parts else json.dumps(tool_result_data)
+                else:
+                    tool_result = str(content)
+
+                logger.info(f"Tool {tool_name} result: {tool_result[:200]}...")
+
+                # Add tool result to conversation
+                self.redis.add_call_conversation(
+                    role="tool",
+                    content=tool_result,
+                    tool_call_id=tool_call_id,
+                    tool_name=tool_name
+                )
+
+                return tool_result
+
+        except Exception as e:
+            error_msg = f"Error executing tool {tool_name}: {str(e)}"
+            logger.error(error_msg, exc_info=True)
+
+            self.redis.add_call_conversation(
+                role="tool",
+                content=error_msg,
+                tool_call_id=tool_call_id,
+                tool_name=tool_name
+            )
+
+            return error_msg
+
 
 # Global client instance (singleton pattern)
 _ai_client_instance = None
 
 
-def get_ai_client(system_prompt="", mcp_tool=None, mcp_session_id=None) -> MultiProviderAIClient:
+def get_ai_client(call_sid, business_phone, customer_phone, redis, system_prompt="", mcp_tool=None, mcp_session_id=None) -> MultiProviderAIClient:
     """Get or create the global AI client instance"""
     global _ai_client_instance
     if _ai_client_instance is None:
-        _ai_client_instance = MultiProviderAIClient(system_prompt, mcp_tool, mcp_session_id)
+        _ai_client_instance = MultiProviderAIClient(call_sid, business_phone, customer_phone, redis, system_prompt, mcp_tool, mcp_session_id)
     return _ai_client_instance
 
 

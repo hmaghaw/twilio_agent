@@ -31,6 +31,7 @@ from dotenv import load_dotenv
 from speach_to_text.stt_factory import get_stt_provider
 from speach_to_text.tts_factory import get_tts_provider
 from conversation_manager.conversation_manager import ConversationManager
+#from conversation_manager.multi_provider_ai_client import get_ai_client
 from pydub import AudioSegment
 
 import time
@@ -978,6 +979,8 @@ async def voice_webhook(request: Request):
         )
         # Initialize the conversation asynchronously
         await conversation.initialize()
+        # conversation.client = get_ai_client(conversation.system_prompt, conversation.mcp_tools,
+        #                                     conversation.mcp_session_id)
         conversation_store[call_sid] = conversation
         logger.info(f"✅ Conversation initialized and stored")
     else:
@@ -1064,6 +1067,8 @@ async def websocket_endpoint(websocket: WebSocket):
             customer_phone=customer_phone
         )
         await conversation.initialize()
+        # conversation.client = get_ai_client(conversation.system_prompt, conversation.mcp_tools,
+        #                                     conversation.mcp_session_id)
         conversation_store[call_sid] = conversation
     else:
         logger.info(f"✅ Retrieved conversation from store")

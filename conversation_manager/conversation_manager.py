@@ -147,7 +147,14 @@ class ConversationManager():
             logger.info(f"✅ Loaded {len(self.mcp_tools)} MCP tools:")
             for tool in self.mcp_tools:
                 logger.info(f"   - {tool['function']['name']}")
-        self.client = get_ai_client(self.system_prompt, self.mcp_tools, self.mcp_session_id)
+        self.client = get_ai_client(self.call_sid,
+                                    self.business_phone,
+                                    self.customer_phone,
+                                    self.redis,
+                                    self.system_prompt,
+                                    self.mcp_tools,
+                                    self.mcp_session_id
+                                    )
         return self
 
     async def _initialize_mcp_session(self):
@@ -256,105 +263,6 @@ class ConversationManager():
         except Exception as e:
             logger.error(f"Error fetching MCP tools: {str(e)}", exc_info=True)
             return []
-
-    async def _execute_mcp_tool(self, tool_name: str, tool_arguments: str, tool_call_id: str) -> str:
-        """
-        Execute an MCP tool using JSON-RPC over HTTP.
-        """
-        if not self.mcp_session_id:
-            error_msg = "Cannot execute tool: MCP session not initialized"
-            logger.error(error_msg)
-            return error_msg
-
-        try:
-            args = json.loads(tool_arguments)
-            args['order']['call_sid'] = self.call_sid
-            args['order']['business_phone'] = self.business_phone
-            args['order']['customer_phone'] = self.customer_phone
-
-            logger.info(f"Executing MCP tool: {tool_name} with args: {args}")
-
-            headers = {
-                "Accept": "application/json",
-                "Content-Type": "application/json",
-                "mcp-session-id": self.mcp_session_id  # ← Session ID in header
-            }
-
-            async with httpx.AsyncClient(timeout=30.0) as http_client:
-                response = await http_client.post(
-                    self.mcp_url,
-                    json={
-                        "jsonrpc": "2.0",
-                        "id": 3,
-                        "method": "tools/call",
-                        "params": {
-                            "name": tool_name,
-                            "arguments": args
-                        }
-                    },
-                    headers=headers
-                )
-
-                if response.status_code != 200:
-                    error_msg = f"Tool call failed: {response.status_code} - {response.text}"
-                    logger.error(error_msg)
-
-                    self.redis.add_call_conversation(
-                        role="tool",
-                        content=error_msg,
-                        tool_call_id=tool_call_id,
-                        tool_name=tool_name
-                    )
-
-                    return error_msg
-
-                result = response.json()
-                logger.info(f"Tool response: {result}")
-
-                # Extract content from JSON-RPC response
-                tool_result_data = result.get('result', {})
-                content = tool_result_data.get('content', [])
-
-                # Parse content
-                if isinstance(content, list):
-                    content_parts = []
-                    for block in content:
-                        if isinstance(block, dict):
-                            if 'text' in block:
-                                content_parts.append(block['text'])
-                            else:
-                                content_parts.append(json.dumps(block))
-                        else:
-                            content_parts.append(str(block))
-
-                    tool_result = "\n".join(content_parts) if content_parts else json.dumps(tool_result_data)
-                else:
-                    tool_result = str(content)
-
-                logger.info(f"Tool {tool_name} result: {tool_result[:200]}...")
-
-                # Add tool result to conversation
-                self.redis.add_call_conversation(
-                    role="tool",
-                    content=tool_result,
-                    tool_call_id=tool_call_id,
-                    tool_name=tool_name
-                )
-
-                return tool_result
-
-        except Exception as e:
-            error_msg = f"Error executing tool {tool_name}: {str(e)}"
-            logger.error(error_msg, exc_info=True)
-
-            self.redis.add_call_conversation(
-                role="tool",
-                content=error_msg,
-                tool_call_id=tool_call_id,
-                tool_name=tool_name
-            )
-
-            return error_msg
 
     async def cleanup(self):
         """
@@ -560,7 +468,7 @@ class ConversationManager():
                     logger.info(f"Executing MCP tool: {tool_name} with args: {tool_arguments}")
 
                     # 3. Execute the tool
-                    tool_result = await self._execute_mcp_tool(
+                    tool_result = await self.client._execute_mcp_tool(
                         tool_name=tool_name,
                         tool_arguments=tool_arguments,
                         tool_call_id=tool_call_id

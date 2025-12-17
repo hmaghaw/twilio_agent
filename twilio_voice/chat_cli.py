@@ -1,5 +1,5 @@
 from conversation_manager.conversation_manager import ConversationManager
-from conversation_manager.multi_provider_ai_client import get_ai_client
+#from conversation_manager.multi_provider_ai_client import get_ai_client
 import asyncio
 import random
 import string
@@ -26,7 +26,7 @@ async def run():
     customer_phone = "+16476248506"
     conversation = ConversationManager(call_sid, business_phone, customer_phone)
     await conversation.initialize()
-    conversation.client = get_ai_client(conversation.system_prompt, conversation.mcp_tools, conversation.mcp_session_id)
+    #conversation.client = get_ai_client(conversation.system_prompt, conversation.mcp_tools, conversation.mcp_session_id)
     voice = conversation.get_conversation_voice()
     # response = await conversation.get_ai_response()
     # content = response["content"]
