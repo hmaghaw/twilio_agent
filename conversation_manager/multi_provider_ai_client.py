@@ -76,57 +76,6 @@ class MultiProviderAIClient:
             logger.error(f"❌ Failed to initialize OpenAI: {e}")
             raise
 
-    async def execute_gemini_mcp_tool(self, tool_name: str, arguments: dict = None) -> str:
-        """
-        Generic method registered with Gemini. It executes any known MCP tool
-        using the correct JSON-RPC 'tools/call' structure.
-        """
-        if not self.mcp_session_id:
-            return json.dumps({"error": "MCP session not initialized. Cannot execute tool."})
-
-        if tool_name not in json.dumps(self.mcp_tools):
-            # Fallback to a dictionary for arguments if None was passed by Gemini
-            arguments = arguments if arguments is not None else {}
-            return json.dumps({"error": f"Tool '{tool_name}' not found in MCP tool list"})
-
-        logger.info(f"[MCP EXEC] --> Executing tool: {tool_name} with args: {arguments}")
-
-        headers = {"Accept": "application/json", "Content-Type": "application/json",
-                   "mcp-session-id": self.mcp_session_id}
-
-        # *** CRITICAL FIX: STRUCTURE THE PAYLOAD FOR JSON-RPC 'tools/call' ***
-        payload = {
-            "jsonrpc": "2.0",
-            "id": 3,
-            "method": "tools/call",  # <--- Use the standard execution method name
-            "params": {
-                "name": tool_name,  # <--- Pass the actual tool name here
-                "arguments": arguments  # <--- Pass the arguments here
-            }
-        }
-        # *************************************************************************
-
-        try:
-            async with httpx.AsyncClient(timeout=10.0) as http_client:
-                response = await http_client.post(self.mcp_url, json=payload, headers=headers)
-
-                if response.status_code != 200:
-                    return json.dumps({"error": f"MCP tool execution failed with status {response.status_code}",
-                                       "detail": response.text})
-
-                result = response.json()
-
-                if 'error' in result:
-                    # Log the full error from the server for better debugging
-                    logger.error(f"[MCP EXEC] Tool execution returned error: {result.get('error')}")
-                    return json.dumps({"tool_error": result['error']})
-
-                # Return the result object as a JSON string for Gemini
-                return json.dumps(result.get('result'))
-
-        except Exception as e:
-            return json.dumps({"network_error": str(e)})
-
     def _init_gemini(self):
         """Initialize Google Gemini client"""
         try:
