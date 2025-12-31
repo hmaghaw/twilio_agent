@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo  # Python 3.9+
 #from conversation_manager.call_meta import CallMeta
 from conversation_manager.prompt_general import GeneralPrompt
 from conversation_manager.prompt_restaurant import RestaurantPrompt
+from conversation_manager.prompt_car_rental import CarRentalPrompt
 from conversation_manager.redis_call_manager import RedisCallManager
 from conversation_manager.multi_provider_ai_client import get_ai_client
 from . import utils
@@ -100,17 +101,22 @@ class ConversationManager():
         if not self.call_meta:
             self.call_meta = self.redis.create_call_meta()
         self.business_type = self.call_meta['business']['business_type']
-        if self.business_type == "general":
-            self.prompt_class = GeneralPrompt(call_sid, self.call_meta, self.enriched_functions)
-        elif self.business_type == "restaurant":
-            pass
-            # self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
+        # if self.business_type == "general":
+        #     self.prompt_class = GeneralPrompt(call_sid, self.call_meta, self.enriched_functions)
+        # elif self.business_type == "restaurant":
+        #     pass
+        #     # self.enriched_functions = self.load_enriched_functions('prompt_restaurant_functions.json')
             # self.functions = self.extract_openai_function_fields()
             # self.prompt_class = RestaurantPrompt(call_sid, self.call_meta, self.enriched_functions)
 
         self.call_messages = self.redis.get_call_conversation()
         if not self.call_messages:
-            self.prompt_class = RestaurantPrompt(call_sid, self.call_meta)
+            if self.business_type == "restaurant":
+                self.prompt_class = RestaurantPrompt(call_sid, self.call_meta)
+            elif self.business_type == "general":
+                self.prompt_class = GeneralPrompt(call_sid, self.call_meta, self.enriched_functions)
+            elif self.business_type == "car_rental":
+                self.prompt_class = CarRentalPrompt(call_sid, self.call_meta)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.hints = self.prompt_class.prepare_hints()
 

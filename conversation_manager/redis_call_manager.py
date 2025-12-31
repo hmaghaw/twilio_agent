@@ -272,6 +272,9 @@ class RedisCallManager:
             appointments = self.get_customer_appointments(
                     customer_id, business_id, today, current_language
                 )
+        if business_data['business_type']=='car_rental':
+            services_data={'services':[]}
+            appointments = []
         
         # Prepare metadata
         meta = {
