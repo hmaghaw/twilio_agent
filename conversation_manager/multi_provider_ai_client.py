@@ -541,11 +541,20 @@ class MultiProviderAIClient:
 
         try:
             args = tool_arguments
-            args['order']['call_sid'] = self.call_sid
-            args['order']['business_id'] = str(self.business_id)
-            args['order']['customer_id'] = str(self.customer_id)
-            args['order']['business_phone'] = self.business_phone
-            args['order']['customer_phone'] = self.customer_phone
+            if 'order' in args:
+                args['order']['call_sid'] = self.call_sid
+                args['order']['business_id'] = str(self.business_id)
+                args['order']['customer_id'] = str(self.customer_id)
+                args['order']['business_phone'] = self.business_phone
+                args['order']['customer_phone'] = self.customer_phone
+            elif 'reservation' in args:
+                args['reservation']['call_sid'] = self.call_sid
+                args['reservation']['business_id'] = str(self.business_id)
+                args['reservation']['customer_id'] = str(self.customer_id)
+                args['reservation']['business_phone'] = self.business_phone
+                args['reservation']['customer_phone'] = self.customer_phone
+            elif 'first_name' in args:
+                args['customer_id'] = str(self.customer_id)
 
             logger.info(f"Executing MCP tool: {tool_name} with args: {args}")
 

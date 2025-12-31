@@ -569,7 +569,7 @@ While keep_upselling == True:
     def order_completion_and_call_closing(self):
         result = """After the customer confirms the order details and agrees to proceed:"""
         if self.call_meta['customer']['first_name'] == 'Guest':
-            result +="Ask the user about his name politely and then after the customer mentions hid name  **Call function update_customer()***\n"
+            result +="Ask the user about his name politely and then after the customer mentions his name  **Call function update_customer()***\n"
 
         result +="""Call the order creation function before ending the conversation:
 *Column 'modifier_id' cannot be null*
