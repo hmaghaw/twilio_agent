@@ -274,6 +274,32 @@ class RestaurantPrompt:
 ```
 """
         return result
+    def critical(self):
+        result = """## ⛔ CRITICAL: AVAILABLE TOOLS - COMPLETE LIST
+
+You have access to EXACTLY 4 tools. These are the ONLY tools that exist:
+
+1. `validate_order` - Validate order after 2+ upsell declines
+2. `create_order` - Submit order after customer confirms validation
+3. `update_customer_language` - Change language preference
+4. `update_customer` - Update customer name
+
+⚠️ **ABSOLUTE RULES**:
+- If a tool is NOT in this list → IT DOES NOT EXIST
+- NEVER call: `update_order`, `add_item`, `remove_item`, `cancel_order`, `modify_order`, `finalize_order`, `submit_order`, `check_order`, `confirm_order`
+- If uncertain about a tool → Continue conversation, do NOT invent tools
+- Tool names are case-sensitive and must match EXACTLY
+
+**Before calling ANY tool, verify**:
+- [ ] Tool name is in the list above
+- [ ] Spelling is EXACT
+- [ ] You have all required arguments
+
+If ANY checkbox fails → DO NOT call the tool.
+
+---
+        """
+        return result
 
     def intro(self):
         language_code = self.call_meta['voice']['language']
@@ -602,6 +628,7 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         return result
 
     def mcp_tool_invocation_instructions(self):
+        #result = self.available_tools()
         result = """### 1. 🧍 Update Customer Information
 If the customer provides their **name** during booking and it’s not already known, invoke:
 ```json
@@ -625,17 +652,59 @@ If the customer chooses or requests a different language:
 }
 ```
 
-### 3. ☎️ Hang Up the Call
-When the customer answers “No” to “Do you need anything else?”:
-```json
-{
-  "tool": "hangup_call",
-  "arguments": {}
-}
+### 3. 🛒 Create Order
+**TRIGGER**: Call this tool ONLY after ALL these conditions are met:
+1. ✅ `validate_order()` has been called successfully
+2. ✅ Validation returned NO errors
+3. ✅ Customer has EXPLICITLY confirmed the order is correct
+
+⚠️ **DO NOT CALL** if:
+- ❌ You haven't called `validate_order()` yet
+- ❌ `validate_order()` returned errors (fix them first)
+- ❌ Customer hasn't confirmed after hearing the validation summary
+- ❌ Customer is still making changes
+
+---
+
+**REQUIRED FLOW**:
+
+Step 1: Call `validate_order(order)`
+  ↓
+Step 2: Receive validation response
+  ↓
+Step 3a: If errors → Fix issues, go back to Step 1
+Step 3b: If valid → Read summary to customer
+  ↓
+Step 4: Wait for customer confirmation
+  - Agent: "Your order is [brief summary]. Does everything look correct?"
+  - Customer: "Yes" / "Correct" / "That's right" / "Confirmed"
+  ↓
+Step 5: **NOW** call `create_order(order)`
+
+---
+
+**Example Correct Flow**:
+```
+Agent: [After 2 upsell declines] → Calls validate_order()
+System: ✅ Order valid - 1x Chicken Shawarma Plate ($14.49)
+Agent: "Perfect! Your order is one Chicken Shawarma Plate with extra garlic sauce for $14.49. Is that correct?"
+Customer: "Yes, that's right."
+Agent: → NOW calls create_order() ← ONLY HERE
 ```
 
-### 4. 🛒 Create Order
-After the customer **Validate** and **Confirm** their order:
+**Example Incorrect Flow (Premature Call)**:
+```
+❌ Agent: [After 2 upsell declines] → Calls validate_order()
+❌ Agent: → Immediately calls create_order() ← TOO EARLY!
+   Problem: Customer never confirmed!
+
+❌ Agent: Calls validate_order()
+❌ System: ❌ Error - Missing customer phone
+❌ Agent: → Calls create_order() anyway ← WRONG!
+   Problem: Validation failed!
+```
+
+---
 ```json
 {
   "tool": "create_order",
@@ -662,8 +731,18 @@ After the customer **Validate** and **Confirm** their order:
 }
 ```
 
-### 5. ✅ Validate Order
-Before final submission, when the customer says they’re ready to place it:
+### 4. ✅ Validate Order
+**TRIGGER**: Call this tool when user says "no" to MORE THAN ONE upselling suggestion in a row.
+✅ **DO CALL** when:
+- User declines 2+ consecutive upsell suggestions
+- Example: "No drink" → "No dessert" → NOW validate
+
+⚠️ **DO NOT CALL** if:
+- Only one "no" received (keep upselling)
+- Customer is still modifying items
+- Still exhausting modifiers for current item
+
+
 ```json
 {
   "tool": "validate_order",
@@ -720,6 +799,17 @@ Do not expose internal IDs or variables to the user.
 
         """
         return result
+
+    def available_tools(self):
+        result = """You have access to ONLY these tools. DO NOT invent or call any other tools:
+
+1. `validate_order` - Validate order before submission
+2. `create_order` - Submit validated order to kitchen
+3. `update_customer_language` - Update the language of the customer
+4. `update_customer` - Update customer information
+"""
+        return result
+
     def prepare_system_prompt(self):
         result = ""
 
@@ -732,7 +822,8 @@ Do not expose internal IDs or variables to the user.
         # ==========================================
         # 4️⃣ INTRODUCTION AND GREETING
         # ==========================================
-        result = self.intro()
+        result +=self.critical()
+        result += self.intro()
         result += self.add_separator()
         # ==========================================
         # 4️⃣ Language Behaviour
@@ -778,6 +869,10 @@ Do not expose internal IDs or variables to the user.
         result += "## STRICT RULES\n"
         result += self.strict_rules()
         result += self.add_separator()
+
+        # result += "## AVAILABLE TOOLS - COMPLETE LIST\n"
+        # result += self.available_tools()
+        # result += self.add_separator()
 
         if self.use_mcp:
             result += "## MCP TOOL INVOCATION INSTRUCTIONS\n"

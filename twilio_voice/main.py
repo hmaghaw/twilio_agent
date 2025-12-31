@@ -554,7 +554,7 @@ class TwilioWebSocketHandler:
             self.stream_sid
         )
 
-    @track_performance("handle_media")
+    #@track_performance("handle_media")
     async def _handle_media(self, data: dict):
         """Handle incoming audio media with improved interruption handling"""
         media_data = data.get('media', {})
@@ -656,7 +656,7 @@ class TwilioWebSocketHandler:
             import traceback
             traceback.print_exc()
 
-    @track_performance("check_for_pause")
+    #@track_performance("check_for_pause")
     async def _check_for_pause(self):
         """Check if user has paused speaking (silence detection)"""
         if not self.is_speaking or self.silence_start is None:
@@ -999,7 +999,7 @@ async def voice_webhook(request: Request):
     }
 
     # Build URL with encoded parameters
-    #ws_url_with_params = f"{ws_url}?{urlencode(params)}"
+    #ws_url_with_params = f"{ws_url}?call_sid={call_sid}"
     ws_url_with_params = f"{ws_url}"
 
     logger.info("=" * 70)
