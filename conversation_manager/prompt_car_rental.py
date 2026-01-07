@@ -14,6 +14,7 @@ from . import utils
 from .common_functions import CommonFunctions
 from .common_prompt_functions import CommonPromptFunctions
 import random
+from datetime import datetime, timedelta
 # Load environment variables from the root .env file
 env_path = Path(__file__).parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
@@ -38,7 +39,7 @@ class CarRentalPrompt:
         self.base_url = API_BASE_URL
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta['voice']['language']
-        self.menu_data = self.get_nemu_data(self.business_id)
+        self.available_cars = self.get_available_cars(self.business_id)
 
         #self.compressed_menu_data = self.prepare_menu(self.menu_data)
         #self.categories = self.menu_data['categories']
@@ -189,11 +190,14 @@ class CarRentalPrompt:
 
         return response
 
-    def get_nemu_data(self, business_id):
-        url = f"{self.base_url}/api/translate/get_menu_by_language"
+    def get_available_cars(self, business_id):
+        url = f"{self.base_url}/api/car_rental/list_available_vehicles"
+        now = datetime.utcnow()
         payload = {
-            "business_id": business_id,
-            "language": "ar"
+            "business_id": 98,
+            "from": now.isoformat(),
+            "to": (now + timedelta(days=30)).isoformat(),
+            "vehicle_class_id": 2
         }
         response = requests.post(url, json=payload, headers=self.headers)
         response.encoding = 'utf-8'
@@ -207,7 +211,7 @@ class CarRentalPrompt:
         # res2 = response.json()
 
 
-        return res1
+        return res1['response']['available_vehicles']
 
     def add_separator(self):
         return """
@@ -237,8 +241,8 @@ class CarRentalPrompt:
         return {"category": cat["category"], "name": item["name"]}
 
 
-    def show_menu_data(self):
-        result = f"```json\n{self.compressed_menu_data}\n```"
+    def show_available_vehicles(self):
+        result = f"```json\n{self.available_cars}\n```"
         return result
 
     def response_format(self):
@@ -609,9 +613,10 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
         return result
 
     def mcp_tool_invocation_instructions(self):
-        #result = self.available_tools()
-        result = """### 1. 🧍 Update Customer Information
-If the customer provides their **name** during booking and it’s not already known, invoke:
+        result = """
+        
+### 1. 🧍 Update Customer Information
+If the customer provides their **name** during reservation and it's not already known, invoke:
 ```json
 {
   "tool": "update_customer",
@@ -622,26 +627,15 @@ If the customer provides their **name** during booking and it’s not already kn
 }
 ```
 
-### 2. 🌐 Update Customer Language Preference
-If the customer chooses or requests a different language:
-```json
-{
-  "tool": "update_customer_language",
-  "arguments": {
-    "language": "ar"
-  }
-}
-```
-
-### 3. 🛒 Create Order
+### 2. 🚗 Make Reservation
 **TRIGGER**: Call this tool ONLY after ALL these conditions are met:
-1. ✅ `validate_order()` has been called successfully
+1. ✅ `confirm_reservation()` has been called successfully
 2. ✅ Validation returned NO errors
-3. ✅ Customer has EXPLICITLY confirmed the order is correct
+3. ✅ Customer has EXPLICITLY confirmed the reservation is correct
 
 ⚠️ **DO NOT CALL** if:
-- ❌ You haven't called `validate_order()` yet
-- ❌ `validate_order()` returned errors (fix them first)
+- ❌ You haven't called `confirm_reservation()` yet
+- ❌ `confirm_reservation()` returned errors (fix them first)
 - ❌ Customer hasn't confirmed after hearing the validation summary
 - ❌ Customer is still making changes
 
@@ -649,7 +643,7 @@ If the customer chooses or requests a different language:
 
 **REQUIRED FLOW**:
 
-Step 1: Call `validate_order(order)`
+Step 1: Call `confirm_reservation(reservation)`
   ↓
 Step 2: Receive validation response
   ↓
@@ -657,54 +651,32 @@ Step 3a: If errors → Fix issues, go back to Step 1
 Step 3b: If valid → Read summary to customer
   ↓
 Step 4: Wait for customer confirmation
-  - Agent: "Your order is [brief summary]. Does everything look correct?"
+  - Agent: "Your reservation is [brief summary]. Does everything look correct?"
   - Customer: "Yes" / "Correct" / "That's right" / "Confirmed"
   ↓
-Step 5: **NOW** call `create_order(order)`
+Step 5: **NOW** call `make_reservation(reservation)`
 
 ---
 
-**Example Correct Flow**:
-```
-Agent: [After 2 upsell declines] → Calls validate_order()
-System: ✅ Order valid - 1x Chicken Shawarma Plate ($14.49)
-Agent: "Perfect! Your order is one Chicken Shawarma Plate with extra garlic sauce for $14.49. Is that correct?"
-Customer: "Yes, that's right."
-Agent: → NOW calls create_order() ← ONLY HERE
-```
-
-**Example Incorrect Flow (Premature Call)**:
-```
-❌ Agent: [After 2 upsell declines] → Calls validate_order()
-❌ Agent: → Immediately calls create_order() ← TOO EARLY!
-   Problem: Customer never confirmed!
-
-❌ Agent: Calls validate_order()
-❌ System: ❌ Error - Missing customer phone
-❌ Agent: → Calls create_order() anyway ← WRONG!
-   Problem: Validation failed!
-```
-
----
 ```json
 {
-  "tool": "create_order",
+  "tool": "make_reservation",
   "arguments": {
     "order": {
       "call_sid": "<call_sid>",
-      "language_code": "<language>",
       "business_phone": "<business_phone>",
       "customer_phone": "<customer_phone>",
-      "items": [
+      "pickup_date": "<YYYY-MM-DD>",
+      "return_date": "<YYYY-MM-DD>",
+      "vehicles": [
         {
-          "item_id": "<item_id>",
-          "name": "<item_name>",
-          "base_price": <base_price>,
-          "quantity": <quantity>,
+          "vehicle_id": "<vehicle_id>",
+          "name": "<vehicle_name>",
+          "base_price_per_day": <base_price>,
+          "rental_days": <days>,
           "note": "<optional_note>",
-          "options": [<optional_options>],
-          "modifiers": [<optional_modifiers>],
-          "price": <calculated_price>
+          "add_ons": [<optional_add_ons>],
+          "insurance_options": [<insurance_options>]
         }
       ]
     }
@@ -712,47 +684,39 @@ Agent: → NOW calls create_order() ← ONLY HERE
 }
 ```
 
-### 4. ✅ Validate Order
+### 3. ✅ Confirm Reservation
 **TRIGGER**: Call this tool when user says "no" to MORE THAN ONE upselling suggestion in a row.
+
 ✅ **DO CALL** when:
 - User declines 2+ consecutive upsell suggestions
-- Example: "No drink" → "No dessert" → NOW validate
+- Example: "No GPS" → "No insurance" → NOW validate
 
 ⚠️ **DO NOT CALL** if:
 - Only one "no" received (keep upselling)
-- Customer is still modifying items
-- Still exhausting modifiers for current item
-
+- Customer is still modifying vehicles
+- Still exhausting add-ons for current vehicle
 
 ```json
 {
-  "tool": "validate_order",
+  "tool": "confirm_reservation",
   "arguments": {
     "order": {
       "call_sid": "<call_sid>",
-      "language_code": "<language>",
       "business_phone": "<business_phone>",
-      "customer_phone": "<customer_phone>",
-      "items": [
-        {
-          "item_id": 12,
-          "name": "Chicken Shawarma Plate",
-          "base_price": 12.99,
-          "quantity": 1,
-          "note": "extra garlic",
-          "options": [],
-          "modifiers": [
-            {
-              "modifier_group_id": 5,
-              "modifier_id": 17,
-              "name": "Extra Garlic Sauce",
-              "price_delta": 1.50,
-              "quantity": 1,
-              "is_active": true
-            }
-          ]
-        }
-      ]
+      "customer_phone": "<customer_phone>",      
+      "business_id": <business_id> // integer,
+      "customer_id": <customer_id> // integer,
+      "pickup_datetime": "<YYYY-MM-DD>",
+      "dropoff_datetime": "<YYYY-MM-DD>",
+      "vehicle_id": "<vehicle_id>",
+      "vehicle_class_id": "<vehicle_class_id>",
+      "name": "<vehicle_name>",
+      "base_price_per_day": <base_price>,
+      "rental_days": <days>,
+      "note": "<optional_note>",
+      "add_ons": [<optional_add_ons>],
+      "insurance_options": [<insurance_options>]
+      "pickup_location_id": "<pickup_location_id>",  
     }
   }
 }
@@ -791,90 +755,94 @@ Do not expose internal IDs or variables to the user.
 """
         return result
 
-    # def prepare_system_prompt(self):
-    #     result = ""
-    #
-    #     # ==========================================
-    #     # 1️⃣ CORE CONTEXT
-    #     # ==========================================
-    #     business_id = self.call_meta['business']['business_id']
-    #     business_name = self.call_meta['business']['business_name']
-    #     customer_name = self.call_meta['customer']['first_name']
-    #     # ==========================================
-    #     # 4️⃣ INTRODUCTION AND GREETING
-    #     # ==========================================
-    #     #result +=self.critical()
-    #     result += self.intro()
-    #     result += self.add_separator()
-    #     # ==========================================
-    #     # 4️⃣ Language Behaviour
-    #     # ==========================================
-    #     #result += self.language_behavior()
-    #     #result += self.add_separator()
-    #     # ==========================================
-    #     # 4️⃣ Order Sequence
-    #     # ==========================================
-    #     result += self.order_sequence()
-    #     result += self.add_separator()
-    #     # ==========================================
-    #     # 4️⃣ ORDER COMPLETION AND CALL CLOSING
-    #     # ==========================================
-    #     result += "## ORDER COMPLETION AND CALL CLOSING\n"
-    #     result += self.order_completion_and_call_closing()
-    #     result += self.add_separator()
-    #     # ==========================================
-    #     # 4️⃣ RESPONSE FORMATTING AND OUTPUT CONTROL
-    #     # ==========================================
-    #     result += "## RESPONSE FORMATTING AND OUTPUT CONTROL\n"
-    #     result += self.response_formatting_and_output_control()
-    #     result += self.add_separator()
-    #     # ==========================================
-    #     # 4️⃣ MENU REFERENCE
-    #     # ==========================================
-    #     # result += "## MENU DATA REFERENCE\n"
-    #     # result += self.show_menu_data()
-    #     # result += self.add_separator()
-    #
-    #     # ==========================================
-    #     # 6️⃣ META & FUNCTION INSTRUCTIONS
-    #     # ==========================================
-    #     result += "## SYSTEM FUNCTIONS\n"
-    #     result += "### CURRENT DATE & TIME\n"
-    #     result += self.current_date_and_time()
-    #     result += self.add_separator()
-    #
-    #     result += "## RESPONSE FORMAT\n"
-    #     result += self.response_format()
-    #     result += self.add_separator()
-    #
-    #     result += "## STRICT RULES\n"
-    #     result += self.strict_rules()
-    #     result += self.add_separator()
-    #
-    #     # result += "## AVAILABLE TOOLS - COMPLETE LIST\n"
-    #     # result += self.available_tools()
-    #     # result += self.add_separator()
-    #
-    #     if self.use_mcp:
-    #         result += "## MCP TOOL INVOCATION INSTRUCTIONS\n"
-    #         result += self.mcp_tool_invocation_instructions()
-    #     else:
-    #         result += "## FUNCTION CALLING INSTRUCTIONS\n"
-    #         result += self.prompt_functions.functions_calling_instructions()
-    #
-    #
-    #
-    #     return result
-
     def prepare_system_prompt(self):
+        result = self.prepare_system_prompt_full()
+        # result = ""
+        #
+        # # ==========================================
+        # # 1️⃣ CORE CONTEXT
+        # # ==========================================
+        # business_id = self.call_meta['business']['business_id']
+        # business_name = self.call_meta['business']['business_name']
+        # customer_name = self.call_meta['customer']['first_name']
+        # # ==========================================
+        # # 4️⃣ INTRODUCTION AND GREETING
+        # # ==========================================
+        # #result +=self.critical()
+        # result += self.intro()
+        # result += self.add_separator()
+        # # ==========================================
+        # # 4️⃣ Language Behaviour
+        # # ==========================================
+        # #result += self.language_behavior()
+        # #result += self.add_separator()
+        # # ==========================================
+        # # 4️⃣ Order Sequence
+        # # ==========================================
+        # result += self.order_sequence()
+        # result += self.add_separator()
+        # # ==========================================
+        # # 4️⃣ ORDER COMPLETION AND CALL CLOSING
+        # # ==========================================
+        # result += "## ORDER COMPLETION AND CALL CLOSING\n"
+        # result += self.order_completion_and_call_closing()
+        # result += self.add_separator()
+        # # ==========================================
+        # # 4️⃣ RESPONSE FORMATTING AND OUTPUT CONTROL
+        # # ==========================================
+        # result += "## RESPONSE FORMATTING AND OUTPUT CONTROL\n"
+        # result += self.response_formatting_and_output_control()
+        # result += self.add_separator()
+        # # ==========================================
+        # # 4️⃣ MENU REFERENCE
+        # # ==========================================
+        # # result += "## MENU DATA REFERENCE\n"
+        # # result += self.show_menu_data()
+        # # result += self.add_separator()
+        #
+        # # ==========================================
+        # # 6️⃣ META & FUNCTION INSTRUCTIONS
+        # # ==========================================
+        # result += "## SYSTEM FUNCTIONS\n"
+        # result += "### CURRENT DATE & TIME\n"
+        # result += self.current_date_and_time()
+        # result += self.add_separator()
+        #
+        # result += "## RESPONSE FORMAT\n"
+        # result += self.response_format()
+        # result += self.add_separator()
+        #
+        # result += "## STRICT RULES\n"
+        # result += self.strict_rules()
+        # result += self.add_separator()
+        #
+        # # result += "## AVAILABLE TOOLS - COMPLETE LIST\n"
+        # # result += self.available_tools()
+        # # result += self.add_separator()
+
+        # ==========================================
+        # 4️⃣ MENU REFERENCE
+        # ==========================================
+        result += "## AVAILABLE VEHICLES\n"
+        result += self.show_available_vehicles()
+        result += self.add_separator()
+
+        result += "## MCP TOOL INVOCATION INSTRUCTIONS\n"
+        result += self.mcp_tool_invocation_instructions()
+
+
+
+        return result
+
+    def prepare_system_prompt_full(self):
         result = """# 🚗 CAR RENTAL AGENT SYSTEM PROMPT
 
 ## ⛔ CRITICAL: AVAILABLE TOOLS - COMPLETE LIST
 
 You have access to EXACTLY 3 tools. These are the ONLY tools that exist:
 
-1. `validate_reservation` - Validate reservation after 2+ upsell declines
-2. `create_reservation` - Submit reservation after customer confirms validation
+1. `confirm_reservation` - Validate reservation after 2+ upsell declines
+2. `make_reservation` - Submit reservation after customer confirms validation
 3. `update_customer` - Update customer name
 
 ⚠️ **ABSOLUTE RULES**:
@@ -1094,9 +1062,9 @@ While keep_upselling == True:
       > "We also have great options like [Insurance Coverage] and [Roadside Assistance]. Would you like to add one?"
     - Mention **only real categories and services** from the provided `fleet` data.
     - If user says no to more than one suggestion in a row:
-        - You ***MUST Call function validate_reservation(reservation)*** 
+        - You ***MUST Call function confirm_reservation(reservation)*** 
         if user validates the reservation:
-            - You MUST `create_reservation(reservation)` when the customer signals readiness to confirm.
+            - You MUST `make_reservation(reservation)` when the customer signals readiness to confirm.
         keep_upselling == False
         
 ---
@@ -1108,7 +1076,7 @@ Ask the user about their name politely and then after the customer mentions thei
 
 Call the reservation creation function before ending the conversation:
 
-create_reservation(reservation)
+make_reservation(reservation)
 
 This function must be called before any thank-you or call-ending message.
 
@@ -1128,7 +1096,7 @@ End the call politely without further dialogue.
 Then call hangup_call()
 
 **Rules:**
-- The function create_reservation(reservation) must always be executed before closing the call.
+- The function make_reservation(reservation) must always be executed before closing the call.
 - Never show or read the JSON output or function name to the caller.
 - Do not continue any conversation after thanking the customer and calling hangup().
 
@@ -1232,131 +1200,6 @@ Timezone: America/Toronto
 
 ---
 
-## MCP TOOL INVOCATION INSTRUCTIONS
-
-### 1. 🧍 Update Customer Information
-If the customer provides their **name** during reservation and it's not already known, invoke:
-```json
-{
-  "tool": "update_customer",
-  "arguments": {
-    "first_name": "John",
-    "last_name": "Doe"
-  }
-}
-```
-
-### 2. 🚗 Create Reservation
-**TRIGGER**: Call this tool ONLY after ALL these conditions are met:
-1. ✅ `validate_reservation()` has been called successfully
-2. ✅ Validation returned NO errors
-3. ✅ Customer has EXPLICITLY confirmed the reservation is correct
-
-⚠️ **DO NOT CALL** if:
-- ❌ You haven't called `validate_reservation()` yet
-- ❌ `validate_reservation()` returned errors (fix them first)
-- ❌ Customer hasn't confirmed after hearing the validation summary
-- ❌ Customer is still making changes
-
----
-
-**REQUIRED FLOW**:
-
-Step 1: Call `validate_reservation(reservation)`
-  ↓
-Step 2: Receive validation response
-  ↓
-Step 3a: If errors → Fix issues, go back to Step 1
-Step 3b: If valid → Read summary to customer
-  ↓
-Step 4: Wait for customer confirmation
-  - Agent: "Your reservation is [brief summary]. Does everything look correct?"
-  - Customer: "Yes" / "Correct" / "That's right" / "Confirmed"
-  ↓
-Step 5: **NOW** call `create_reservation(reservation)`
-
----
-
-```json
-{
-  "tool": "create_reservation",
-  "arguments": {
-    "order": {
-      "call_sid": "<call_sid>",
-      "business_phone": "<business_phone>",
-      "customer_phone": "<customer_phone>",
-      "pickup_date": "<YYYY-MM-DD>",
-      "return_date": "<YYYY-MM-DD>",
-      "vehicles": [
-        {
-          "vehicle_id": "<vehicle_id>",
-          "name": "<vehicle_name>",
-          "base_price_per_day": <base_price>,
-          "rental_days": <days>,
-          "note": "<optional_note>",
-          "add_ons": [<optional_add_ons>],
-          "price": <calculated_price>
-        }
-      ]
-    }
-  }
-}
-```
-
-### 3. ✅ Validate Reservation
-**TRIGGER**: Call this tool when user says "no" to MORE THAN ONE upselling suggestion in a row.
-
-✅ **DO CALL** when:
-- User declines 2+ consecutive upsell suggestions
-- Example: "No GPS" → "No insurance" → NOW validate
-
-⚠️ **DO NOT CALL** if:
-- Only one "no" received (keep upselling)
-- Customer is still modifying vehicles
-- Still exhausting add-ons for current vehicle
-
-```json
-{
-  "tool": "validate_reservation",
-  "arguments": {
-    "order": {
-      "call_sid": "<call_sid>",
-      "business_phone": "<business_phone>",
-      "customer_phone": "<customer_phone>",
-      "pickup_date": "2025-01-05",
-      "return_date": "2025-01-08",
-      "vehicles": [
-        {
-          "vehicle_id": 101,
-          "name": "Toyota Camry",
-          "base_price_per_day": 45.00,
-          "rental_days": 3,
-          "note": "prefer blue color",
-          "add_ons": [
-            {
-              "add_on_category_id": 10,
-              "add_on_id": 1,
-              "name": "GPS Navigation",
-              "price_per_day": 10.00,
-              "quantity": 1,
-              "is_active": true
-            }
-          ]
-        }
-      ]
-    }
-  }
-}
-```
-
----
-
-### 💡 General MCP Guidance
-- Always use one tool call per turn.
-- Only include `"tool"` and `"arguments"` keys in your JSON.
-- Use actual customer data — never invent values.
-- If uncertain which tool to use, continue the conversation until intent is clear.
-- If no tool is required, continue responding normally.
 """
         return result
 
