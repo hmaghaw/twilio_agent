@@ -196,8 +196,7 @@ class CarRentalPrompt:
         payload = {
             "business_id": 98,
             "from": now.isoformat(),
-            "to": (now + timedelta(days=30)).isoformat(),
-            "vehicle_class_id": 2
+            "to": (now + timedelta(days=30)).isoformat()
         }
         response = requests.post(url, json=payload, headers=self.headers)
         response.encoding = 'utf-8'
@@ -240,6 +239,31 @@ class CarRentalPrompt:
         item = random.choice(cat["items"])
         return {"category": cat["category"], "name": item["name"]}
 
+    def show_insurance_options(self):
+        url = f"{self.base_url}/api/car_rental/list_insurance_options"
+        now = datetime.utcnow()
+        payload = {
+            "business_id": self.business_id
+        }
+        response = requests.post(url, json=payload, headers=self.headers)
+        response.encoding = 'utf-8'
+        res = response.json()
+        add_ons = res['response']['insurance_options']
+        result = f"```json\n{add_ons}\n```"
+        return result
+
+    def show_add_ons(self):
+        url = f"{self.base_url}/api/car_rental/list_add_ons"
+        now = datetime.utcnow()
+        payload = {
+            "business_id": self.business_id
+        }
+        response = requests.post(url, json=payload, headers=self.headers)
+        response.encoding = 'utf-8'
+        res = response.json()
+        add_ons = res['response']['add_ons']
+        result = f"```json\n{add_ons}\n```"
+        return result
 
     def show_available_vehicles(self):
         result = f"```json\n{self.available_cars}\n```"
@@ -823,6 +847,14 @@ Do not expose internal IDs or variables to the user.
         # ==========================================
         # 4️⃣ MENU REFERENCE
         # ==========================================
+        result += "## INSURANCE OPTIONS\n"
+        result += self.show_insurance_options()
+        result += self.add_separator()
+
+        result += "## ADD ONS\n"
+        result += self.show_add_ons()
+        result += self.add_separator()
+
         result += "## AVAILABLE VEHICLES\n"
         result += self.show_available_vehicles()
         result += self.add_separator()
@@ -1112,41 +1144,6 @@ If the AI generates or receives structured data (such as { "reservation": {...} 
 - Never say or show any JSON, code, or keys.
 - If a JSON or function output is mistakenly produced, ignore it completely and continue the natural dialogue.
 
----
-
-## FLEET DATA REFERENCE
-```json
-{
-  "categories": ["Economy", "Compact", "Sedan", "SUV", "Luxury", "Minivan", "Pickup Truck"],
-  "fleet": [
-    {
-      "category": "Economy",
-      "vehicles": [
-        {
-          "vehicle_id": 101,
-          "name": "Toyota Yaris",
-          "base_price_per_day": 35.00,
-          "add_ons": [
-            {
-              "add_on_id": 1,
-              "add_on_category_id": 10,
-              "name": "GPS Navigation",
-              "price_per_day": 10.00,
-              "category_name": "Electronics"
-            },
-            {
-              "add_on_id": 2,
-              "add_on_category_id": 11,
-              "name": "Child Safety Seat",
-              "price_per_day": 8.00,
-              "category_name": "Safety"
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}
 ```
 
 ---
