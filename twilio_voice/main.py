@@ -390,15 +390,12 @@ class TwilioWebSocketHandler:
     def __init__(
         self,
         websocket: WebSocket,
-        call_sid: str,
-        business_phone: str,
-        customer_phone: str,
         language: str = 'en-US'
     ):
         self.websocket = websocket
-        self.call_sid = call_sid
-        self.business_phone = business_phone
-        self.customer_phone = customer_phone
+        self.call_sid = None
+        self.business_phone = None
+        self.customer_phone = None
         self.language = language
 
         # Initialize STT and TTS
@@ -442,7 +439,6 @@ class TwilioWebSocketHandler:
         # Processing state
         self.is_processing = False  # NEW: Prevent concurrent processing
         logger.info(f"✅ TwilioWebSocketHandler initialized")
-        logger.info(f"   Call SID: {call_sid}")
         logger.info(f"   STT Provider: {self.stt.provider_name}")
         logger.info(f"   TTS Provider: {self.tts.provider_name}")
         logger.info(f"   Language: {language}")
@@ -456,13 +452,6 @@ class TwilioWebSocketHandler:
 
         try:
             logger.info("📞 WebSocket connection established")
-
-            # Verify conversation is set
-            if not self.conversation:
-                logger.error("❌ No conversation provided to handler")
-                raise ValueError("Conversation must be set before handling connection")
-
-            # Don't send greeting yet - wait for 'start' event
 
             # Main message loop
             while True:
@@ -479,6 +468,28 @@ class TwilioWebSocketHandler:
                     elif event == 'start':
                         logger.info("🎬 Start event received")
                         logger.debug(f"   Message: {message}")
+                        self.business_phone = data['start']['customParameters']['to_number']
+                        self.customer_phone = data['start']['customParameters']['from_number']
+                        self.call_sid = data['start']['customParameters']['call_sid']
+
+                        conversation = conversation_store.get(self.call_sid)
+                        if not conversation:
+                            logger.warning(f"⚠️  No conversation found for call_sid: {self.call_sid}")
+                            logger.info(f"🆕 Creating new conversation in WebSocket endpoint")
+                            conversation = ConversationManager(
+                                call_sid=self.call_sid,
+                                business_phone=self.business_phone,
+                                customer_phone=self.customer_phone
+                            )
+                            await conversation.initialize()
+                            # conversation.client = get_ai_client(conversation.system_prompt, conversation.mcp_tools,
+                            #                                     conversation.mcp_session_id)
+                            conversation_store[self.call_sid] = conversation
+                        else:
+                            logger.info(f"✅ Retrieved conversation from store")
+
+                        self.conversation = conversation
+
                         await self._handle_start(data)
 
                         # Send initial greeting after start
@@ -824,7 +835,6 @@ class TwilioWebSocketHandler:
         """
         try:
             logger.info("⏳ Synthesizing AI response...")
-            logger.info(f"   Text length: {len(text)} chars")
 
             mp3_audio_bytes = await self.tts.synthesize(
                 text=text,
@@ -877,6 +887,7 @@ class TwilioWebSocketHandler:
 
     async def _handle_stop(self, data: dict):
         """Handle stream stop event"""
+        del conversation_store[self.call_sid]
         stop_data = data.get('stop', {})
         logger.info("📞 Stream stopped")
         if stop_data:
@@ -957,6 +968,10 @@ async def call_events(request: Request):
         logger.error(f"❌ Error in /call-events: {str(e)}", exc_info=True)
         return PlainTextResponse("Error", status_code=500)
 
+
+from urllib.parse import quote
+
+
 @app.api_route("/voice", methods=["GET", "POST"])
 async def voice_webhook(request: Request):
     """
@@ -977,54 +992,57 @@ async def voice_webhook(request: Request):
             business_phone=to_number,
             customer_phone=from_number
         )
-        # Initialize the conversation asynchronously
         await conversation.initialize()
-        # conversation.client = get_ai_client(conversation.system_prompt, conversation.mcp_tools,
-        #                                     conversation.mcp_session_id)
         conversation_store[call_sid] = conversation
         logger.info(f"✅ Conversation initialized and stored")
     else:
         logger.info(f"♻️  Reusing existing conversation for call: {call_sid}")
 
     # Determine WebSocket URL
-    TWILIO_WEBSOCKET_URL = os.getenv("TWILIO_WEBSOCKET_URL","twilio-websocket.polydial.com")
-    ws_url = os.getenv("WEBSOCKET_URL", f"wss://{TWILIO_WEBSOCKET_URL}/ws")
+    TWILIO_WEBSOCKET_URL = os.getenv("TWILIO_WEBSOCKET_URL", "twilio-websocket.polydial.com")
+    ws_url = f"wss://{TWILIO_WEBSOCKET_URL}/ws"
 
-    # Append call parameters to WebSocket URL
-    from urllib.parse import urlencode
-    params = {
-        'call_sid': call_sid,
-        'from_number': from_number,
-        'to_number': to_number
-    }
+    # Build URL with properly encoded parameters
+    # Option 1: Minimal encoding (just call_sid)
+    ws_url_with_params = f"{ws_url}?call_sid={quote(call_sid, safe='')}"
 
-    # Build URL with encoded parameters
-    #ws_url_with_params = f"{ws_url}?call_sid={call_sid}"
-    ws_url_with_params = f"{ws_url}"
+    # Option 2: All parameters (if you need them)
+    # ws_url_with_params = (
+    #     f"{ws_url}?"
+    #     f"call_sid={quote(call_sid, safe='')}&"
+    #     f"from_number={quote(from_number, safe='')}&"
+    #     f"to_number={quote(to_number, safe='')}"
+    # )
 
     logger.info("=" * 70)
     logger.info("🔗 WebSocket URL Details:")
-    logger.info(f"   Base URL: {ws_url}")
-    logger.info(f"   Parameters: {params}")
-    logger.info(f"   Encoded params: {urlencode(params)}")
     logger.info(f"   Full URL: {ws_url_with_params}")
     logger.info("=" * 70)
 
-    # Build TwiML response
-    # IMPORTANT: Do NOT use html.escape() here - it breaks query strings
+    # Build TwiML response - use xml.etree for safety
+    from xml.etree.ElementTree import Element, SubElement, tostring
+
+    response = Element('Response')
+    connect = SubElement(response, 'Connect')
+    stream = SubElement(connect, 'Stream')
+    stream.set('url', ws_url_with_params)
+
     twiml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<Response>
-    <Connect>
-        <Stream url="{ws_url_with_params}" />
-    </Connect>
-</Response>"""
+    <Response>
+        <Connect>
+            <Stream url="{ws_url}">
+                <Parameter name="call_sid" value="{call_sid}" />
+                <Parameter name="from_number" value="{from_number}" />
+                <Parameter name="to_number" value="{to_number}" />
+            </Stream>
+        </Connect>
+    </Response>"""
 
     logger.info("📤 TwiML Response:")
     logger.info(twiml)
     logger.info("=" * 70)
 
     return Response(content=twiml, media_type="application/xml")
-
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
@@ -1035,68 +1053,17 @@ async def websocket_endpoint(websocket: WebSocket):
 
     logger.info("🔌 WebSocket connection accepted")
 
-    # Debug: Log raw query information
-    logger.info("=" * 70)
-    logger.info("📥 WebSocket Connection Details:")
-    logger.info(f"   Full URL: {websocket.url}")
-    logger.info(f"   Path: {websocket.url.path}")
-    logger.info(f"   Raw query string: {websocket.url.query}")
-    logger.info(f"   Query params dict: {dict(websocket.query_params)}")
-    logger.info("=" * 70)
-
-    # Extract call parameters from query string
-    query_params = websocket.query_params
-    call_sid = query_params.get('call_sid', 'Call-123')
-    customer_phone = query_params.get('from_number', '+16476248506')
-    business_phone = query_params.get('to_number', os.getenv("BUSINESS_PHONE", "+13433144448"))
-
-    logger.info(f"📋 Extracted Call Parameters:")
-    logger.info(f"   Call SID: {call_sid}")
-    logger.info(f"   From (Customer): {customer_phone}")
-    logger.info(f"   To (Business): {business_phone}")
-
-    # Retrieve the pre-initialized conversation from store
-    conversation = conversation_store.get(call_sid)
-
-    if not conversation:
-        logger.warning(f"⚠️  No conversation found for call_sid: {call_sid}")
-        logger.info(f"🆕 Creating new conversation in WebSocket endpoint")
-        conversation = ConversationManager(
-            call_sid=call_sid,
-            business_phone=business_phone,
-            customer_phone=customer_phone
-        )
-        await conversation.initialize()
-        # conversation.client = get_ai_client(conversation.system_prompt, conversation.mcp_tools,
-        #                                     conversation.mcp_session_id)
-        conversation_store[call_sid] = conversation
-    else:
-        logger.info(f"✅ Retrieved conversation from store")
-
     # Get language from environment
     language = os.getenv("LANGUAGE", "en-US")
 
     # Create handler
     handler = TwilioWebSocketHandler(
         websocket=websocket,
-        call_sid=call_sid,
-        business_phone=business_phone,
-        customer_phone=customer_phone,
         language=language
     )
 
-    # Pass the conversation to the handler
-    handler.conversation = conversation
-
-    logger.info("=" * 70)
-
     # Handle connection
     await handler.handle_connection()
-
-    # Cleanup: Remove conversation from store after call ends
-    if call_sid in conversation_store:
-        logger.info(f"🧹 Removing conversation from store: {call_sid}")
-        del conversation_store[call_sid]
 
 
 if __name__ == "__main__":
