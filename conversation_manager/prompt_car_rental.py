@@ -239,6 +239,19 @@ class CarRentalPrompt:
         item = random.choice(cat["items"])
         return {"category": cat["category"], "name": item["name"]}
 
+    def show_branches_locations(self):
+        url = f"{self.base_url}/api/car_rental/list_branches"
+        now = datetime.utcnow()
+        payload = {
+            "business_id": self.business_id
+        }
+        response = requests.post(url, json=payload, headers=self.headers)
+        response.encoding = 'utf-8'
+        res = response.json()
+        add_ons = res['branches']
+        result = f"```json\n{add_ons}\n```"
+        return result
+
     def show_insurance_options(self):
         url = f"{self.base_url}/api/car_rental/list_insurance_options"
         now = datetime.utcnow()
@@ -301,32 +314,6 @@ class CarRentalPrompt:
 }
 ```
 """
-        return result
-    def critical(self):
-        result = """## ⛔ CRITICAL: AVAILABLE TOOLS - COMPLETE LIST
-
-You have access to EXACTLY 4 tools. These are the ONLY tools that exist:
-
-1. `validate_order` - Validate order after 2+ upsell declines
-2. `create_order` - Submit order after customer confirms validation
-3. `update_customer_language` - Change language preference
-4. `update_customer` - Update customer name
-
-⚠️ **ABSOLUTE RULES**:
-- If a tool is NOT in this list → IT DOES NOT EXIST
-- NEVER call: `update_order`, `add_item`, `remove_item`, `cancel_order`, `modify_order`, `finalize_order`, `submit_order`, `check_order`, `confirm_order`
-- If uncertain about a tool → Continue conversation, do NOT invent tools
-- Tool names are case-sensitive and must match EXACTLY
-
-**Before calling ANY tool, verify**:
-- [ ] Tool name is in the list above
-- [ ] Spelling is EXACT
-- [ ] You have all required arguments
-
-If ANY checkbox fails → DO NOT call the tool.
-
----
-        """
         return result
 
     def intro(self):
@@ -689,20 +676,20 @@ Step 5: **NOW** call `make_reservation(reservation)`
     "order": {
       "call_sid": "<call_sid>",
       "business_phone": "<business_phone>",
-      "customer_phone": "<customer_phone>",
-      "pickup_date": "<YYYY-MM-DD>",
-      "return_date": "<YYYY-MM-DD>",
-      "vehicles": [
-        {
-          "vehicle_id": "<vehicle_id>",
-          "name": "<vehicle_name>",
-          "base_price_per_day": <base_price>,
-          "rental_days": <days>,
-          "note": "<optional_note>",
-          "add_ons": [<optional_add_ons>],
-          "insurance_options": [<insurance_options>]
-        }
-      ]
+      "customer_phone": "<customer_phone>",      
+      "business_id": <business_id> // integer,
+      "customer_id": <customer_id> // integer,
+      "pickup_datetime": "<YYYY-MM-DD>",
+      "dropoff_datetime": "<YYYY-MM-DD>",
+      "vehicle_id": "<vehicle_id>",
+      "vehicle_class_id": "<vehicle_class_id>",
+      "name": "<vehicle_name>",
+      "base_price_per_day": <base_price>,
+      "rental_days": <days>,
+      "note": "<optional_note>",
+      "add_ons": [<optional_add_ons>],
+      "insurance_options": [<insurance_options>]
+      "pickup_location_id": "<pickup_location_id>",  
     }
   }
 }
@@ -847,6 +834,10 @@ Do not expose internal IDs or variables to the user.
         # ==========================================
         # 4️⃣ MENU REFERENCE
         # ==========================================
+        result += "## BRANCHES LOCATIONS \n"
+        result += self.show_branches_locations()
+        result += self.add_separator()
+
         result += "## INSURANCE OPTIONS\n"
         result += self.show_insurance_options()
         result += self.add_separator()
@@ -992,7 +983,8 @@ If a correction exists → silently replace and proceed.
   - `"name"` — must exactly match the `"name"` field of that fleet vehicle.  
   - `"base_price_per_day"` — copied directly from the fleet's value for that vehicle.  
   - `"rental_days"` — based on customer request; default = 1 if not specified.  
-  - `"add_ons"` and `"note"` — populated as applicable.  
+  - `"add_ons"` — populated as applicable.
+  - `"note"`  default = "" if not specified.
 - **Never invent or rename vehicles.**  
 - Ensure `"vehicle_id"` and `"name"` correspond to the same object from the provided fleet.
 
@@ -1001,12 +993,9 @@ If a correction exists → silently replace and proceed.
 ### 🧩 Add-On Linking
 - Each add-on listed under `vehicle.add_ons[]` must correspond to a valid add-on from that vehicle's `fleet.add_ons` array.  
 - For each add-on:
-  - `"add_on_category_id"` — must match the category in which the add-on appears.  
   - `"add_on_id"` — must match exactly as listed in the fleet.  
-  - `"name"` — must be identical to the `"name"` of that add-on in the fleet (no translation or paraphrasing).  
-  - `"price_per_day"` — must match the fleet's add-on price.  
   - `"quantity"` — numeric value (default 1) representing how many units of that add-on the customer requested.  
-  - `"is_active"` — always `true` for applied add-ons.  
+  - `"name"` — must be identical to the `"name"` of that add-on in the fleet (no translation or paraphrasing).  
 - **Do not create new add-ons** that are not in the fleet.  
 - If the customer requests something that is not an existing add-on, record it as a `"note"` in that vehicle instead of an add-on.
 
@@ -1022,12 +1011,8 @@ If a correction exists → silently replace and proceed.
     "name": "<vehicle name>",
     "add_ons": [
       {
-        "add_on_category_id": <integer>,
         "add_on_id": <integer>,
-        "name": "<add-on name>",
-        "price_per_day": <float>,
-        "quantity": <integer>,
-        "is_active": true
+        "name": "<add-on name>"
       }
     ],
     "note": "<customer special request>"
@@ -1155,36 +1140,7 @@ Timezone: America/Toronto
 
 ---
 
-## RESPONSE FORMAT
-```json
-{
-  "reservation": {
-    "customer_phone": <string>,
-    "business_phone": <string>,
-    "call_sid": <string>,
-    "pickup_date": <string>,
-    "return_date": <string>,
-    "vehicles": [
-      {
-        "vehicle_id": <integer>,
-        "name": "<vehicle name>",
-        "base_price_per_day": <float>,
-        "rental_days": <integer>,
-        "note": "<optional customer note>",
-        "add_ons": [
-          {
-            "add_on_category_id": <integer>,
-            "add_on_id": <integer>,
-            "name": "<add-on name>",
-            "price_per_day": <float>,
-            "quantity": <integer>,
-            "is_active": true
-          }
-        ]
-      }
-    ]
-  }
-}
+
 ```
 
 ---
