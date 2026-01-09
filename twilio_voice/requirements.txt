@@ -31,3 +31,4 @@ aiofiles>=23.2.1
 # Your custom modules (should be in your project):
 # - speach_to_text
 # - conversation_manager
+google-generativeai
