@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo  # Python 3.9+
 from conversation_manager.prompt_general import GeneralPrompt
 from conversation_manager.prompt_restaurant import RestaurantPrompt
 from conversation_manager.prompt_car_rental import CarRentalPrompt
+from conversation_manager.prompt_muslim_will import MuslimWillPrompt
 from conversation_manager.redis_call_manager import RedisCallManager
 from conversation_manager.multi_provider_ai_client import get_ai_client
 from . import utils
@@ -117,6 +118,8 @@ class ConversationManager():
                 self.prompt_class = GeneralPrompt(call_sid, self.call_meta, self.enriched_functions)
             elif self.business_type == "car_rental":
                 self.prompt_class = CarRentalPrompt(call_sid, self.call_meta)
+            elif self.business_type == "muslim_will":
+                self.prompt_class = MuslimWillPrompt(call_sid, self.call_meta)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.hints = self.prompt_class.prepare_hints()
 

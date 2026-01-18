@@ -263,16 +263,13 @@ class RedisCallManager:
         else: # Safety Net Default to English
             voice_data = {'language_code': 'en', 'voice_language': 'en-GB', 'voice_name': 'Polly.Amy'}
 
-        if business_data['business_type']=='restaurant':
-            services_data={'services':[]}
-            appointments = []
-        elif business_data['business_type']=='general':
+        if business_data['business_type']=='general':
             # Get services
             services_data = self.get_business_services(business_id=business_id, language=current_language)
             appointments = self.get_customer_appointments(
                     customer_id, business_id, today, current_language
                 )
-        if business_data['business_type']=='car_rental':
+        else:
             services_data={'services':[]}
             appointments = []
         
