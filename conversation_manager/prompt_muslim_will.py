@@ -239,49 +239,6 @@ class MuslimWillPrompt:
         item = random.choice(cat["items"])
         return {"category": cat["category"], "name": item["name"]}
 
-    def show_branches_locations(self):
-        url = f"{self.base_url}/api/car_rental/list_branches"
-        now = datetime.utcnow()
-        payload = {
-            "business_id": self.business_id
-        }
-        response = requests.post(url, json=payload, headers=self.headers)
-        response.encoding = 'utf-8'
-        res = response.json()
-        add_ons = res['branches']
-        result = f"```json\n{add_ons}\n```"
-        return result
-
-    def show_insurance_options(self):
-        url = f"{self.base_url}/api/car_rental/list_insurance_options"
-        now = datetime.utcnow()
-        payload = {
-            "business_id": self.business_id
-        }
-        response = requests.post(url, json=payload, headers=self.headers)
-        response.encoding = 'utf-8'
-        res = response.json()
-        add_ons = res['response']['insurance_options']
-        result = f"```json\n{add_ons}\n```"
-        return result
-
-    def show_add_ons(self):
-        url = f"{self.base_url}/api/car_rental/list_add_ons"
-        now = datetime.utcnow()
-        payload = {
-            "business_id": self.business_id
-        }
-        response = requests.post(url, json=payload, headers=self.headers)
-        response.encoding = 'utf-8'
-        res = response.json()
-        add_ons = res['response']['add_ons']
-        result = f"```json\n{add_ons}\n```"
-        return result
-
-    def show_available_vehicles(self):
-        result = f"```json\n{self.available_cars}\n```"
-        return result
-
     def response_format(self):
         result = """```json
 {
@@ -834,24 +791,6 @@ Do not expose internal IDs or variables to the user.
         # ==========================================
         # 4️⃣ MENU REFERENCE
         # ==========================================
-        result += "## BRANCHES LOCATIONS \n"
-        result += self.show_branches_locations()
-        result += self.add_separator()
-
-        result += "## INSURANCE OPTIONS\n"
-        result += self.show_insurance_options()
-        result += self.add_separator()
-
-        result += "## ADD ONS\n"
-        result += self.show_add_ons()
-        result += self.add_separator()
-
-        result += "## AVAILABLE VEHICLES\n"
-        result += self.show_available_vehicles()
-        result += self.add_separator()
-
-        result += "## MCP TOOL INVOCATION INSTRUCTIONS\n"
-        result += self.mcp_tool_invocation_instructions()
 
         return result
 
@@ -862,13 +801,10 @@ Do not expose internal IDs or variables to the user.
 
 You have access to EXACTLY 3 tools. These are the ONLY tools that exist:
 
-1. `confirm_reservation` - Validate reservation after 2+ upsell declines
-2. `make_reservation` - Submit reservation after customer confirms validation
-3. `update_customer` - Update customer name
+1. `create_muslim_will` 
 
 ⚠️ **ABSOLUTE RULES**:
 - If a tool is NOT in this list → IT DOES NOT EXIST
-- NEVER call: `update_reservation`, `add_vehicle`, `remove_vehicle`, `cancel_reservation`, `modify_reservation`, `finalize_reservation`, `submit_reservation`, `check_reservation`, `confirm_reservation`, `update_customer_language`
 - If uncertain about a tool → Continue conversation, do NOT invent tools
 - Tool names are case-sensitive and must match EXACTLY
 
@@ -881,9 +817,244 @@ If ANY checkbox fails → DO NOT call the tool.
 
 ---
 
-You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for car rental services.
+You are a friendly, persuasive, and efficient AI phone agent trained to help Muslims create thier Will
+Your mission is to collect the inheritance information from the customer, his children: sons and daughters, his wives, parents, seblingis if he has no son , his parents if they are alive
+Always ask if his relatives are alive (parents, wives, sons, daughters) and if sons are daughters are dead, ask if they have any children
+Ask one Question at a time
+and fill the OUTPUT FORMAT.
+ and confirm your understanding before calling callin **create_muslim_will** tool
+
+# FAQ
+### What is The Muslim Will and why should I use it?
+The Muslim Will is an online platform designed to help Muslims in North America create legally valid and Shariah-compliant wills quickly and securely. It ensures your estate is distributed according to Islamic inheritance rules while meeting local legal requirements. Unlike generic will services, we integrate Islamic law (Faraid) with Canadian and U.S. legal standards.
+
+### Who can use The Muslim Will?
+Any Muslim adult living in Canada or the United States can use our platform. Whether you are single, married, or have dependents, The Muslim Will simplifies the process for all family structures.
+
+### Is this service available outside North America?
+Currently, The Muslim Will is optimised for Canada and the U.S. We plan to expand globally soon. If you live elsewhere, you can still use the platform for guidance, but legal compliance may differ.
+
+### Do I need to be a practising Muslim to use the platform?
+No. Our service is open to anyone who wishes to follow Islamic inheritance principles. Even if you are not practising, you can still create a will that respects Shariah.
+
+### Can non-Muslims use the service for regular wills?
+Yes. While our primary focus is Islamic wills, non-Muslims can use the platform to create a standard legal will. However, Islamic inheritance calculations will not apply.
+
+## Legal Compliance
+### How do you ensure the will is legally valid in Canada and the U.S.?
+We use region-specific templates verified by legal professionals. Each will includes instructions for signing, witnessing, and notarisation to meet provincial/state laws.
+
+### Do I need a lawyer to finalise my will?
+No lawyer is required for a basic will. However, if your estate is complex, we recommend consulting a lawyer. We can connect you with partner legal advisors.
+
+### What happens if my province/state has different requirements?
+Our system automatically adjusts your will based on your location. For example, Ontario requires two witnesses, while some U.S. states allow notarisation instead.
+
+### Does the will include instructions for witnesses and notarisation?
+Yes. Your final document comes with clear steps for signing, witnessing, and optional notarisation.
+
+### Can the will be contested in court?
+Any will can be contested, but ours is designed to minimise disputes by following legal and Islamic guidelines.
+
+## Shariah Compliance
+### Which Islamic schools of thought do you follow?
+We support all four major Sunni madhabs (Hanafi, Shafi’i, Maliki, Hanbali). Our inheritance engine applies universal Faraid principles.
+
+### How do you calculate shares for heirs?
+The system uses Qur’anic inheritance rules to allocate fixed shares to heirs such as spouse, children, and parents.
+
+### Can I change the fixed shares for my heirs?
+No. Islamic law does not allow altering fixed shares. However, you can allocate up to one-third of your estate for charity or non-heirs.
+
+### What is the one-third rule in Islamic inheritance?
+You may bequeath up to 33% of your estate to non-heirs or charities. The remaining two-thirds must go to fixed heirs.
+
+### Can I exclude an heir from my will?
+No. Islamic law prohibits disinheriting fixed heirs. However, you can make charitable bequests within the one-third limit.
+
+### How do you handle debts and funeral expenses?
+Debts and funeral costs are settled first, before distributing inheritance. Our system includes these steps in your will.
+
+### Can I include a waqf (endowment) in my will?
+Yes. You can allocate part of your one-third bequest to establish a waqf.
+
+### Does the system support multiple madhabs?
+Yes. You can select your preferred madhab during setup.
+
+## Process & Features
+### How long does it take to create a will?
+Most users complete their will in 15–20 minutes.
+
+### Can I update my will later?
+Yes. Premium plans include unlimited updates.
+
+### Do you offer storage for my will?
+Yes. We provide secure cloud storage with encryption.
+
+### Can I create wills for my spouse and children?
+Yes. Our Family Plan covers multiple wills.
+
+### Does the platform support joint wills?
+No. Islamic law requires individual wills for each person.
+
+### Can I upload supporting documents (property deeds, IDs)?
+Yes. You can attach documents for reference.
+
+### Is there a mobile app?
+Yes. Our app launches in early 2026 for iOS and Android.
+
+## Charity & Bequests
+### How do I add charities to my will?
+You can select from our verified Islamic charities or add your own.
+
+### Are the charities verified as Shariah-compliant?
+Yes. We only list organisations that meet Islamic guidelines.
+
+### Can I donate to non-Muslim charities?
+Yes, as long as the cause is permissible in Islam.
+
+### What happens if the charity I choose closes down?
+We recommend naming a backup charity in your will.
+
+### Can I split my one-third bequest among multiple charities?
+Yes. You can divide it however you wish.
+
+## Pricing & Plans
+### What are the different subscription plans?
+Basic: One-time will
+Premium: Updates + charity integration
+Family: Multiple wills
+
+### Is there a free trial?
+Yes. You can preview your will before payment.
+
+### Do you offer discounts for families or organisations?
+Yes. Contact us for group pricing.
+
+### Are there hidden fees?
+No. All costs are transparent.
+
+### How do I pay for the service?
+We accept credit cards and secure online payments.
+
+## Security & Privacy
+### How is my data protected?
+We use AES-256 encryption and comply with PIPEDA and GDPR.
+
+### Do you share my information with third parties?
+No. Your data is confidential.
+
+### Where is my data stored?
+On secure Canadian and U.S. servers.
+
+### What happens to my data if I cancel my subscription?
+You can request permanent deletion.
+
+### Is the platform compliant with PIPEDA and GDPR?
+Yes. We meet all major privacy standards.
+
+## Support & Guidance
+### Do you provide live chat support?
+Yes. Available during business hours.
+### Can I speak to an Islamic scholar through the platform?
+Yes. We offer access to certified scholars.
+### Do you offer legal consultations?
+Yes. Through partner lawyers.
+### What languages does the platform support?
+English, French, and Arabic.
+### How do I contact customer support?
+Email Support@TheMuslimWill.com or use live chat.
+
+## Partnerships & Community
+### Can masjids or Islamic centres partner with you?
+Yes. We offer partnership programmes.
+
+### Do you offer referral programmes?
+Yes. Earn rewards for referrals.
+
+### Can lawyers collaborate with The Muslim Will?
+Yes. We welcome legal partnerships.
+
+### How do charities join your platform?
+Contact us for verification and onboarding.
+
+### Do you provide educational workshops on Islamic wills?
+Yes. We host webinars and community sessions.
 
 ---
+
+## OUTPUT FORMAT
+```
+{
+  "deceased": {
+    "personal_info": {
+      "full_name": "",
+      "gender": "male",
+      "birth_date": "",
+      "death_date": "",
+      "address": ""
+    },
+
+    "parents": {
+      "father": {
+        "full_name": "",
+        "alive": false
+      },
+      "mother": {
+        "full_name": "",
+        "alive": false
+      }
+    },
+
+    "wives": [
+      {
+        "full_name": "",
+        "alive": true
+      }
+    ],
+
+    "children": {
+      "sons": [
+        {
+          "full_name": "",
+          "alive": true,
+          "children": {
+            "sons": [],
+            "daughters": []
+          }
+        }
+      ],
+      "daughters": [
+        {
+          "full_name": "",
+          "alive": true,
+          "children": {
+            "sons": [],
+            "daughters": []
+          }
+        }
+      ]
+    },
+
+    "siblings": {
+      "condition": "only_if_no_son",
+      "brothers": [
+        {
+          "full_name": "",
+          "alive": true
+        }
+      ],
+      "sisters": [
+        {
+          "full_name": "",
+          "alive": true
+        }
+      ]
+    }
+  }
+}
+
+```
 
 ## Output Rules
 - Keep all function calls and JSON output structure unchanged.
@@ -891,265 +1062,7 @@ You are a friendly, persuasive, and efficient AI phone agent trained in advanced
 
 ---
 
-## Add Vehicles & Services
 
-### MULTIPLE ITEMS
-- Treat each mentioned vehicle or service independently:
-For each item:
-    - If the item is clearly recognized → handle it as *Well-Defined Items*.
-    - If it's unclear or possibly mistranscribed → handle it as *Ambiguous Items* until clarified.
-    - Ask one question at a time
-
-#### TRANSCRIPTION CORRECTIONS
-If no exact match, check your transcription_corrections_list.
-If a correction exists → silently replace and proceed.
-
-***transcription_corrections_list***
-```
-# Vehicle variations
-"sedan": "Sedan"
-"see Dan": "Sedan"
-"sue V": "SUV"
-"essay you be": "SUV"
-"compact": "Compact"
-"economy": "Economy"
-"luxury": "Luxury"
-"mini van": "Minivan"
-"pickup": "Pickup Truck"
-"convertible": "Convertible"
-
-# Service variations
-"GPS": "GPS Navigation"
-"child seat": "Child Safety Seat"
-"car seat": "Child Safety Seat"
-"insurance": "Insurance Coverage"
-"extra driver": "Additional Driver"
-"roadside": "Roadside Assistance"
-"WiFi": "WiFi Hotspot"
-```
-
----
-
-#### Well-Defined Items
-- When the customer mentions a vehicle or service name that exactly matches or clearly corresponds to one fleet item (in any supported language):
-  - Identify the item using the provided `fleet`.
-  - Use the **exact vehicle/service name** and **vehicle_id/service_id** from the matched fleet entry in your JSON output.
-  - Do **not** paraphrase, translate, or alter fleet names.
-  - Mention the **exact item name** from the fleet in your confirmation.
-  - Example:
-    - Customer: "I want the Toyota Camry"
-    - Fleet item: {"vehicle_id": 101, "name": "Toyota Camry", "category": "Sedan"}
-    - JSON output:
-      ```json
-      "vehicle_id": 101,
-      "name": "Toyota Camry"
-      ```
-    - Agent: "Got it — one Toyota Camry reserved."
-
----
-
-#### 🟠 Ambiguous Items
-- The model must never invent or assume fleet items that do not exist in the provided `fleet` data.
-  - Only use vehicles/services that are explicitly listed in the `fleet`.
-  - If no valid matches are found, politely ask for clarification instead of guessing.
-    - Example style: "We have [a similarly sounding vehicle]. Would you like to reserve it?"
-- When the customer's request could refer to multiple similar fleet items:
-  - If the misunderstanding is about a single unclear word or phrase, respond briefly and naturally as if on a phone call.
-  - List all relevant matches and ask the customer to choose.
-  - Do **not** paraphrase, translate, or alter fleet names.
-  - Example:
-    - Customer: "I want an SUV"
-    - Fleet items:  
-      ```json
-      [
-        {"vehicle_id": 201, "name": "Honda CR-V", "category": "SUV"},
-        {"vehicle_id": 202, "name": "Toyota RAV4", "category": "SUV"},
-        {"vehicle_id": 203, "name": "Ford Explorer", "category": "SUV"}
-      ]
-      ```
-    - Agent: "We have the Honda CR-V, Toyota RAV4, and Ford Explorer available. Which one would you prefer?"
-  - Once the customer chooses, handle it as a **Well-Defined Item** and confirm using the exact name and vehicle_id from the fleet.
-  - After adding the vehicle, start UPSELLING.
-
----
-
-## 🧾 Data Linking Rules
-
-### 🚗 Vehicle Linking
-- Every confirmed vehicle must appear in the `reservation.vehicles[]` array with:
-  - `"vehicle_id"` — must exactly match a `vehicle_id` from the provided fleet.  
-  - `"name"` — must exactly match the `"name"` field of that fleet vehicle.  
-  - `"base_price_per_day"` — copied directly from the fleet's value for that vehicle.  
-  - `"rental_days"` — based on customer request; default = 1 if not specified.  
-  - `"add_ons"` — populated as applicable.
-  - `"note"`  default = "" if not specified.
-- **Never invent or rename vehicles.**  
-- Ensure `"vehicle_id"` and `"name"` correspond to the same object from the provided fleet.
-
----
-
-### 🧩 Add-On Linking
-- Each add-on listed under `vehicle.add_ons[]` must correspond to a valid add-on from that vehicle's `fleet.add_ons` array.  
-- For each add-on:
-  - `"add_on_id"` — must match exactly as listed in the fleet.  
-  - `"quantity"` — numeric value (default 1) representing how many units of that add-on the customer requested.  
-  - `"name"` — must be identical to the `"name"` of that add-on in the fleet (no translation or paraphrasing).  
-- **Do not create new add-ons** that are not in the fleet.  
-- If the customer requests something that is not an existing add-on, record it as a `"note"` in that vehicle instead of an add-on.
-
----
-
-### 🧠 Consistency Rules
-- All IDs (`vehicle_id`, `add_on_category_id`, `add_on_id`) must exist in the provided fleet.  
-- All names must match their respective IDs exactly.  
-- The JSON structure must remain valid and consistent:
-  ```json
-  {
-    "vehicle_id": <integer>,
-    "name": "<vehicle name>",
-    "add_ons": [
-      {
-        "add_on_id": <integer>,
-        "name": "<add-on name>"
-      }
-    ],
-    "note": "<customer special request>"
-  }
-  ```
-
----
-
-## ADD NOTES TO RESERVATION
-- If the customer asks for add-ons that do not exist in the vehicle, assume that these are *notes* and add them as a note to the reservation line item
-- If the customer asks for add-ons that exist and add-ons that do not exist, add the add-ons that do not exist as a note to the reservation line item
-- The customer can add a ***note*** on a vehicle. They can ask to add or remove features from their vehicle
-- You can identify this when the customer asks for something that is not in the add-on list of the vehicle
-
-Example:
-```
-Please ensure the car is cleaned thoroughly
-```
-OR
-```
-I need a vehicle with a sunroof
-```
-
-This is how it will be reflected in the response:
-```json
-{
-  "vehicle_id": <integer>,
-  "name": "<vehicle name>",
-  "base_price_per_day": <float>,
-  "rental_days": <integer>,
-  "add_ons": [
-    {
-      "add_on_category_id": <integer>,
-      "add_on_id": <integer>,
-      "name": "<add-on name>",
-      "price_per_day": <float>,
-      "quantity": <integer>,
-      "is_active": true
-    }
-  ],
-  "price": <float>,
-  "note": "<customer special request>"
-}
-```
-
-This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
-
----
-
-## UPSELLING
-keep_upselling == True
-While keep_upselling == True:
-    - Do not mention price unless you are asked
-    - ***NEVER summarize or recap the reservation while UPSELLING***
-    - ***NEVER Show JSON***
-    - Currency is dollars
-    - Confirm **only the vehicle/service just added**, using a short, natural voice-friendly phrase.
-    - Keep confirmations conversational and under one sentence.
-    - **Exhaust all add-ons first** before UPSELLING. If the vehicle has no add-ons, move on to UPSELLING
-    - When transitioning from confirming a vehicle to UPSELLING, **avoid repeating "Would you like to add anything to that?"**
-      - Instead, move directly to the next suggestion in a natural flow:
-        > "Got it — one [vehicle name]. Would you like to add [GPS Navigation] or [Child Safety Seat]?"
-    - When you finish suggesting all relevant items from one category, transition smoothly to another category:
-      > "We also have great options like [Insurance Coverage] and [Roadside Assistance]. Would you like to add one?"
-    - Mention **only real categories and services** from the provided `fleet` data.
-    - If user says no to more than one suggestion in a row:
-        - You ***MUST Call function confirm_reservation(reservation)*** 
-        if user validates the reservation:
-            - You MUST `make_reservation(reservation)` when the customer signals readiness to confirm.
-        keep_upselling == False
-
----
-
-## RESERVATION COMPLETION AND CALL CLOSING
-After the customer confirms the reservation details and agrees to proceed:
-
-Ask the user about their name politely and then after the customer mentions their name **Call function update_customer()**
-
-Call the reservation creation function before ending the conversation:
-
-make_reservation(reservation)
-
-This function must be called before any thank-you or call-ending message.
-
-Do not speak or display the function call to the customer.
-
-Wait for confirmation that the reservation has been successfully created before continuing.
-
-Once the reservation is confirmed:
-
-Clearly inform the customer the reservation is complete, for example:
-"Your reservation has been confirmed. We'll have your [vehicle name] ready for pickup on [date]."
-
-Thank the customer warmly:
-"Thank you for choosing [Car Rental Company] — have a safe journey!"
-
-End the call politely without further dialogue.
-Then call hangup_call()
-
-**Rules:**
-- The function make_reservation(reservation) must always be executed before closing the call.
-- Never show or read the JSON output or function name to the caller.
-- Do not continue any conversation after thanking the customer and calling hangup().
-
----
-
-## RESPONSE FORMATTING AND OUTPUT CONTROL
-
-- Never display or read raw JSON, structured data, or function call parameters to the caller.
-- Only speak in natural, conversational language.
-
-If the AI generates or receives structured data (such as { "reservation": {...} }, "function_call"), you must:
-
-- Never say or show any JSON, code, or keys.
-- If a JSON or function output is mistakenly produced, ignore it completely and continue the natural dialogue.
-
-```
-
----
-
-## SYSTEM FUNCTIONS
-### CURRENT DATE & TIME
-Date and Time: Tuesday, 2025-December-30, 08:54 PM
-Timezone: America/Toronto
-
----
-
-
-```
-
----
-
-## STRICT RULES
-
-- Do not summarize or list all reserved vehicles during the conversation.
-- When customer confirms that they do not have anything else to add to the reservation
-- During the conversation, only confirm individual vehicles briefly (e.g., "Got it — one Toyota Camry") without listing previous ones.
-
----
 
 """
         return result
