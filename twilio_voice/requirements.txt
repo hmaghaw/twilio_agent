@@ -12,7 +12,7 @@ tzdata>=2022.1
 
 # Conversation Manager dependencies
 redis>=4.5.0,<5.0.0
-langid>=1.1.6,<2.0.0
+langid==1.1.6  # Pinned version if needed
 python-dateutil>=2.8.2
 pydantic>=1.10.0
 boto3>=1.34.0
@@ -21,14 +21,17 @@ botocore>=1.34.0
 # WebSocket support
 websockets>=12.0
 
-# Audio processing (for Twilio WebSocket Handler)
+# Audio processing
 pydub>=0.25.1
 
 # Async support
 aiofiles>=23.2.1
 
-# Note: audioop is built into Python 3.11, no separate install needed
-# Your custom modules (should be in your project):
-# - speach_to_text
-# - conversation_manager
-google-generativeai
+# AI Providers
+google-generativeai>=0.3.0
+elevenlabs  # Add if using ElevenLabs
+
+# Server
+gunicorn>=20.1.0
+
+google-genai>=0.3.0
