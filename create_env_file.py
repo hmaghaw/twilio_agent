@@ -20,7 +20,7 @@ TWILIO_AUTH_TOKEN=
 # Base URL for the application
 API_BASE_URL=https://api.polydial.com
 
-TWILIO_URL=https://twilio.polydial.com
+TWILIO_URL=https://twilio-websocket.polydial.com
 
 # Redis Configuration
 REDIS_HOST=redis
