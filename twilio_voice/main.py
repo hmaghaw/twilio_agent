@@ -141,6 +141,7 @@ class TwilioAudioBuffer:
 
         self.audio_buffer.append(linear_data)
 
+    @track_performance("get_audio_bytes")
     def get_audio_bytes(self) -> bytes:
         """Get combined audio buffer as bytes"""
         return b''.join(self.audio_buffer)
@@ -444,6 +445,36 @@ class TwilioWebSocketHandler:
         logger.info(f"   TTS Provider: {self.tts.provider_name}")
         logger.info(f"   Language: {language}")
 
+    async def close_connection(self, code: int = 1000, reason: str = "Normal closure"):
+        """
+        Manually close the WebSocket connection
+
+        Args:
+            code: WebSocket close code (1000 = normal, 1001 = going away, etc.)
+            reason: Human-readable reason for closing
+        """
+        try:
+            logger.info(f"🔌 Closing connection: {reason} (code: {code})")
+
+            # Send any final messages if needed
+            if code == 1000:  # Normal closure
+                try:
+                    await self.websocket.send_json({
+                        'event': 'disconnect',
+                        'reason': reason
+                    })
+                except:
+                    pass
+
+            # Close the WebSocket
+            await self.websocket.close(code=code, reason=reason)
+
+            # Trigger cleanup
+            await self._cleanup()
+
+        except Exception as e:
+            logger.error(f"❌ Error closing connection: {e}")
+
     async def handle_connection(self):
         """
         Main WebSocket connection handler
@@ -509,6 +540,7 @@ class TwilioWebSocketHandler:
                         logger.info("🛑 Stop event received")
                         logger.debug(f"   Message: {message}")
                         await self._handle_stop(data)
+                        await self.close_connection(code=1000, reason="Call ended")
                         break
 
                     elif event == 'closed':
@@ -702,7 +734,7 @@ class TwilioWebSocketHandler:
 
             logger.info("🎤 Ready for next input...")
 
-    @track_performance("process_audio")
+    #@track_performance("process_audio")
     async def _process_audio(self):
         """Process buffered audio: transcribe, get AI response, and play"""
 
@@ -917,13 +949,51 @@ class TwilioWebSocketHandler:
             return 0
 
     async def _cleanup(self):
-        """Cleanup resources"""
-        logger.info("🧹 Cleaning up...")
+        """
+        Cleanup resources when WebSocket connection ends
+        """
+        try:
+            logger.info("🧹 Starting cleanup...")
 
-        if self.audio_player and self.audio_player.is_playing:
-            self.audio_player.stop()
-        # Print performance stats
-        print_performance_stats()
+            # 1. Clean up conversation resources
+            if self.conversation:
+                try:
+                    # Stop any ongoing audio processing
+                    if hasattr(self.conversation, 'audio_processor'):
+                        await self.conversation.audio_processor.stop()
+
+                    # Close AI client connection if exists
+                    if hasattr(self.conversation, 'client'):
+                        await self.conversation.client.close()
+
+                    # Close MCP session if exists
+                    if hasattr(self.conversation, 'mcp_session_id'):
+                        # Clean up MCP resources
+                        pass
+
+                    logger.info("✅ Conversation resources cleaned up")
+                except Exception as e:
+                    logger.error(f"❌ Error cleaning conversation resources: {e}")
+
+            # 2. Remove conversation from store
+            if self.call_sid and self.call_sid in conversation_store:
+                del conversation_store[self.call_sid]
+                logger.info(f"🗑️  Removed conversation {self.call_sid} from store")
+
+            # 3. Close WebSocket connection gracefully
+            try:
+                if not self.websocket.client_state.DISCONNECTED:
+                    await self.websocket.close(code=1000, reason="Normal closure")
+                    logger.info("📞 WebSocket connection closed")
+            except Exception as e:
+                logger.error(f"❌ Error closing WebSocket: {e}")
+
+            logger.info("✨ Cleanup completed")
+
+        except Exception as e:
+            logger.error(f"❌ Error during cleanup: {e}")
+            import traceback
+            traceback.print_exc()
 
 # FastAPI Routes
 
