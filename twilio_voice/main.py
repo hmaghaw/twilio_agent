@@ -10,6 +10,7 @@ Features:
 - AI response generation
 - Interruption support (user can interrupt AI)
 - Audio playback through Twilio
+- Hany Elgaml
 """
 
 import os
