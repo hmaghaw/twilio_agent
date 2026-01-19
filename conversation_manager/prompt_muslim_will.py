@@ -40,10 +40,6 @@ class MuslimWillPrompt:
         self.base_url = API_BASE_URL
         self.timezone = pytz.timezone('US/Eastern')
         self.language = self.call_meta['voice']['language']
-        self.available_cars = self.get_available_cars(self.business_id)
-
-        # self.compressed_menu_data = self.prepare_menu(self.menu_data)
-        # self.categories = self.menu_data['categories']
 
         self.redis_call_manager = RedisCallManager(call_sid=call_sid)
         # Initialize common functions
@@ -63,81 +59,6 @@ class MuslimWillPrompt:
         # Set up translations
         # self.translations = self.prompt_functions.get_all_translations()
 
-    def prepare_menu(self, menu_data: dict) -> str:
-        """
-        Prepare menu for system prompt by compressing and minifying.
-
-        This is the ONE function you need to call. It handles everything:
-        - Parses menu string if needed
-        - Removes empty fields
-        - Removes duplicate names
-        - Removes default values
-        - Minifies to single line JSON
-
-        Args:
-            menu_data: Raw menu dictionary from database with structure:
-                       {'categories': [...], 'language': 'ar', 'menu': '[...]' or [...]}
-
-        Returns:
-            Minified JSON string ready to embed in system prompt
-
-        Example:
-            >>> raw_menu = fetch_menu_from_db(97)
-            >>> menu_json = prepare_menu(raw_menu)
-            >>> system_prompt = f"...MENU: ```json\n{menu_json}\n```..."
-        """
-        # Step 1: Parse menu if it's a string
-        menu_list = menu_data.get('menu')
-        if isinstance(menu_list, str):
-            menu_list = json.loads(menu_list)
-
-        # Step 2: Compress (remove empty/unnecessary fields)
-        compressed = {
-            'categories': menu_data['categories'],
-            'language': menu_data['language'],
-            'menu': []
-        }
-
-        for category in menu_list:
-            compressed_category = {
-                'category': category['category'],
-                'items': []
-            }
-
-            for item in category['items']:
-                # Start with required fields only
-                compressed_item = {
-                    'item_id': item['item_id'],
-                    'name': item['name'],
-                    'base_price': item['base_price']
-                }
-
-                # Add optional fields only if non-empty and different
-                if item.get('original_name') and item['original_name'] != item['name']:
-                    compressed_item['original_name'] = item['original_name']
-
-                if item.get('description', '').strip():
-                    compressed_item['description'] = item['description']
-
-                if item.get('original_description', '').strip():
-                    compressed_item['original_description'] = item['original_description']
-
-                # Add modifiers only if present
-                if item.get('modifiers') and len(item['modifiers']) > 0:
-                    compressed_item['modifiers'] = self._compress_modifiers(item['modifiers'])
-
-                # Note: 'options' always empty in your data, so we skip it entirely
-
-                compressed_category['items'].append(compressed_item)
-
-            compressed['menu'].append(compressed_category)
-
-        # Step 3: Minify to single line (no whitespace)
-        return json.dumps(
-            compressed,
-            ensure_ascii=False,  # Keep Arabic readable
-            separators=(',', ':')  # Remove all spaces
-        )
 
     def _compress_modifiers(self, modifiers: list) -> list:
         """
@@ -190,27 +111,6 @@ class MuslimWillPrompt:
         #        response += "Hawawshi, Hawawshy, Hawaushi, Hawoushi, Hawaoshy, Hawawshie, Hawawchee, Hawashy, Howawshi, Haawashi"
 
         return response
-
-    def get_available_cars(self, business_id):
-        url = f"{self.base_url}/api/car_rental/list_available_vehicles"
-        now = datetime.utcnow()
-        payload = {
-            "business_id": 98,
-            "from": now.isoformat(),
-            "to": (now + timedelta(days=30)).isoformat()
-        }
-        response = requests.post(url, json=payload, headers=self.headers)
-        response.encoding = 'utf-8'
-        res1 = response.json()
-
-        # url = f"{self.base_url}/api/restaurants/get_menu"
-        # payload = {
-        #     "business_id": business_id,
-        # }
-        # response = requests.post(url, json=payload, headers=self.headers)
-        # res2 = response.json()
-
-        return res1['response']['available_vehicles']
 
     def add_separator(self):
         return """

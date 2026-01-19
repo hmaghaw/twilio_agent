@@ -29,13 +29,27 @@ REDIS_DB=0
 REDIS_PASSWORD=
 
 # ===== AI Models =====
-AI_MODEL=openai
-#AI_MODEL=gemini
+#AI_MODEL=openai
+AI_MODEL=gemini
 #AI_MODEL=claude
 #AI_MODEL=deepseek
 
-TTS_ENGINE=polly
-STT_ENGINE=elevenlabs
+TTS_ENGINE=elevenlabs          # ⚡ Fastest (0.68s) - DEFAULT
+#TTS_ENGINE=amazon_polly
+#TTS_ENGINE=openai_tts
+#TTS_ENGINE=google_tts  << Not working
+#TTS_ENGINE=gtts
+
+STT_ENGINE=elevenlabs          # ⚡ Fastest (0.68s) - DEFAULT
+#STT_ENGINE=openai_whisper      # 🎯 Most accurate (95%+)
+#STT_ENGINE=deepgram            # ⚖️ Balanced (0.9s + 94%+)
+#STT_ENGINE=gemini              # 💰 FREE tier
+#STT_ENGINE=amazon_transcribe   # ☁️ AWS integration
+#
+#STT_ENGINE=whisper             # = openai_whisper
+#STT_ENGINE=gemini_2.5_flash    # = gemini
+#STT_ENGINE=elevenlabs_stt      # = elevenlabs
+#STT_ENGINE=aws_transcribe
 
 # OpenAI Model Configuration
 OPENAI_API_KEY=
