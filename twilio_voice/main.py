@@ -471,11 +471,12 @@ class TwilioWebSocketHandler:
 
             # Trigger cleanup
             await self._cleanup()
+            print_performance_stats()
 
         except Exception as e:
             logger.error(f"❌ Error closing connection: {e}")
 
-    async def handle_connection(self):
+    async def conversation_loop(self):
         """
         Main WebSocket connection handler
         Processes incoming Twilio messages and manages conversation flow
@@ -528,6 +529,7 @@ class TwilioWebSocketHandler:
                         await self._send_initial_greeting()
 
                     elif event == 'media':
+                        # here is all the conversation happens
                         if not has_seen_media:
                             logger.info("🎵 First media message received")
                             logger.debug(f"   Message: {message}")
@@ -800,25 +802,20 @@ class TwilioWebSocketHandler:
             Transcribed text
         """
         # Create temporary WAV file
-        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:
-            temp_path = f.name
+        from io import BytesIO
+        temp_path = BytesIO()
+        # Write to WAV file
+        with wave.open(temp_path, 'wb') as wf:
+            wf.setnchannels(1)  # Mono
+            wf.setsampwidth(2)  # 16-bit
+            wf.setframerate(16000)  # 16kHz
+            wf.writeframes(audio_bytes)
 
-        try:
-            # Write to WAV file
-            with wave.open(temp_path, 'wb') as wf:
-                wf.setnchannels(1)  # Mono
-                wf.setsampwidth(2)  # 16-bit
-                wf.setframerate(16000)  # 16kHz
-                wf.writeframes(audio_bytes)
+        # Transcribe
+        transcript = await self.stt.transcribe_buffer(temp_path, self.language)
+        return transcript
 
-            # Transcribe
-            transcript = await self.stt.transcribe_file(temp_path, self.language)
-            return transcript
 
-        finally:
-            # Cleanup
-            if os.path.exists(temp_path):
-                os.unlink(temp_path)
 
     import io
     from pydub import AudioSegment
@@ -1134,7 +1131,7 @@ async def websocket_endpoint(websocket: WebSocket):
     )
 
     # Handle connection
-    await handler.handle_connection()
+    await handler.conversation_loop()
 
 
 if __name__ == "__main__":

@@ -132,6 +132,17 @@ class ConversationManager():
             self.hints = self.redis.get_value(f"{self.call_sid}-hints")
             pass
 
+    def get_messages_with_new(self, user_input: str):
+        """
+        Get messages array with new user input added
+        (without modifying the stored history yet)
+        """
+        messages = self.get_messages()
+        messages.append({
+            "role": "user",
+            "content": user_input
+        })
+
     def first_message(self):
         first_name = self.call_meta['customer']['first_name']
         business_name = self.call_meta['business']['business_name']

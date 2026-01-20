@@ -319,7 +319,7 @@ class ElevenLabsSTT(BaseSTTProvider):
             raise ValueError("ELEVENLABS_API_KEY not found")
         self.client = self.ElevenLabs(api_key=api_key)
         logger.info(f"✅ Initialized {self.provider_name} STT")
-    
+
     async def transcribe_file(self, audio_path: str, language: str = 'en-US') -> str:
         """Transcribe with ElevenLabs (fastest!)"""
         try:
@@ -380,7 +380,55 @@ class ElevenLabsSTT(BaseSTTProvider):
             return result
         finally:
             os.unlink(temp_path)
-    
+
+    async def transcribe_buffer(self, audio_buffer: BytesIO, language: str = 'en-US') -> str:
+        """
+        Transcribe audio from in-memory buffer
+
+        Args:
+            audio_buffer: BytesIO object containing WAV audio data
+            language: Language code (e.g., 'en-US', 'ar-SA')
+
+        Returns:
+            Transcribed text
+        """
+        try:
+            # Map to ISO 639-2 (3-letter codes)
+            lang_map = {
+                'en-US': 'eng', 'en-GB': 'eng',
+                'ar-SA': 'ara', 'ar-EG': 'ara', 'ar-AE': 'ara',
+                'es-ES': 'spa', 'es-MX': 'spa',
+                'fr-FR': 'fra', 'de-DE': 'deu',
+                'it-IT': 'ita', 'pt-BR': 'por',
+                'hi-IN': 'hin', 'ja-JP': 'jpn',
+                'ko-KR': 'kor', 'zh-CN': 'zho',
+            }
+            lang_code = lang_map.get(language, 'eng')
+
+            # Ensure buffer is at the start
+            audio_buffer.seek(0)
+
+            # Transcribe using ElevenLabs API
+            transcription = self.client.speech_to_text.convert(
+                file=audio_buffer,
+                model_id="scribe_v1",
+                language_code=lang_code,
+                tag_audio_events=False,
+                diarize=False
+            )
+
+            # Extract text from response
+            if hasattr(transcription, 'text'):
+                return transcription.text
+            elif isinstance(transcription, dict):
+                return transcription.get('text', str(transcription))
+            else:
+                return str(transcription)
+
+        except Exception as e:
+            logger.error(f"❌ ElevenLabs transcribe_buffer error: {e}")
+            return f"ERROR: {str(e)}"
+
     async def detect_language(self, audio_path: str) -> str:
         """ElevenLabs language detection"""
         try:
