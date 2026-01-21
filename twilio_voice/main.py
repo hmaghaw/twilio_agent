@@ -793,10 +793,12 @@ class TwilioWebSocketHandler:
             logger.info(f"🤖 Remaining: {remaining}")
             logger.info("=" * 60)
 
+            first_sentence_audio = await self.synthesize(first_sentence)
+            remaining_audio = await self.synthesize(remaining)
             # Synthesize and play response
-            await self._speak_response(first_sentence)
-            if len(remaining)>0:
-                await self._speak_response(remaining)
+            await self._speak_response(first_sentence_audio)
+            #if len(remaining)>0:
+            await self._speak_response(remaining_audio)
 
         except Exception as e:
             logger.error(f"❌ Error processing audio: {e}")
@@ -901,11 +903,7 @@ class TwilioWebSocketHandler:
         # 7️⃣ Return PCM16 raw bytes for Twilio streaming
         return processed.raw_data
 
-    @track_performance("speak_response")
-    async def _speak_response(self, text: str):
-        """
-        Synthesize and play AI response with interruption support
-        """
+    async def synthesize(self, text):
         try:
             logger.info("⏳ Synthesizing AI response...")
 
@@ -913,6 +911,22 @@ class TwilioWebSocketHandler:
                 text=text,
                 language=self.language
             )
+            #audio_bytes = self.mp3_to_twilio_pcm(mp3_audio_bytes)
+            logger.info(f"✅ Synthesized {text} bytes")
+            logger.info(f"✅ Synthesized {len(audio_bytes)} bytes")
+            return audio_bytes
+        except Exception as e:
+            logger.error(f"❌ Error in _speak_response: {e}")
+            import traceback
+            traceback.print_exc()
+
+
+    @track_performance("speak_response")
+    async def _speak_response(self, audio_bytes):
+        """
+        Synthesize and play AI response with interruption support
+        """
+        try:
             #audio_bytes = self.mp3_to_twilio_pcm(mp3_audio_bytes)
             logger.info(f"✅ Synthesized {len(audio_bytes)} bytes")
 
@@ -929,7 +943,7 @@ class TwilioWebSocketHandler:
             playback_task = asyncio.create_task(
                 self.audio_player.play(audio_bytes, self.language)
             )
-            # ✅ THIS is the missing piece for sequential playback
+            # ✅ THIS is the missing piece fo r sequential playback
             await playback_task
 
             self.current_playback_task = playback_task
@@ -951,11 +965,10 @@ class TwilioWebSocketHandler:
 
             # Get first message from conversation
             first_message = self.conversation.first_message()
-
             logger.info(f"👋 Sending greeting: {first_message}")
-
+            first_message_audio = await self.synthesize(first_message)
             # Synthesize and play
-            await self._speak_response(first_message)
+            await self._speak_response(first_message_audio)
 
         except Exception as e:
             logger.error(f"❌ Error sending greeting: {e}")
