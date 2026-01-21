@@ -12,7 +12,7 @@ Features:
 - Audio playback through Twilio
 - Hany Elgaml
 """
-
+import re
 import os
 import json
 import base64
@@ -748,6 +748,18 @@ class TwilioWebSocketHandler:
         self.is_processing = True
 
         try:
+            # with open("got_it.ulaw", "rb") as f:
+            #     audio_bytes = f.read()
+            #
+            # message = {
+            #     "event": "media",
+            #     "streamSid": self.stream_sid,
+            #     "media": {
+            #         "payload": base64.b64encode(audio_bytes).decode('utf-8')
+            #     }
+            # }
+            # await self.websocket.send_json(message)
+
             # Get audio bytes
             audio_bytes = self.audio_buffer.get_audio_bytes()
 
@@ -775,8 +787,16 @@ class TwilioWebSocketHandler:
             logger.info("=" * 60)
             logger.info("")
 
+            first_sentence, remaining = self.split_first_sentence(ai_response)
+            logger.info("=" * 60)
+            logger.info(f"🤖 First: {first_sentence}")
+            logger.info(f"🤖 Remaining: {remaining}")
+            logger.info("=" * 60)
+
             # Synthesize and play response
-            await self._speak_response(ai_response)
+            await self._speak_response(first_sentence)
+            if len(remaining)>0:
+                await self._speak_response(remaining)
 
         except Exception as e:
             logger.error(f"❌ Error processing audio: {e}")
@@ -784,6 +804,29 @@ class TwilioWebSocketHandler:
             traceback.print_exc()
         finally:
             self.is_processing = False  # Always reset the flag
+
+    def split_first_sentence(self, text: str):
+        """
+        Splits text into first sentence and the remaining text.
+        Returns: (first_sentence, remaining_text)
+        """
+        if not text:
+            return "", ""
+
+        # Normalize whitespace
+        text = text.strip()
+
+        # Regex: first sentence ending with . ! or ?
+        match = re.match(r"(.+?[.?])(\s+.*)?$", text, re.DOTALL)
+
+        if not match:
+            # No clear sentence ending
+            return text, ""
+
+        first_sentence = match.group(1).strip()
+        remaining = (match.group(2) or "").strip()
+
+        return first_sentence, remaining
 
     @track_performance("get_ai_response")
     async def get_ai_response(self, transcript):
@@ -886,6 +929,8 @@ class TwilioWebSocketHandler:
             playback_task = asyncio.create_task(
                 self.audio_player.play(audio_bytes, self.language)
             )
+            # ✅ THIS is the missing piece for sequential playback
+            await playback_task
 
             self.current_playback_task = playback_task
 
