@@ -133,6 +133,9 @@ class ElevenLabsTTS(BaseTTSProvider):
 
         Supports multiple languages including Arabic
         """
+        #output_format = "pcm_16000"
+        output_format = "ulaw_8000"
+
         if not voice:
             # Default voices
             voice_map = {

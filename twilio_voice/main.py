@@ -194,11 +194,11 @@ class InterruptibleTwilioPlayer:
                 else:
                     is_pcm = True
                     logger.info("📻 Detected PCM format - direct conversion")
-
-            if is_pcm:
-                mulaw_data = await self._convert_pcm_to_mulaw(audio_bytes)
-            else:
-                mulaw_data = await self._convert_to_mulaw(audio_bytes)
+            mulaw_data = audio_bytes
+            # if is_pcm:
+            #     mulaw_data = await self._convert_pcm_to_mulaw(audio_bytes)
+            # else:
+            #     mulaw_data = await self._convert_to_mulaw(audio_bytes)
 
             if len(mulaw_data) == 0:
                 logger.error("❌ No mulaw data to send!")
@@ -866,11 +866,11 @@ class TwilioWebSocketHandler:
         try:
             logger.info("⏳ Synthesizing AI response...")
 
-            mp3_audio_bytes = await self.tts.synthesize(
+            audio_bytes = await self.tts.synthesize(
                 text=text,
                 language=self.language
             )
-            audio_bytes = self.mp3_to_twilio_pcm(mp3_audio_bytes)
+            #audio_bytes = self.mp3_to_twilio_pcm(mp3_audio_bytes)
             logger.info(f"✅ Synthesized {len(audio_bytes)} bytes")
 
             # Play through Twilio (can be interrupted)
