@@ -974,11 +974,14 @@ class TwilioWebSocketHandler:
 
     async def _handle_stop(self, data: dict):
         """Handle stream stop event"""
-        del conversation_store[data['stop']['callSid']]
+
         stop_data = data.get('stop', {})
         logger.info("📞 Stream stopped")
         if stop_data:
             logger.info(f"   Stop data: {stop_data}")
+            del conversation_store[data['stop']['callSid']]
+        else:
+            print(data)
 
     def _calculate_rms(self, audio_data: bytes) -> float:
         """
