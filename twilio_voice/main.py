@@ -453,28 +453,28 @@ class TwilioWebSocketHandler:
             code: WebSocket close code (1000 = normal, 1001 = going away, etc.)
             reason: Human-readable reason for closing
         """
-        try:
-            logger.info(f"🔌 Closing connection: {reason} (code: {code})")
+        # try:
+        logger.info(f"🔌 Closing connection: {reason} (code: {code})")
 
-            # Send any final messages if needed
-            if code == 1000:  # Normal closure
-                try:
-                    await self.websocket.send_json({
-                        'event': 'disconnect',
-                        'reason': reason
-                    })
-                except:
-                    pass
+        # Send any final messages if needed
+        if code == 1000:  # Normal closure
+            try:
+                await self.websocket.send_json({
+                    'event': 'disconnect',
+                    'reason': reason
+                })
+            except:
+                pass
 
-            # Close the WebSocket
-            await self.websocket.close(code=code, reason=reason)
+        # Close the WebSocket
+        await self.websocket.close(code=code, reason=reason)
 
-            # Trigger cleanup
-            await self._cleanup()
-            print_performance_stats()
+        # Trigger cleanup
+        await self._cleanup()
+        print_performance_stats()
 
-        except Exception as e:
-            logger.error(f"❌ Error closing connection: {e}")
+        # except Exception as e:
+        #     logger.error(f"❌ Error closing connection: {e}")
 
     async def conversation_loop(self):
         """
@@ -567,10 +567,9 @@ class TwilioWebSocketHandler:
                     continue
                 except Exception as e:
                     logger.error(f"❌ Error processing message: {e}")
-                    import traceback
-                    traceback.print_exc()
-                    continue
-
+                    await self._handle_stop(data)
+                    await self.close_connection(code=1000, reason="Call ended")
+                    break
         except Exception as e:
             logger.error(f"❌ Error in WebSocket handler: {e}")
             import traceback
@@ -975,7 +974,7 @@ class TwilioWebSocketHandler:
 
     async def _handle_stop(self, data: dict):
         """Handle stream stop event"""
-        del conversation_store[self.call_sid]
+        del conversation_store[data['stop']['callSid']]
         stop_data = data.get('stop', {})
         logger.info("📞 Stream stopped")
         if stop_data:
@@ -1010,25 +1009,25 @@ class TwilioWebSocketHandler:
         try:
             logger.info("🧹 Starting cleanup...")
 
-            # 1. Clean up conversation resources
-            if self.conversation:
-                try:
-                    # Stop any ongoing audio processing
-                    if hasattr(self.conversation, 'audio_processor'):
-                        await self.conversation.audio_processor.stop()
-
-                    # Close AI client connection if exists
-                    if hasattr(self.conversation, 'client'):
-                        await self.conversation.client.close()
-
-                    # Close MCP session if exists
-                    if hasattr(self.conversation, 'mcp_session_id'):
-                        # Clean up MCP resources
-                        pass
-
-                    logger.info("✅ Conversation resources cleaned up")
-                except Exception as e:
-                    logger.error(f"❌ Error cleaning conversation resources: {e}")
+            # # 1. Clean up conversation resources
+            # if self.conversation:
+            #     try:
+            #         # Stop any ongoing audio processing
+            #         if hasattr(self.conversation, 'audio_processor'):
+            #             await self.conversation.audio_processor.stop()
+            #
+            #         # Close AI client connection if exists
+            #         if hasattr(self.conversation, 'client'):
+            #             await self.conversation.client.close()
+            #
+            #         # Close MCP session if exists
+            #         if hasattr(self.conversation, 'mcp_session_id'):
+            #             # Clean up MCP resources
+            #             pass
+            #
+            #         logger.info("✅ Conversation resources cleaned up")
+            #     except Exception as e:
+            #         logger.error(f"❌ Error cleaning conversation resources: {e}")
 
             # 2. Remove conversation from store
             if self.call_sid and self.call_sid in conversation_store:
