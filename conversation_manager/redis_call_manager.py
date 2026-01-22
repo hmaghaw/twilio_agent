@@ -381,7 +381,7 @@ class RedisCallManager:
         
         # Add request timeout and retry logic
         max_retries = 3
-        timeout_seconds = 10  # Increased timeout
+        timeout_seconds = 20  # Increased timeout
         
         for attempt in range(max_retries):
             try:
@@ -459,10 +459,11 @@ class RedisCallManager:
 
     def get_voice_by_phone(self, business_phone: str) -> Dict:
         """Get business details by phone number."""
-        url = f"{self.base_url}/api/phone/default-voice"
-        payload = {"phone_number": business_phone}
-        response = requests.post(url, json=payload, headers=self.headers)
-        res = response.json()
+        # url = f"{self.base_url}/api/phone/default-voice"
+        # payload = {"phone_number": business_phone}
+        # response = requests.post(url, json=payload, headers=self.headers)
+        # res = response.json()
+        res = {'language_code': 'en', 'voice_language': 'en-GB', 'voice_name': 'Polly.Amy'}
         return res
 
     def get_business_services(self, business_id: int, language: str) -> Dict:
