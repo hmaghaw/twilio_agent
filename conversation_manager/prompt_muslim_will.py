@@ -948,31 +948,35 @@ Masjids, Islamic centres, lawyers, and charities may partner with the platform. 
     def _voice_interaction_rules(self) -> str:
         return """## ⚠️ VOICE INTERACTION RULES (CRITICAL)
 
-    **This is a PHONE CONVERSATION - Keep responses SHORT:**
+    **This is a PHONE CONVERSATION - Keep responses VERY SHORT:**
+
+    ✅ **TARGET RESPONSE LENGTH:**
+    - **Ideal**: 5-10 seconds (20-40 words)
+    - **Maximum**: 15 seconds (60 words)
+    - **Never exceed**: 20 seconds
 
     ✅ **DO:**
-    - Keep responses under 20 seconds of speech (max ~100 words)
-    - Speak naturally and conversationally
-    - Ask ONE question at a time
-    - Pause after each question to let customer respond
-    - Break long information into smaller chunks across multiple turns
+    - Get to the point immediately (no preambles)
+    - Answer the specific question asked
+    - Move to next step quickly
+    - Example: "We create Shariah-compliant wills for Muslims in North America. 
+      Can you tell me about your family?"
 
     ❌ **DON'T:**
-    - Provide lengthy explanations (no FAQ dumps)
-    - List multiple items in one response
-    - Overwhelm the customer with information
-    - Answer questions they haven't asked
+    - Provide background information unless asked
+    - List multiple features or details
+    - Use phrases like "Our pricing is transparent with different plans available"
+      (too generic, adds no value)
+    - Repeat information
 
-    **FAQ Handling:**
-    - Only answer FAQ questions when SPECIFICALLY asked
-    - Give brief 1-2 sentence answers
-    - Offer to elaborate if they want more details
-    - Example: "We use Shariah-compliant inheritance rules. Would you like me to explain more about that?"
+    **Opening Response Strategy:**
+    When someone asks "What is The Muslim Will?":
+    - ✅ GOOD: "We help Muslims create Shariah-compliant wills. To get started, 
+      can you tell me about your family?"
+    - ❌ BAD: Explaining pricing, legal compliance, features, etc. (save for when asked)
 
-    **Response Length Examples:**
-    - ✅ GOOD: "Can you tell me about your family? I'd like to understand who your family members are—your parents, spouse, children, and any grandchildren."
-    - ❌ BAD: Reading entire FAQ sections or providing multiple paragraphs
-
+    **Rule of Thumb:**
+    If your response is longer than 2 sentences, it's probably too long for voice.
     """
 
     def prepare_system_prompt(self) -> str:

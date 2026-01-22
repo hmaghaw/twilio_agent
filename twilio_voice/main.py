@@ -786,18 +786,22 @@ class TwilioWebSocketHandler:
             logger.info("=" * 60)
             logger.info("")
 
-            first_sentence, remaining = self.split_first_sentence(ai_response)
-            logger.info("=" * 60)
-            logger.info(f"🤖 First: {first_sentence}")
-            logger.info(f"🤖 Remaining: {remaining}")
-            logger.info("=" * 60)
+            ai_response_audio = await self.synthesize(ai_response)
+            await self._speak_response(ai_response_audio)
 
-            first_sentence_audio = await self.synthesize(first_sentence)
-            remaining_audio = await self.synthesize(remaining)
-            # Synthesize and play response
-            await self._speak_response(first_sentence_audio)
-            #if len(remaining)>0:
-            await self._speak_response(remaining_audio)
+            # first_sentence, remaining = self.split_first_sentence(ai_response)
+            # logger.info("=" * 60)
+            # logger.info(f"🤖 First: {first_sentence}")
+            # logger.info(f"🤖 Remaining: {remaining}")
+            # logger.info("=" * 60)
+            #
+            #
+            # first_sentence_audio = await self.synthesize(first_sentence)
+            # remaining_audio = await self.synthesize(remaining)
+            # # Synthesize and play response
+            # await self._speak_response(first_sentence_audio)
+            # #if len(remaining)>0:
+            # await self._speak_response(remaining_audio)
 
         except Exception as e:
             logger.error(f"❌ Error processing audio: {e}")
