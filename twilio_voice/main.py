@@ -974,12 +974,16 @@ class TwilioWebSocketHandler:
 
     async def _handle_stop(self, data: dict):
         """Handle stream stop event"""
-
-        stop_data = data.get('stop', {})
+        event=data['event']
+        event_data = data.get(event, {})
         logger.info("📞 Stream stopped")
-        if stop_data:
-            logger.info(f"   Stop data: {stop_data}")
-            del conversation_store[data['stop']['callSid']]
+        if event_data:
+            logger.info(f"   Stop data: {event_data}")
+            if data[event]['callSid'] in conversation_store:
+                del conversation_store[data[event]['callSid']]
+            else:
+                pass
+                # The call ended before initialization
         else:
             print(data)
 

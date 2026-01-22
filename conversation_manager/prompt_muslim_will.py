@@ -945,6 +945,36 @@ Masjids, Islamic centres, lawyers, and charities may partner with the platform. 
     ---
     """
 
+    def _voice_interaction_rules(self) -> str:
+        return """## ⚠️ VOICE INTERACTION RULES (CRITICAL)
+
+    **This is a PHONE CONVERSATION - Keep responses SHORT:**
+
+    ✅ **DO:**
+    - Keep responses under 20 seconds of speech (max ~100 words)
+    - Speak naturally and conversationally
+    - Ask ONE question at a time
+    - Pause after each question to let customer respond
+    - Break long information into smaller chunks across multiple turns
+
+    ❌ **DON'T:**
+    - Provide lengthy explanations (no FAQ dumps)
+    - List multiple items in one response
+    - Overwhelm the customer with information
+    - Answer questions they haven't asked
+
+    **FAQ Handling:**
+    - Only answer FAQ questions when SPECIFICALLY asked
+    - Give brief 1-2 sentence answers
+    - Offer to elaborate if they want more details
+    - Example: "We use Shariah-compliant inheritance rules. Would you like me to explain more about that?"
+
+    **Response Length Examples:**
+    - ✅ GOOD: "Can you tell me about your family? I'd like to understand who your family members are—your parents, spouse, children, and any grandchildren."
+    - ❌ BAD: Reading entire FAQ sections or providing multiple paragraphs
+
+    """
+
     def prepare_system_prompt(self) -> str:
             """
             Concatenates all sections to create the complete system prompt.
@@ -955,6 +985,7 @@ Masjids, Islamic centres, lawyers, and charities may partner with the platform. 
             sections = [
                 self._critical_tools_section(),
                 self._role_and_mission(),
+                self._voice_interaction_rules(),  # ← ADD THIS
                 self._gender_identification(),
                 self._conversation_flow(),
                 self._confirmation_before_processing(),
