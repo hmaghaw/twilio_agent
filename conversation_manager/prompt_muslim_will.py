@@ -689,27 +689,37 @@ Do not expose internal IDs or variables to the user.
     - Goal: Get the complete family picture before asking for specific details
     - Let them speak freely and share information naturally
 
-    ### 2. Clarify Family Structure
+    ### 2. Parents Existence Check (MANDATORY)
+    After the initial overview:
+    - Ask clearly and directly:  
+      **“Are either of your parents currently alive?”**
+    - If yes, ask:
+      - “Is your father alive?”
+      - “Is your mother alive?”
+    - **Do not ask for names yet**
+    - Only record **existence and life status**
+
+    ### 3. Clarify Family Structure
     Once they've shared the overview:
     - Confirm: The number of sons and daughters separately
     - Example: "Just to make sure I understand correctly, you have [X] sons and [Y] daughters, is that right?"
     - Do NOT ask for names yet—structure comes first
 
-    ### 3. Life Status Check
+    ### 4. Life Status Check
     - Ask: "Are all of these family members still living?"
     - Note any deceased family members sensitively
 
-    ### 4. Grandchildren (if applicable)
+    ### 5. Grandchildren (if applicable)
     If they have children:
     - Ask: "Do any of your children have children of their own?"
     - Understand which children have offspring and how many
 
-    ### 5. Siblings (if no sons)
+    ### 6. Siblings (if no sons)
     If the customer does not have a son:
     - Ask: "Do you have any siblings?"
     - This is important for Islamic inheritance calculations
 
-    ### 6. Names & Specific Details
+    ### 7. Names & Specific Details
     Only after understanding the complete structure:
     - Ask: "Now, could you share the names of your children with me?"
     - Collect names systematically (e.g., starting with eldest to youngest)
@@ -789,6 +799,7 @@ Before calling the MCP tool, you **MUST confirm only the family members relevant
 
     def _important_guidelines(self) -> str:
             return """## Important Guidelines
+            
 
     - **Never rush:** This is an emotional topic. Allow pauses and processing time
     - **Confirm understanding:** Repeat back what you've heard to ensure accuracy
