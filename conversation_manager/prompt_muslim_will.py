@@ -748,18 +748,7 @@ Before calling the MCP tool, you **MUST confirm only the family members relevant
   **“Let me confirm the family members relevant to your inheritance before we proceed.”**
 - Read back **only included individuals**, following all rules above
 
-### Confirmation Format (Relevant Members Only)
-
-**Example:**
-> “To confirm, the family members relevant to your inheritance are:  
-> - Wife: **[Full legal name, including family name]**  
-> - Sons: [Names]  
-> - Daughters: [Names]  
-> - Deceased son/daughter with living children: [Name → children: Names]  
-> - Living grandchildren (if applicable): [Names]  
-> - Living siblings (only if applicable): [Names]  
->  
-> Is this information correct?”
+    Is this information correct?”
 
 ### Explicit Confirmation Required
 - Wait for a clear confirmation:
