@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY twilio_voice/requirements.txt ./twilio_requirements.txt
 
 RUN pip install --no-cache-dir -r twilio_requirements.txt --upgrade\
-    langid==1.1.6 python-dotenv gunicorn uvicorn "mcp[cli]" elevenlabs
+    langid==1.1.6 python-dotenv gunicorn uvicorn "mcp[cli]" elevenlabs && pip install google-generativeai
 
 COPY . .
 

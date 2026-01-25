@@ -8,10 +8,10 @@ Uses the new modular architecture:
 - Clean separation of testing and production code
 
 Usage:
-    python test_stt.py --provider all
-    python test_stt.py --provider elevenlabs --file arabic.wav
-    python test_stt.py --provider openai_whisper --language ar-SA
-    python test_stt.py --provider gemini --mode detect
+    python hany_stt.py --provider all
+    python hany_stt.py --provider elevenlabs --file arabic.wav
+    python hany_stt.py --provider openai_whisper --language ar-SA
+    python hany_stt.py --provider gemini --mode detect
 """
 
 import os
@@ -180,7 +180,7 @@ def create_arabic_sample_audio(output_file: str = 'arabic.wav'):
 # TESTING FUNCTIONS
 # ============================================================================
 
-async def test_provider_file(provider: BaseSTTProvider, audio_file: str, language: str) -> dict:
+async def hany_provider_file(provider: BaseSTTProvider, audio_file: str, language: str) -> dict:
     """Test file mode transcription"""
     logger.info("="*80)
     logger.info(f"🧪 Testing {provider.provider_name} - File Mode")
@@ -214,7 +214,7 @@ async def test_provider_file(provider: BaseSTTProvider, audio_file: str, languag
         }
 
 
-async def test_provider_stream(provider: BaseSTTProvider, audio_file: str, language: str) -> dict:
+async def hany_provider_stream(provider: BaseSTTProvider, audio_file: str, language: str) -> dict:
     """Test streaming mode transcription"""
     logger.info("="*80)
     logger.info(f"🧪 Testing {provider.provider_name} - Stream Mode (Simulated Twilio)")
@@ -253,7 +253,7 @@ async def test_provider_stream(provider: BaseSTTProvider, audio_file: str, langu
         }
 
 
-async def test_language_detection(provider: BaseSTTProvider, audio_file: str) -> dict:
+async def hany_language_detection(provider: BaseSTTProvider, audio_file: str) -> dict:
     """Test language detection"""
     logger.info("="*80)
     logger.info(f"🌍 Testing {provider.provider_name} - Language Detection")
@@ -287,7 +287,7 @@ async def test_language_detection(provider: BaseSTTProvider, audio_file: str) ->
         }
 
 
-async def test_all_providers(audio_file: str, language: str, mode: str = 'both'):
+async def hany_all_providers(audio_file: str, language: str, mode: str = 'both'):
     """Test all available providers"""
     logger.info("="*80)
     logger.info(f"🎯 Testing All Providers with: {audio_file}")
@@ -305,15 +305,15 @@ async def test_all_providers(audio_file: str, language: str, mode: str = 'both')
             provider_results = []
             
             if mode in ['file', 'both', 'all']:
-                result = await test_provider_file(provider, audio_file, language)
+                result = await hany_provider_file(provider, audio_file, language)
                 provider_results.append(result)
             
             if mode in ['stream', 'both', 'all']:
-                result = await test_provider_stream(provider, audio_file, language)
+                result = await hany_provider_stream(provider, audio_file, language)
                 provider_results.append(result)
             
             if mode in ['detect', 'all']:
-                result = await test_language_detection(provider, audio_file)
+                result = await hany_language_detection(provider, audio_file)
                 provider_results.append(result)
             
             results[provider_name] = provider_results
@@ -323,10 +323,10 @@ async def test_all_providers(audio_file: str, language: str, mode: str = 'both')
             results[provider_name] = [{'success': False, 'error': str(e)}]
     
     # Print summary
-    print_test_summary(results)
+    print_hany_summary(results)
 
 
-def print_test_summary(results: dict):
+def print_hany_summary(results: dict):
     """Print formatted test summary"""
     logger.info("")
     logger.info("="*80)
@@ -422,19 +422,19 @@ async def main():
     
     # Test providers
     if args.provider.lower() == 'all':
-        await test_all_providers(args.file, args.language, args.mode)
+        await hany_all_providers(args.file, args.language, args.mode)
     else:
         try:
             provider = STTFactory.create(args.provider)
             
             if args.mode in ['file', 'both', 'all']:
-                await test_provider_file(provider, args.file, args.language)
+                await hany_provider_file(provider, args.file, args.language)
             
             if args.mode in ['stream', 'both', 'all']:
-                await test_provider_stream(provider, args.file, args.language)
+                await hany_provider_stream(provider, args.file, args.language)
             
             if args.mode in ['detect', 'all']:
-                await test_language_detection(provider, args.file)
+                await hany_language_detection(provider, args.file)
                 
         except Exception as e:
             logger.error(f"❌ Test failed: {e}")
