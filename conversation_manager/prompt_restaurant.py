@@ -625,6 +625,8 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
 - When customer confirms that he does not have anything else to order: 
 - During the conversation, only confirm individual items briefly (e.g., “Got it — one Fattoush”) without listing previous ones.
 - If the customer response does not make sense, do not react to it and ask him to repeat his request. You may say: "Sorry, I did not hear you well, can you repeat please?"
+- If the customer asks to summarize the order, Call `validate_order(order)
+- If the customer asks to cancel the order Do not call `cancel_order(order)`. But accept politly and hangup.
         """
         return result
 
