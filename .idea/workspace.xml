@@ -4,12 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="disable getting the voice for the moment">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="match local with server">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/prompt_car_rental.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/prompt_car_rental.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_stt.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/hany_stt.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/Dockerfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/prompt_restaurant.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -132,7 +129,8 @@
   },
   "keyToStringList": {
     "DatabaseDriversLRU": [
-      "mysql"
+      "mysql",
+      "mysql_aurora"
     ]
   }
 }]]></component>
@@ -448,15 +446,12 @@
       <workItem from="1768498346956" duration="68188000" />
       <workItem from="1769031932454" duration="1235000" />
       <workItem from="1769033227708" duration="879000" />
-      <workItem from="1769034185506" duration="22642000" />
-    </task>
-    <task id="LOCAL-00278" summary="Allow PCM direct format">
-      <option name="closed" value="true" />
-      <created>1765501085650</created>
-      <option name="number" value="00278" />
-      <option name="presentableId" value="LOCAL-00278" />
-      <option name="project" value="LOCAL" />
-      <updated>1765501085650</updated>
+      <workItem from="1769034185506" duration="25543000" />
+      <workItem from="1770474743089" duration="1023000" />
+      <workItem from="1770664698021" duration="617000" />
+      <workItem from="1770983448715" duration="7303000" />
+      <workItem from="1771179319213" duration="725000" />
+      <workItem from="1771180925837" duration="12732000" />
     </task>
     <task id="LOCAL-00279" summary="Generate files in different formats and understand the paremeters">
       <option name="closed" value="true" />
@@ -842,7 +837,15 @@
       <option name="project" value="LOCAL" />
       <updated>1769123177462</updated>
     </task>
-    <option name="localTasksCounter" value="327" />
+    <task id="LOCAL-00327" summary="match local with server">
+      <option name="closed" value="true" />
+      <created>1769346017320</created>
+      <option name="number" value="00327" />
+      <option name="presentableId" value="LOCAL-00327" />
+      <option name="project" value="LOCAL" />
+      <updated>1769346017320</updated>
+    </task>
+    <option name="localTasksCounter" value="328" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -860,7 +863,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Enhance prompt so it controles the create_order" />
     <MESSAGE value="Add Car rental" />
     <MESSAGE value="include available vehicles in the prompt" />
     <MESSAGE value="Include add-ons and insurance" />
@@ -885,7 +887,8 @@
     <MESSAGE value="Update the prompt so it returns a small response suitable for the call" />
     <MESSAGE value="remove splitting the Ai respponse as it is designed to be short already. And update the Prompt to do so" />
     <MESSAGE value="disable getting the voice for the moment" />
-    <option name="LAST_COMMIT_MESSAGE" value="disable getting the voice for the moment" />
+    <MESSAGE value="match local with server" />
+    <option name="LAST_COMMIT_MESSAGE" value="match local with server" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -1086,11 +1089,6 @@
           <option name="timeStamp" value="761" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>885</line>
-          <option name="timeStamp" value="765" />
-        </line-breakpoint>
-        <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/gemini/gemini_cli_standalone.py</url>
           <line>571</line>
           <option name="timeStamp" value="766" />
@@ -1144,11 +1142,6 @@
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_car_rental.py</url>
           <line>639</line>
           <option name="timeStamp" value="806" />
-        </line-breakpoint>
-        <line-breakpoint suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/chat_cli.py</url>
-          <line>23</line>
-          <option name="timeStamp" value="810" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
@@ -1251,9 +1244,19 @@
           <option name="timeStamp" value="850" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/redis_call_manager.py</url>
-          <line>378</line>
-          <option name="timeStamp" value="851" />
+          <url>file://$PROJECT_DIR$/twilio_voice/chat_cli.py</url>
+          <line>24</line>
+          <option name="timeStamp" value="852" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/twilio_voice/chat_cli.py</url>
+          <line>25</line>
+          <option name="timeStamp" value="853" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/twilio_voice/chat_cli.py</url>
+          <line>27</line>
+          <option name="timeStamp" value="854" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -1288,7 +1291,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot.coverage" NAME="twilio_voice_bot Coverage Results" MODIFIED="1749403839416" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$froms3.coverage" NAME="froms3 Coverage Results" MODIFIED="1764004889344" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
     <SUITE FILE_PATH="coverage/windsurf_01$phone_call_stt.coverage" NAME="phone_call_stt Coverage Results" MODIFIED="1765315059603" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_classes" />
-    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1769345472787" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1771186355961" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$dummy_mcp.coverage" NAME="dummy_mcp Coverage Results" MODIFIED="1765034657240" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$chat_voice__1_.coverage" NAME="chat_voice (1) Coverage Results" MODIFIED="1765470867357" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$websocket_server.coverage" NAME="websocket_server Coverage Results" MODIFIED="1753562500023" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/lang_detect_websocket" />

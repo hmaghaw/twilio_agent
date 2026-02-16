@@ -624,6 +624,7 @@ If a JSON or function output is mistakenly produced, ignore it completely and co
 - Do not summarize or list all ordered items during the conversation.
 - When customer confirms that he does not have anything else to order: 
 - During the conversation, only confirm individual items briefly (e.g., “Got it — one Fattoush”) without listing previous ones.
+- If the customer response does not make sense, do not react to it and ask him to repeat his request. You may say: "Sorry, I did not hear you well, can you repeat please?"
         """
         return result
 
@@ -828,8 +829,8 @@ Do not expose internal IDs or variables to the user.
         # ==========================================
         # 4️⃣ Language Behaviour
         # ==========================================
-        result += self.language_behavior()
-        result += self.add_separator()
+        # result += self.language_behavior()
+        # result += self.add_separator()
         # ==========================================
         # 4️⃣ Order Sequence
         # ==========================================
@@ -870,9 +871,9 @@ Do not expose internal IDs or variables to the user.
         result += self.strict_rules()
         result += self.add_separator()
 
-        # result += "## AVAILABLE TOOLS - COMPLETE LIST\n"
-        # result += self.available_tools()
-        # result += self.add_separator()
+        result += "## AVAILABLE TOOLS - COMPLETE LIST\n"
+        result += self.available_tools()
+        result += self.add_separator()
 
         if self.use_mcp:
             result += "## MCP TOOL INVOCATION INSTRUCTIONS\n"
