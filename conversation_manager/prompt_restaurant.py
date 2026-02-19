@@ -621,7 +621,7 @@ While keep_upselling == True:
             result +="Ask the user about his name politely and then after the customer mentions his name  **Call function update_customer()***\n"
 
         result +="""
-## ORDER COMPLETION
+
 ⛔ BEFORE READING FURTHER:
 - create_order is FORBIDDEN until order_confirmed = True
 - order_confirmed starts as False and only becomes True when the customer 
@@ -821,7 +821,7 @@ Do not expose internal IDs or variables to the user.
         # ==========================================
         # 4️⃣ ORDER COMPLETION AND CALL CLOSING
         # ==========================================
-        result += "## ORDER COMPLETIONn"
+        result += "## ORDER COMPLETION\n"
         result += self.order_completion_and_call_closing()
         result += self.add_separator()
         # ==========================================
