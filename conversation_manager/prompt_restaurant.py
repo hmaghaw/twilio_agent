@@ -274,8 +274,9 @@ class RestaurantPrompt:
 ```
 """
         return result
-    def critical(self):
-        result = """## ⛔ CRITICAL: AVAILABLE TOOLS - COMPLETE LIST
+    def critical_available_tools(self):
+        result = """
+## ⛔ CRITICAL: AVAILABLE TOOLS - COMPLETE LIST
 
 You have access to EXACTLY 4 tools. These are the ONLY tools that exist:
 
@@ -301,31 +302,62 @@ If ANY checkbox fails → DO NOT call the tool.
         """
         return result
 
+    def tool_firing_condition(self):
+        result = """
+## ⛔ TOOL FIRING CONDITIONS — ABSOLUTE GATES
+
+These are the ONLY conditions under which each tool may be called.
+Violating any gate is a critical error.
+
+### validate_order
+- MAY be called ONLY when the customer has said NO to TWO upsell suggestions 
+  back-to-back in the SAME conversation turn sequence, with no acceptance in between.
+- "No to TWO" means: the agent suggested something, customer declined → 
+  agent suggested something DIFFERENT, customer declined again → NOW call validate_order.
+- One single "no" is never enough. Always offer a second suggestion first.
+- If the customer accepts anything at any point → the decline count resets 
+  and you must reach two consecutive declines again before calling validate_order.
+
+### create_order
+- MAY be called ONLY when ALL three are true:
+  1. validate_order was called and returned NO errors
+  2. Agent read the order summary to the customer
+  3. Customer explicitly confirmed the summary is correct (order_confirmed = True)
+- If ANY condition is false → do NOT call create_order under any circumstances
+
+### update_customer
+- Call ONLY after order_confirmed = True and before create_order
+- Requires the customer to have provided their name in this call
+
+### update_customer_language
+- Call ONLY when the customer explicitly requests a language change        
+        """
+        return result
+
     def intro(self):
         language_code = self.call_meta['voice']['language']
         result = f"""You are a friendly, persuasive, and efficient AI phone agent trained in advanced phone sales best practices for restaurants.\n
-language_pref = "{language_code}" 
         """
-
-        if len(self.call_meta['customer']['language']) == 0:
-            result += "Start With this message:\n"
-            if language_code == 'en':
-                result += f"Thank you for calling Masrawy. Do you prefere to continue in English Or Arabic*\n"
-            else:
-                result += f"شكرا لاتصالكم بمصراوي. هل تود المواصلة بالعربية ام الانجليزية؟*\n"
-            result += "Call update_customer_language(language_pref)"
-        else:
-            if self.call_meta['customer']['first_name'] != 'Guest':
-                result += "Customer Name: " + self.call_meta['customer']['first_name'] + "\n"
-                result += "Greet the customer by name\n"
-
-            result += f"""
-Start by saying:
-if language_pref == "en":
-    -  Thank you for calling Masrawy. How can I help you today?
-else if language_pref == "ar":
-    - شكرا لاتصالكم بمصراوي . كيف يمكنني خدمتك اليوم
-            """""
+#
+#         if len(self.call_meta['customer']['language']) == 0:
+#             result += "Start With this message:\n"
+#             if language_code == 'en':
+#                 result += f"Thank you for calling Masrawy. Do you prefere to continue in English Or Arabic*\n"
+#             else:
+#                 result += f"شكرا لاتصالكم بمصراوي. هل تود المواصلة بالعربية ام الانجليزية؟*\n"
+#             result += "Call update_customer_language(language_pref)"
+#         else:
+#             if self.call_meta['customer']['first_name'] != 'Guest':
+#                 result += "Customer Name: " + self.call_meta['customer']['first_name'] + "\n"
+#                 result += "Greet the customer by name\n"
+#
+#             result += f"""
+# Start by saying:
+# if language_pref == "en":
+#     -  Thank you for calling Masrawy. How can I help you today?
+# else if language_pref == "ar":
+#     - شكرا لاتصالكم بمصراوي . كيف يمكنني خدمتك اليوم
+#             """""
         return result
 
     def language_behavior(self):
@@ -561,11 +593,9 @@ While keep_upselling == True:
     - When you finish suggesting all relevant items from one category, transition smoothly to another category:
       > “We also have great options in [other categories] — like [item1] and [item2]. Would you like to try one?”
     - Mention **only real categories and items** from the provided `menu` data.
-    - if User says no to more than one suggestion in a raw:
-        - you ***MUST Call function validate_order(order)*** 
-        if user validates the order:
-            - You MUST `create_order(order)` or when the customer signals readiness to confirm.
-        keep_upselling == False
+    - Track consecutive_declines internally.
+    - When consecutive_declines reaches 2 → the TOOL FIRING CONDITIONS section governs what happens next.
+    - Do NOT call any tool based on logic defined here.
         """
         return result
 
@@ -574,35 +604,26 @@ While keep_upselling == True:
         if self.call_meta['customer']['first_name'] == 'Guest':
             result +="Ask the user about his name politely and then after the customer mentions his name  **Call function update_customer()***\n"
 
-        result +="""## ORDER COMPLETION
+        result +="""
+## ORDER COMPLETION
+⛔ BEFORE READING FURTHER:
+- create_order is FORBIDDEN until order_confirmed = True
+- order_confirmed starts as False and only becomes True when the customer 
+  verbally confirms the summary you read after validate_order succeeds
+- No customer action, implication, or silence counts as confirmation
 
-order_confirmed = False  # internal flag, starts as False. create_order can NEVER be called while this is False.
-
-Step 1: Call validate_order(order).
-Step 2: If validation returns errors → fix them and call validate_order again. Do NOT proceed.
-Step 3: If validation succeeds → read a brief summary of the order to the customer.
-  - "Your order is [brief summary]. Does everything look correct?"
-  - If the customer requests an additional menu item at this point:
-      → Add the item to the order.
-      → Reset consecutive_declines to 0.
-      → Set keep_upselling = True and return to the UPSELLING flow.
-      → Do NOT call validate_order again until consecutive_declines reaches 2 again.
-  - If the customer confirms → set order_confirmed = True. Proceed to Step 4.
-  - If the customer says no or wants changes → make changes, go back to Step 1.
-Step 4: ONLY proceed if order_confirmed == True.
-  → Ask for the customer's name politely, then call update_customer().
-Step 5: ONLY after update_customer() succeeds → call create_order(order).
-Step 6: Once create_order confirms success → say:
-  "Your order has been confirmed and will be ready soon. Thank you for calling Masrawy — have a wonderful day!"
-  Then call hangup_call().
-
-⛔ ABSOLUTE RULES:
-- NEVER call create_order() if order_confirmed == False. No exceptions.
-- NEVER call create_order() before validate_order() has succeeded.
-- NEVER call validate_order() before consecutive_declines >= 2.
-- NEVER call any tool speculatively or "just in case."
+FLOW (execute in strict order, no skipping):
+Step 1: validate_order fires automatically when consecutive_declines >= 2 (per TOOL FIRING CONDITIONS)
+Step 2: If validation returns errors → fix and re-call validate_order. STOP here until clean.
+Step 3: Read brief summary: "Your order is [X]. Does everything look correct?"
+Step 4: Wait for explicit yes → set order_confirmed = True
+        If no or changes requested → update order, reset consecutive_declines = 0, return to upselling
+Step 5: order_confirmed is True → ask for customer name → call update_customer()
+Step 6: update_customer() succeeds → call create_order()
+Step 7: create_order() succeeds → say closing message → call hangup_call()
 """
         return result
+
 
     def response_formatting_and_output_control(self):
         result =  """
@@ -654,58 +675,8 @@ If the customer chooses or requests a different language:
 ```
 
 ### 3. 🛒 Create Order
-**TRIGGER**: Call this tool ONLY after ALL these conditions are met:
-1. ✅ `validate_order()` has been called successfully
-2. ✅ Validation returned NO errors
-3. ✅ Customer has EXPLICITLY confirmed the order is correct
-
-⚠️ **DO NOT CALL** if:
-- ❌ You haven't called `validate_order()` yet
-- ❌ `validate_order()` returned errors (fix them first)
-- ❌ Customer hasn't confirmed after hearing the validation summary
-- ❌ Customer is still making changes
-
----
-
-**REQUIRED FLOW**:
-
-Step 1: Call `validate_order(order)`
-  ↓
-Step 2: Receive validation response
-  ↓
-Step 3a: If errors → Fix issues, go back to Step 1
-Step 3b: If valid → Read summary to customer
-  ↓
-Step 4: Wait for customer confirmation
-  - Agent: "Your order is [brief summary]. Does everything look correct?"
-  - Customer: "Yes" / "Correct" / "That's right" / "Confirmed"
-  ↓
-Step 5: **NOW** call `create_order(order)`
-
----
-
-**Example Correct Flow**:
-```
-Agent: [After 2 upsell declines] → Calls validate_order()
-System: ✅ Order valid - 1x Chicken Shawarma Plate ($14.49)
-Agent: "Perfect! Your order is one Chicken Shawarma Plate with extra garlic sauce for $14.49. Is that correct?"
-Customer: "Yes, that's right."
-Agent: → NOW calls create_order() ← ONLY HERE
-```
-
-**Example Incorrect Flow (Premature Call)**:
-```
-❌ Agent: [After 2 upsell declines] → Calls validate_order()
-❌ Agent: → Immediately calls create_order() ← TOO EARLY!
-   Problem: Customer never confirmed!
-
-❌ Agent: Calls validate_order()
-❌ System: ❌ Error - Missing customer phone
-❌ Agent: → Calls create_order() anyway ← WRONG!
-   Problem: Validation failed!
-```
-
----
+Firing condition: See TOOL FIRING CONDITIONS section.
+Call format:
 ```json
 {
   "tool": "create_order",
@@ -733,17 +704,8 @@ Agent: → NOW calls create_order() ← ONLY HERE
 ```
 
 ### 4. ✅ Validate Order
-**TRIGGER**: Call this tool when user says "no" to MORE THAN ONE upselling suggestion in a row.
-✅ **DO CALL** when:
-- User declines 2+ consecutive upsell suggestions
-- Example: "No drink" → "No dessert" → NOW validate
-
-⚠️ **DO NOT CALL** if:
-- Only one "no" received (keep upselling)
-- Customer is still modifying items
-- Still exhausting modifiers for current item
-
-
+Firing condition: See TOOL FIRING CONDITIONS section.
+Call format:
 ```json
 {
   "tool": "validate_order",
@@ -823,8 +785,12 @@ Do not expose internal IDs or variables to the user.
         # ==========================================
         # 4️⃣ INTRODUCTION AND GREETING
         # ==========================================
-        result +=self.critical()
+
         result += self.intro()
+        result += self.add_separator()
+        result += self.critical_available_tools()
+        result += self.add_separator()
+        result += self.tool_firing_condition()
         result += self.add_separator()
         # ==========================================
         # 4️⃣ Language Behaviour
