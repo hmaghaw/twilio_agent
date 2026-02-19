@@ -18,10 +18,10 @@ async def run():
     #call_sid = f"hany_123450001"
     #business_phone = "+13655999907" # Hany Car wash
     #business_phone = "+13434299992" # Muslim Will
-    business_phone = "+17055355550" # Muslim Will
+    business_phone = "+17055355550" # Masrawy
     #business_phone = "+13433144448" # Gohar Car Rental
-    customer_phone = "+16476248506"
-    #customer_phone = "+16478724666"
+    #customer_phone = "+16476248506"
+    customer_phone = "+16478724666"
     conversation = ConversationManager(call_sid, business_phone, customer_phone)
     await conversation.initialize()
     #conversation.client = get_ai_client(conversation.system_prompt, conversation.mcp_tools, conversation.mcp_session_id)

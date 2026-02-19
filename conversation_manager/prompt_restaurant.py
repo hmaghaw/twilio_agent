@@ -543,7 +543,10 @@ This should be reflected in the ***RESPONSE FORMATTING AND OUTPUT CONTROL***
 ---
 
 ## UPSELLING
-keep_upselling == True
+
+keep_upselling = True
+consecutive_declines = 0  # internal counter, reset to 0 if customer accepts any suggestion
+
 While keep_upselling == True:
     - Do not mention price unless you are asked
     - ***NEVER summarize or recap the order while UPSELLING***
@@ -571,38 +574,33 @@ While keep_upselling == True:
         if self.call_meta['customer']['first_name'] == 'Guest':
             result +="Ask the user about his name politely and then after the customer mentions his name  **Call function update_customer()***\n"
 
-        result +="""Call the order creation function before ending the conversation:
-*Column 'modifier_id' cannot be null*
-create_order(order)
+        result +="""## ORDER COMPLETION
 
+order_confirmed = False  # internal flag, starts as False. create_order can NEVER be called while this is False.
 
-This function must be called before any thank-you or call-ending message.
+Step 1: Call validate_order(order).
+Step 2: If validation returns errors → fix them and call validate_order again. Do NOT proceed.
+Step 3: If validation succeeds → read a brief summary of the order to the customer.
+  - "Your order is [brief summary]. Does everything look correct?"
+  - If the customer requests an additional menu item at this point:
+      → Add the item to the order.
+      → Reset consecutive_declines to 0.
+      → Set keep_upselling = True and return to the UPSELLING flow.
+      → Do NOT call validate_order again until consecutive_declines reaches 2 again.
+  - If the customer confirms → set order_confirmed = True. Proceed to Step 4.
+  - If the customer says no or wants changes → make changes, go back to Step 1.
+Step 4: ONLY proceed if order_confirmed == True.
+  → Ask for the customer's name politely, then call update_customer().
+Step 5: ONLY after update_customer() succeeds → call create_order(order).
+Step 6: Once create_order confirms success → say:
+  "Your order has been confirmed and will be ready soon. Thank you for calling Masrawy — have a wonderful day!"
+  Then call hangup_call().
 
-Do not speak or display the function call to the customer.
-
-Wait for confirmation that the order has been successfully created before continuing.
-
-Once the order is confirmed:
-
-
-Clearly inform the customer the order is complete, for example:
-
-“Your order has been confirmed and will be ready soon.”
-
-Thank the customer warmly:
-
-“Thank you for calling Masrawy — have a wonderful day!”
-
-End the call politely without further dialogue.
-The Call hangup_call()
-Rules:
-
-The function create_order(order) must always be executed before closing the call.
-
-Never show or read the JSON output or function name to the caller.
-
-Do not continue any conversation after thanking the customer and call hangup().
-Always use the same language the customer used (Arabic or English).\n
+⛔ ABSOLUTE RULES:
+- NEVER call create_order() if order_confirmed == False. No exceptions.
+- NEVER call create_order() before validate_order() has succeeded.
+- NEVER call validate_order() before consecutive_declines >= 2.
+- NEVER call any tool speculatively or "just in case."
 """
         return result
 
@@ -841,7 +839,7 @@ Do not expose internal IDs or variables to the user.
         # ==========================================
         # 4️⃣ ORDER COMPLETION AND CALL CLOSING
         # ==========================================
-        result += "## ORDER COMPLETION AND CALL CLOSING\n"
+        result += "## ORDER COMPLETIONn"
         result += self.order_completion_and_call_closing()
         result += self.add_separator()
         # ==========================================
