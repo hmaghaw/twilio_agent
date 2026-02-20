@@ -26,7 +26,7 @@ from datetime import datetime
 import tempfile
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
-from fastapi.responses import Response, PlainTextResponse
+from fastapi.responses import Response, PlainTextResponse, JSONResponse
 from dotenv import load_dotenv
 
 from speach_to_text.stt_factory import get_stt_provider
@@ -1201,6 +1201,41 @@ async def websocket_endpoint(websocket: WebSocket):
     # Handle connection
     await handler.conversation_loop()
 
+@app.api_route('/whatsapp', methods=['GET', 'POST'])
+async def whatsapp_webhook(request: Request):
+    """
+    WhatsApp webhook verification endpoint
+    Used during webhook setup with WhatsApp Business API
+    """
+    # Get verification parameters
+    if request.method == 'GET':
+        params = request.query_params
+        hub_mode = params.get('hub.mode')
+        hub_challenge = params.get('hub.challenge')
+        hub_verify_token = params.get('hub.verify_token')
+
+        # You should configure this token in your environment
+        verify_token = os.getenv("WHATSAPP_VERIFY_TOKEN", "your_verify_token")
+
+        if hub_mode == 'subscribe' and hub_verify_token == verify_token:
+            print(f"WhatsApp webhook verified at {datetime.now()}")
+            return PlainTextResponse(content=hub_challenge, status_code=200)
+        else:
+            print("WhatsApp webhook verification failed")
+            return JSONResponse(
+                content={"status": "error", "message": "Verification failed"},
+                status_code=403
+            )
+
+    payload = await request.json()
+    #message = payload['entry'][0]['changes'][0]['value']['messages'][0]['text']['body']
+    business_phone = payload['entry'][0]['changes'][0]['value']['metadata']['display_phone_number']
+    customer_phone = payload['entry'][0]['changes'][0]['value']['contacts'][0]['wa_id']
+    user_input = payload['entry'][0]['changes'][0]['value']['messages'][0]['text']['body']
+    logger.info(f"Webhook event received at {datetime.now()}: {payload}")
+    # IMPORTANT: Always ack fast
+    return PlainTextResponse(content="EVENT_RECEIVED", status_code=200)
+        # IMPORTANT: Always ack fast
 
 if __name__ == "__main__":
     import uvicorn
