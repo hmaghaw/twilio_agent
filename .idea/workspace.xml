@@ -4,9 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Little fix">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Introduce whatsapp webhook">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ngrok/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/ngrok/docker-compose.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -413,15 +412,7 @@
       <workItem from="1770983448715" duration="7303000" />
       <workItem from="1771179319213" duration="725000" />
       <workItem from="1771180925837" duration="23729000" />
-      <workItem from="1771485961223" duration="14893000" />
-    </task>
-    <task id="LOCAL-00285" summary="Interrupt works">
-      <option name="closed" value="true" />
-      <created>1765652862259</created>
-      <option name="number" value="00285" />
-      <option name="presentableId" value="LOCAL-00285" />
-      <option name="project" value="LOCAL" />
-      <updated>1765652862259</updated>
+      <workItem from="1771485961223" duration="18546000" />
     </task>
     <task id="LOCAL-00286" summary="Considering considering cough as not an interruption">
       <option name="closed" value="true" />
@@ -807,7 +798,15 @@
       <option name="project" value="LOCAL" />
       <updated>1771509912053</updated>
     </task>
-    <option name="localTasksCounter" value="334" />
+    <task id="LOCAL-00334" summary="Introduce whatsapp webhook">
+      <option name="closed" value="true" />
+      <created>1771577927074</created>
+      <option name="number" value="00334" />
+      <option name="presentableId" value="LOCAL-00334" />
+      <option name="project" value="LOCAL" />
+      <updated>1771577927074</updated>
+    </task>
+    <option name="localTasksCounter" value="335" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -825,7 +824,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Add Muslim Will Prompt" />
     <MESSAGE value="Add Muslim Will Prompt FQA" />
     <MESSAGE value="Adjust the create env file" />
     <MESSAGE value="check" />
@@ -850,7 +848,8 @@
     <MESSAGE value="Make sure that the upselling is working unless denied 2 times in a raw" />
     <MESSAGE value="No random calling to create order" />
     <MESSAGE value="Little fix" />
-    <option name="LAST_COMMIT_MESSAGE" value="Little fix" />
+    <MESSAGE value="Introduce whatsapp webhook" />
+    <option name="LAST_COMMIT_MESSAGE" value="Introduce whatsapp webhook" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -947,12 +946,12 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>483</line>
+          <line>484</line>
           <option name="timeStamp" value="680" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>1200</line>
+          <line>1201</line>
           <option name="timeStamp" value="682" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -987,7 +986,7 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>839</line>
+          <line>840</line>
           <option name="timeStamp" value="704" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -1047,7 +1046,7 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>1193</line>
+          <line>1194</line>
           <option name="timeStamp" value="761" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -1092,12 +1091,12 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>501</line>
+          <line>502</line>
           <option name="timeStamp" value="804" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>505</line>
+          <line>506</line>
           <option name="timeStamp" value="805" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -1117,7 +1116,7 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>792</line>
+          <line>793</line>
           <option name="timeStamp" value="824" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -1162,48 +1161,43 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>1043</line>
+          <line>1044</line>
           <option name="timeStamp" value="836" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>456</line>
+          <line>457</line>
           <option name="timeStamp" value="837" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>981</line>
+          <line>982</line>
           <option name="timeStamp" value="842" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>543</line>
+          <line>544</line>
           <option name="timeStamp" value="843" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>519</line>
+          <line>520</line>
           <option name="timeStamp" value="844" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>548</line>
+          <line>549</line>
           <option name="timeStamp" value="845" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>1073</line>
+          <line>1074</line>
           <option name="timeStamp" value="846" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>569</line>
+          <line>570</line>
           <option name="timeStamp" value="847" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/redis_call_manager.py</url>
-          <line>465</line>
-          <option name="timeStamp" value="850" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/chat_cli.py</url>
@@ -1227,13 +1221,8 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>1211</line>
+          <line>1212</line>
           <option name="timeStamp" value="856" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
-          <line>1231</line>
-          <option name="timeStamp" value="857" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -1309,7 +1298,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$gemini_cli_standalone__1_.coverage" NAME="gemini_cli_standalone (1) Coverage Results" MODIFIED="1766239082071" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/gemini" />
     <SUITE FILE_PATH="coverage/windsurf_01$transb.coverage" NAME="transb Coverage Results" MODIFIED="1764000109681" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$main.coverage" NAME="main Coverage Results" MODIFIED="1771577836452" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$main.coverage" NAME="main Coverage Results" MODIFIED="1771581388463" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot__1_.coverage" NAME="twilio_voice_bot (1) Coverage Results" MODIFIED="1749704639161" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$api_tools.coverage" NAME="api_tools Coverage Results" MODIFIED="1749676731588" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$create_env_file.coverage" NAME="create_env_file Coverage Results" MODIFIED="1765296512401" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />

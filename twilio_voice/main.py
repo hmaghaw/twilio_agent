@@ -25,6 +25,7 @@ from typing import Optional, Dict
 from datetime import datetime
 import tempfile
 
+import httpx
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
 from fastapi.responses import Response, PlainTextResponse, JSONResponse
 from dotenv import load_dotenv
@@ -1230,12 +1231,64 @@ async def whatsapp_webhook(request: Request):
     payload = await request.json()
     #message = payload['entry'][0]['changes'][0]['value']['messages'][0]['text']['body']
     business_phone = payload['entry'][0]['changes'][0]['value']['metadata']['display_phone_number']
-    customer_phone = payload['entry'][0]['changes'][0]['value']['contacts'][0]['wa_id']
-    user_input = payload['entry'][0]['changes'][0]['value']['messages'][0]['text']['body']
-    logger.info(f"Webhook event received at {datetime.now()}: {payload}")
+    try:
+        customer_phone = payload['entry'][0]['changes'][0]['value']['contacts'][0]['wa_id']
+    except KeyError:
+        customer_phone = "empty"
+
+    if customer_phone == "empty":
+        try:
+            customer_phone = payload['entry'][0]['changes'][0]['value']['messages'][0]['from']
+        except KeyError:
+            customer_phone = "empty"
+
+    if customer_phone != "empty":
+        user_input = payload['entry'][0]['changes'][0]['value']['messages'][0]['text']['body']
+        logger.info(f"WhatsApp Webhook event received at {datetime.now()}: {payload}")
+        result = await get_call_sid(business_phone, customer_phone)
+        call_sid = result["call_sid"]
+        conversation = ConversationManager(call_sid, business_phone, customer_phone)
+        await conversation.initialize()
+        ai_response = await conversation.handle_user_input(user_input)
+        phone_number_id = "1032272329966741"
+        await send_whatsapp_message(phone_number_id, customer_phone, ai_response)
     # IMPORTANT: Always ack fast
     return PlainTextResponse(content="EVENT_RECEIVED", status_code=200)
         # IMPORTANT: Always ack fast
+
+async def get_call_sid(business_phone: str, customer_phone: str) -> dict:
+    url = "http://127.0.0.1:5000/api/whatsapp/get_call_sid"
+    payload = {
+        "business_phone": business_phone,
+        "customer_phone": customer_phone
+    }
+    async with httpx.AsyncClient() as client:
+        response = await client.post(url, json=payload)
+        response.raise_for_status()
+        return response.json()
+
+
+async def send_whatsapp_message(phone_number_id: str, to: str, message: str) -> dict:
+    url = f"https://graph.facebook.com/v22.0/{phone_number_id}/messages"
+
+    headers = {
+        "Authorization": f"Bearer {os.getenv('WHATSAPP_ACCESS_TOKEN','EAAXduQwjoZCwBQyQnxdxhpcf8gZAinqYsnnGpNmQqPeylMsKSlYsoIWXCsCkDxTWqgIiuX0qC5PvJdOp0U81jTVptSsDFUX23DHtyo43iDoKFFge5TsOjOoyM21ObgrLjHdmm4mg3HrGsqJS3oz8RZCmnh1k8xEZA2JvSnVadLXYOgOZAAFrs59xkT4yZAi3T0fCWeLMbB2REFakTY1xIqDS3cI53xkdpqAjWqZBoXwzfSYC0TGZBkNh1TPnClQqURC6gZCMr4yXaq0cbewvzAreZC7J9ZAPqMZD')}",
+        "Content-Type": "application/json"
+    }
+
+    payload = {
+        "messaging_product": "whatsapp",
+        "to": to,
+        "type": "text",
+        "text": {
+            "body": message
+        }
+    }
+
+    async with httpx.AsyncClient() as client:
+        response = await client.post(url, json=payload, headers=headers)
+        response.raise_for_status()
+        return response.json()
 
 if __name__ == "__main__":
     import uvicorn
