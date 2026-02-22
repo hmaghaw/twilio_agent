@@ -53,7 +53,9 @@ class ConversationManager():
         self.mcp_url = "https://mcp.polydial.com/mcp"
         self.mcp_session_id = None  # Will be set during initialize
         self.mcp_tools = []
-        self.call_sid = call_sid
+
+
+
         self.business_phone = business_phone
         self.customer_phone = customer_phone
         self.supported_languages = ["ar", "en", "fr", "zh"]
@@ -68,10 +70,16 @@ class ConversationManager():
         self.headers = {"Content-Type": "application/json"}
         if auth_token:
             self.headers["Authorization"] = f"Bearer {auth_token}"
-            
+
+        if call_sid=='whatsapp':
+            res = self.get_whatsapp_call_sid(business_phone, customer_phone)
+            self.call_sid = res['call_sid']
+        else:
+            self.call_sid = call_sid
+
         # Initialize RedisCallManager
         self.redis = RedisCallManager(
-            call_sid=call_sid,
+            call_sid=self.call_sid,
             business_phone=business_phone,
             customer_phone=customer_phone
         )
@@ -113,13 +121,13 @@ class ConversationManager():
         self.call_messages = self.redis.get_call_conversation()
         if not self.call_messages:
             if self.business_type == "restaurant":
-                self.prompt_class = RestaurantPrompt(call_sid, self.call_meta)
+                self.prompt_class = RestaurantPrompt(self.call_sid, self.call_meta)
             elif self.business_type == "general":
-                self.prompt_class = GeneralPrompt(call_sid, self.call_meta, self.enriched_functions)
+                self.prompt_class = GeneralPrompt(self.call_sid, self.call_meta, self.enriched_functions)
             elif self.business_type == "car_rental":
-                self.prompt_class = CarRentalPrompt(call_sid, self.call_meta)
+                self.prompt_class = CarRentalPrompt(self.call_sid, self.call_meta)
             elif self.business_type == "muslim_will":
-                self.prompt_class = MuslimWillPrompt(call_sid, self.call_meta)
+                self.prompt_class = MuslimWillPrompt(self.call_sid, self.call_meta)
             self.system_prompt = self.prompt_class.prepare_system_prompt()
             self.hints = self.prompt_class.prepare_hints()
 
@@ -131,6 +139,22 @@ class ConversationManager():
             self.system_prompt = self.redis.get_value(f"{self.call_sid}-system_prompt")
             self.hints = self.redis.get_value(f"{self.call_sid}-hints")
             pass
+
+    def get_whatsapp_call_sid(self, business_phone: str, customer_phone: str) -> dict:
+        url = f"{API_BASE_URL}/api/whatsapp/get_call_sid"
+        payload = {
+            "business_phone": business_phone,
+            "customer_phone": customer_phone
+        }
+        try:
+            response = httpx.post(url, json=payload, headers=self.headers, timeout=30.0)
+            response.raise_for_status()
+            return response.json()
+        except httpx.HTTPError as e:
+            logger.error(f"Error retrieving WhatsApp CallSID: {str(e)}")
+            return {"status": "error", "message": f"Failed to retrieve WhatsApp CallSID: {str(e)}"}
+
+
 
     def get_messages_with_new(self, user_input: str):
         """
