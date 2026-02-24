@@ -4,10 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="First conversation on WhatsApp">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Whatsapp modification">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ngrok/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/ngrok/docker-compose.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
     </list>
@@ -53,89 +51,89 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Docker.docker-compose.yml.app: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.db: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.ngrok: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.redis: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.redis_ui: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.redisinsight: Compose Deployment.executor": "Run",
-    "Docker.docker-compose.yml.twilio_voice: Compose Deployment.executor": "Run",
-    "Docker.ngrok.ngrok: Compose Deployment.executor": "Run",
-    "Docker.ngrok: Compose Deployment (1).executor": "Run",
-    "Docker.ngrok: Compose Deployment.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python tests.Python tests in RPC.py.executor": "Run",
-    "Python tests.Python tests in audio_diagnostic.py.executor": "Run",
-    "Python tests.Python tests in comprehensive_audio.py.executor": "Run",
-    "Python tests.Python tests in debug_elevenlabs_stt.py.executor": "Run",
-    "Python tests.Python tests in dummy_mcp.py.executor": "Debug",
-    "Python tests.Python tests in test_businesses.py.executor": "Run",
-    "Python tests.Python tests in test_jsonrpc.py.executor": "Run",
-    "Python tests.Python tests in test_stt.py.executor": "Run",
-    "Python tests.Python tests in tune_interruption.py.executor": "Run",
-    "Python.ai_time_tool.executor": "Run",
-    "Python.api_demo.executor": "Debug",
-    "Python.api_tools.executor": "Run",
-    "Python.app.executor": "Run",
-    "Python.audio_simulator - generate.executor": "Run",
-    "Python.audio_simulator.executor": "Run",
-    "Python.chat_cli.executor": "Debug",
-    "Python.chat_voice (1).executor": "Run",
-    "Python.chat_voice.executor": "Run",
-    "Python.comprehensive_audio.executor": "Run",
-    "Python.conversation_manager (1).executor": "Debug",
-    "Python.conversation_manager.executor": "Debug",
-    "Python.covert_from_wav_to_mp3.executor": "Run",
-    "Python.create_english_sample.executor": "Run",
-    "Python.create_env_file.executor": "Run",
-    "Python.demo_api_workflow.executor": "Debug",
-    "Python.dummy (1).executor": "Run",
-    "Python.dummy.executor": "Run",
-    "Python.dummy_mcp.executor": "Run",
-    "Python.dummy_with_conversation_manager.executor": "Debug",
-    "Python.dummy_with_mcp.executor": "Run",
-    "Python.gemini_cli_standalone (1).executor": "Debug",
-    "Python.gemini_cli_standalone.executor": "Debug",
-    "Python.hany_stt.executor": "Run",
-    "Python.main (1).executor": "Run",
-    "Python.main.executor": "Debug",
-    "Python.phone_call_simulator (1).executor": "Run",
-    "Python.phone_call_simulator (2).executor": "Run",
-    "Python.phone_call_stt.executor": "Run",
-    "Python.stt_factory.executor": "Run",
-    "Python.test_businesses.executor": "Run",
-    "Python.text_to_speach.executor": "Run",
-    "Python.try_tts.executor": "Run",
-    "Python.tts_generator.executor": "Debug",
-    "Python.twilio_voice_bot (1).executor": "Debug",
-    "Python.twilio_voice_bot.executor": "Run",
-    "Python.utility (1).executor": "Run",
-    "Python.websocket_server.executor": "Debug",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "WebServerToolWindowPanel.toolwindow.highlight.mappings": "true",
-    "WebServerToolWindowPanel.toolwindow.highlight.symlinks": "true",
-    "WebServerToolWindowPanel.toolwindow.show.date": "false",
-    "WebServerToolWindowPanel.toolwindow.show.permissions": "false",
-    "WebServerToolWindowPanel.toolwindow.show.size": "false",
-    "last_opened_file_path": "C:/Users/HanyE/PycharmProjects/windsurf-01/twilio_voice",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Docker.docker-compose.yml.app: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.db: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.ngrok: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.redis: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.redis_ui: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.redisinsight: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.docker-compose.yml.twilio_voice: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.ngrok.ngrok: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Docker.ngrok: Compose Deployment (1).executor&quot;: &quot;Run&quot;,
+    &quot;Docker.ngrok: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python tests.Python tests in RPC.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in audio_diagnostic.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in comprehensive_audio.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in debug_elevenlabs_stt.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in dummy_mcp.py.executor&quot;: &quot;Debug&quot;,
+    &quot;Python tests.Python tests in test_businesses.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in test_jsonrpc.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in test_stt.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in tune_interruption.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ai_time_tool.executor&quot;: &quot;Run&quot;,
+    &quot;Python.api_demo.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.api_tools.executor&quot;: &quot;Run&quot;,
+    &quot;Python.app.executor&quot;: &quot;Run&quot;,
+    &quot;Python.audio_simulator - generate.executor&quot;: &quot;Run&quot;,
+    &quot;Python.audio_simulator.executor&quot;: &quot;Run&quot;,
+    &quot;Python.chat_cli.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.chat_voice (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.chat_voice.executor&quot;: &quot;Run&quot;,
+    &quot;Python.comprehensive_audio.executor&quot;: &quot;Run&quot;,
+    &quot;Python.conversation_manager (1).executor&quot;: &quot;Debug&quot;,
+    &quot;Python.conversation_manager.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.covert_from_wav_to_mp3.executor&quot;: &quot;Run&quot;,
+    &quot;Python.create_english_sample.executor&quot;: &quot;Run&quot;,
+    &quot;Python.create_env_file.executor&quot;: &quot;Run&quot;,
+    &quot;Python.demo_api_workflow.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.dummy (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.dummy.executor&quot;: &quot;Run&quot;,
+    &quot;Python.dummy_mcp.executor&quot;: &quot;Run&quot;,
+    &quot;Python.dummy_with_conversation_manager.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.dummy_with_mcp.executor&quot;: &quot;Run&quot;,
+    &quot;Python.gemini_cli_standalone (1).executor&quot;: &quot;Debug&quot;,
+    &quot;Python.gemini_cli_standalone.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.hany_stt.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.main.executor&quot;: &quot;Run&quot;,
+    &quot;Python.phone_call_simulator (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.phone_call_simulator (2).executor&quot;: &quot;Run&quot;,
+    &quot;Python.phone_call_stt.executor&quot;: &quot;Run&quot;,
+    &quot;Python.stt_factory.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_businesses.executor&quot;: &quot;Run&quot;,
+    &quot;Python.text_to_speach.executor&quot;: &quot;Run&quot;,
+    &quot;Python.try_tts.executor&quot;: &quot;Run&quot;,
+    &quot;Python.tts_generator.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.twilio_voice_bot (1).executor&quot;: &quot;Debug&quot;,
+    &quot;Python.twilio_voice_bot.executor&quot;: &quot;Run&quot;,
+    &quot;Python.utility (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.websocket_server.executor&quot;: &quot;Debug&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.highlight.mappings&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.highlight.symlinks&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.date&quot;: &quot;false&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.permissions&quot;: &quot;false&quot;,
+    &quot;WebServerToolWindowPanel.toolwindow.show.size&quot;: &quot;false&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/HanyE/PycharmProjects/windsurf-01/twilio_voice&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   },
-  "keyToStringList": {
-    "DatabaseDriversLRU": [
-      "mysql",
-      "mysql_aurora"
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;mysql&quot;,
+      &quot;mysql_aurora&quot;
     ]
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\twilio_voice" />
@@ -152,7 +150,7 @@
       <recent name="C:\Users\HanyE\PycharmProjects\windsurf-01\speach_to_text" />
     </key>
   </component>
-  <component name="RunManager" selected="Docker.ngrok: Compose Deployment">
+  <component name="RunManager" selected="Python.chat_cli">
     <configuration default="true" type="docker-deploy" factoryName="docker-compose.yml" temporary="true">
       <deployment type="docker-compose.yml">
         <settings />
@@ -306,6 +304,7 @@
     </configuration>
     <list>
       <item itemvalue="Docker.ngrok: Compose Deployment" />
+      <item itemvalue="Python.chat_voice" />
       <item itemvalue="Python.dummy" />
       <item itemvalue="Python.text_to_speach" />
       <item itemvalue="Python.chat_cli" />
@@ -314,9 +313,9 @@
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Docker.ngrok: Compose Deployment" />
-        <item itemvalue="Python.main" />
         <item itemvalue="Python.chat_cli" />
+        <item itemvalue="Python.main" />
+        <item itemvalue="Docker.ngrok: Compose Deployment" />
         <item itemvalue="Python.dummy" />
         <item itemvalue="Python.text_to_speach" />
       </list>
@@ -415,15 +414,8 @@
       <workItem from="1770983448715" duration="7303000" />
       <workItem from="1771179319213" duration="725000" />
       <workItem from="1771180925837" duration="23729000" />
-      <workItem from="1771485961223" duration="32545000" />
-    </task>
-    <task id="LOCAL-00287" summary="Adding performance statistics">
-      <option name="closed" value="true" />
-      <created>1765659895893</created>
-      <option name="number" value="00287" />
-      <option name="presentableId" value="LOCAL-00287" />
-      <option name="project" value="LOCAL" />
-      <updated>1765659895893</updated>
+      <workItem from="1771485961223" duration="35078000" />
+      <workItem from="1771851979734" duration="3285000" />
     </task>
     <task id="LOCAL-00288" summary="Gemini Started to work">
       <option name="closed" value="true" />
@@ -809,7 +801,15 @@
       <option name="project" value="LOCAL" />
       <updated>1771581668485</updated>
     </task>
-    <option name="localTasksCounter" value="336" />
+    <task id="LOCAL-00336" summary="Whatsapp modification">
+      <option name="closed" value="true" />
+      <created>1771758306405</created>
+      <option name="number" value="00336" />
+      <option name="presentableId" value="LOCAL-00336" />
+      <option name="project" value="LOCAL" />
+      <updated>1771758306405</updated>
+    </task>
+    <option name="localTasksCounter" value="337" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -827,7 +827,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Adjust the create env file" />
     <MESSAGE value="check" />
     <MESSAGE value="update requirements" />
     <MESSAGE value="Fix Muslim will prompt and the create env" />
@@ -852,7 +851,8 @@
     <MESSAGE value="Little fix" />
     <MESSAGE value="Introduce whatsapp webhook" />
     <MESSAGE value="First conversation on WhatsApp" />
-    <option name="LAST_COMMIT_MESSAGE" value="First conversation on WhatsApp" />
+    <MESSAGE value="Whatsapp modification" />
+    <option name="LAST_COMMIT_MESSAGE" value="Whatsapp modification" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -1222,6 +1222,26 @@
           <line>35</line>
           <option name="timeStamp" value="867" />
         </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/twilio_voice/chat_cli.py</url>
+          <line>17</line>
+          <option name="timeStamp" value="868" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>51</line>
+          <option name="timeStamp" value="869" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>109</line>
+          <option name="timeStamp" value="870" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>108</line>
+          <option name="timeStamp" value="871" />
+        </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
         <breakpoint type="python-exception">
@@ -1255,7 +1275,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot.coverage" NAME="twilio_voice_bot Coverage Results" MODIFIED="1749403839416" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$froms3.coverage" NAME="froms3 Coverage Results" MODIFIED="1764004889344" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
     <SUITE FILE_PATH="coverage/windsurf_01$phone_call_stt.coverage" NAME="phone_call_stt Coverage Results" MODIFIED="1765315059603" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_classes" />
-    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1771664615912" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1771905521506" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$dummy_mcp.coverage" NAME="dummy_mcp Coverage Results" MODIFIED="1765034657240" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$chat_voice__1_.coverage" NAME="chat_voice (1) Coverage Results" MODIFIED="1765470867357" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$websocket_server.coverage" NAME="websocket_server Coverage Results" MODIFIED="1753562500023" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/lang_detect_websocket" />
@@ -1296,7 +1316,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$gemini_cli_standalone__1_.coverage" NAME="gemini_cli_standalone (1) Coverage Results" MODIFIED="1766239082071" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/gemini" />
     <SUITE FILE_PATH="coverage/windsurf_01$transb.coverage" NAME="transb Coverage Results" MODIFIED="1764000109681" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$main.coverage" NAME="main Coverage Results" MODIFIED="1771665924240" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$main.coverage" NAME="main Coverage Results" MODIFIED="1771853069315" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot__1_.coverage" NAME="twilio_voice_bot (1) Coverage Results" MODIFIED="1749704639161" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$api_tools.coverage" NAME="api_tools Coverage Results" MODIFIED="1749676731588" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$create_env_file.coverage" NAME="create_env_file Coverage Results" MODIFIED="1765296512401" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />

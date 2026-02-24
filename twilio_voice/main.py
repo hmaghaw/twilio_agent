@@ -1256,7 +1256,7 @@ async def whatsapp_webhook(request: Request):
     return PlainTextResponse(content="EVENT_RECEIVED", status_code=200)
         # IMPORTANT: Always ack fast
 
-async def send_whatsapp_message(phone_number_id: str, to: str, message: str) -> dict:
+async def send_whatsapp_message(phone_number_id: str, customer_phone: str, message: str) -> dict:
     url = f"https://graph.facebook.com/v22.0/{phone_number_id}/messages"
 
     headers = {
@@ -1266,7 +1266,7 @@ async def send_whatsapp_message(phone_number_id: str, to: str, message: str) -> 
 
     payload = {
         "messaging_product": "whatsapp",
-        "to": to,
+        "to": customer_phone,
         "type": "text",
         "text": {
             "body": message
