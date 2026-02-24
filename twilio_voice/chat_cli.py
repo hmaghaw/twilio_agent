@@ -30,8 +30,8 @@ async def run():
         #business_phone = "+17055355550" # Masrawy
         #business_phone = "+13433144448" # Gohar Car Rental
         #customer_phone = "+16476248506"
-        #customer_phone = "+16478724666"
-        customer_phone = "+16476248506"
+        customer_phone = "+1647872666"
+        #customer_phone = "+16476248506"
 
     conversation = ConversationManager(call_sid, business_phone, customer_phone)
     await conversation.initialize()

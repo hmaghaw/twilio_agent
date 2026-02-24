@@ -230,7 +230,7 @@ $7 Membership subscription (optional)
 
     def show_customer_status(self):
         result = "# CUSTOMER STATUS"
-        res = self.get_customer_status(self.customer_id)
+        res = self.get_customer_status(self.customer_phone)
         if 'customer_status' in res:
             result += f"""
         ## CURRENT STATUS: {res['customer_status']['current_status']}
@@ -280,10 +280,10 @@ $7 Membership subscription (optional)
 
         return result
 
-    def get_customer_status(self, customer_id: str) -> dict:
+    def get_customer_status(self, customer_phone: str) -> dict:
         url = f"{API_BASE_URL}/api/muslimwill/get_customer_status"
         payload = {
-            "customer_id": customer_id
+            "customer_phone": customer_phone
         }
         try:
             response = httpx.post(url, json=payload, headers=self.headers, timeout=30.0)
