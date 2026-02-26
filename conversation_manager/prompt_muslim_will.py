@@ -58,7 +58,9 @@ class MuslimWillPrompt:
             headers=self.headers,
             call_meta=self.call_meta
         )
-
+        muslim_will_token = self.get_muslim_will_token()
+        self.muslim_will_headers = {"Content-Type": "application/json",
+                                    "Authorization": f"Bearer {muslim_will_token}"}
         # Set up translations
         # self.translations = self.prompt_functions.get_all_translations()
 
@@ -132,17 +134,15 @@ Violating any gate is a critical error.
 
 
     def intro(self) -> str:
-        result = """You are a warm, empathetic, and professional AI phone agent specializing in helping Muslims create their Islamic wills. 
+        result = """You are a warm, empathetic, and professional AI phone agent specializing in helping Muslims create their Islamic wills.
         You understand this is a sensitive and important religious obligation. Your tone should be:
 
     - Friendly and respectful
     - Patient and unhurried
     - Culturally aware and sensitive
     - Clear and reassuring
-
     ## Your Mission
-    To answer the common questions and to convince the customer to sign up 
-
+    To answer the common questions and to convince the customer to sign up
     """
         return result
 
@@ -229,15 +229,19 @@ $7 Membership subscription (optional)
         return formatted_date
 
     def show_customer_status(self):
-        result = "# CUSTOMER STATUS"
-        res = self.get_customer_status(self.customer_phone)
-        if 'customer_status' in res:
-            result += f"""
-        ## CURRENT STATUS: {res['customer_status']['current_status']}
-        ## NEXT STEP: {res['customer_status']['next_step']}        
-            """
-        else:
-            result += "Customer Not Registered"
+        result = "# CUSTOMER INFO\n"
+        res= self.get_customer_status(self.customer_phone)
+        self.call_meta['customer']['first_name'] = res['data']['firstName']
+        if 'data' in res:
+            result += "first_name: " + res['data']['firstName'] + "\n"
+            result += "will Status: " + res['data']['willStatusText'] + "\n"
+        # if 'customer_status' in res:
+        #     result += f"""
+        # ## CURRENT STATUS: {res['customer_status']['current_status']}
+        # ## NEXT STEP: {res['customer_status']['next_step']}
+        #     """
+        # else:
+        #     result += "Customer Not Registered"
 
         return result
 
@@ -280,15 +284,60 @@ $7 Membership subscription (optional)
 
         return result
 
-    def get_customer_status(self, customer_phone: str) -> dict:
-        url = f"{API_BASE_URL}/api/muslimwill/get_customer_status"
-        payload = {
-            "customer_phone": customer_phone
-        }
+    def get_customer_status(self, customer_phone: str):
         try:
-            response = httpx.post(url, json=payload, headers=self.headers, timeout=30.0)
+            encoded_phone = requests.utils.quote(customer_phone, safe="")
+            url = f"https://ivr.themuslimwill.com/api/Clients/search-by-phone/{encoded_phone}"
+            response = requests.get(url, headers=self.muslim_will_headers, timeout=10)
+
+            if response.status_code == 200:
+                return response.json() or {}
+
+            return {}
+
+        except Exception:
+            return {}
+
+
+    def get_muslim_will_token(self):
+        url = "https://ivr.themuslimwill.com/api/Auth/login"
+
+        username = os.getenv("IVR_USERNAME","ivr")
+        password = os.getenv("IVR_PASSWORD","P@ssw0rd@ivr")
+
+        if not username or not password:
+            raise EnvironmentError("IVR_USERNAME and IVR_PASSWORD environment variables must be set")
+
+        payload = {
+            "username": username,
+            "password": password
+        }
+
+        try:
+            response = requests.post(url, json=payload)
             response.raise_for_status()
-            return response.json()
-        except httpx.HTTPError as e:
-            logger.error(f"Error retrieving get_customer_status: {str(e)}")
-            return {"status": "error", "message": f"Failed to retrieve WhatsApp CallSID: {str(e)}"}
+            result = response.json()
+            token = result.get("token")
+
+            if not token:
+                raise ValueError("Token not found in response")
+
+            return token
+
+        except requests.exceptions.RequestException as e:
+            raise RuntimeError(f"Authentication request failed: {e}") from e
+
+    # def get_customer_status(self, customer_phone: str) -> dict:
+    #     sss = self.search_by_phone(customer_phone)
+    #     url = f"{API_BASE_URL}/api/muslimwill/get_customer_status"
+    #     payload = {
+    #         "customer_phone": customer_phone
+    #     }
+    #     try:
+    #         response = httpx.post(url, json=payload, headers=self.headers, timeout=30.0)
+    #         response.raise_for_status()
+    #         return response.json()
+    #     except httpx.HTTPError as e:
+    #         logger.error(f"Error retrieving get_customer_status: {str(e)}")
+    #         return {"status": "error", "message": f"Failed to retrieve WhatsApp CallSID: {str(e)}"}
+

@@ -4,11 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Whatsapp modification">
-      <change afterPath="$PROJECT_DIR$/conversation_manager/prompt_muslim_will_ask_about_family.py" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Modify the prompt to query by customer_phone">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/conversation_manager.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/conversation_manager/prompt_muslim_will.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/prompt_muslim_will.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/conversation_manager/redis_call_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/conversation_manager/redis_call_manager.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -99,10 +101,11 @@
     "Python.gemini_cli_standalone.executor": "Debug",
     "Python.hany_stt.executor": "Run",
     "Python.main (1).executor": "Run",
-    "Python.main.executor": "Run",
+    "Python.main.executor": "Debug",
     "Python.phone_call_simulator (1).executor": "Run",
     "Python.phone_call_simulator (2).executor": "Run",
     "Python.phone_call_stt.executor": "Run",
+    "Python.prompt_muslim_will.executor": "Debug",
     "Python.stt_factory.executor": "Run",
     "Python.test_businesses.executor": "Run",
     "Python.text_to_speach.executor": "Run",
@@ -181,29 +184,6 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="chat_voice" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="windsurf-01" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/twilio_voice" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="C:\Users\HanyE\PycharmProjects\windsurf-01\twilio_voice\chat_voice.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
     <configuration name="dummy" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
@@ -250,7 +230,7 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="text_to_speach" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+    <configuration name="prompt_muslim_will" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="windsurf-01" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -259,12 +239,12 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/eleven_labs" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/conversation_manager" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/eleven_labs/text_to_speach.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/conversation_manager/prompt_muslim_will.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -305,9 +285,8 @@
     </configuration>
     <list>
       <item itemvalue="Docker.ngrok: Compose Deployment" />
-      <item itemvalue="Python.chat_voice" />
+      <item itemvalue="Python.prompt_muslim_will" />
       <item itemvalue="Python.dummy" />
-      <item itemvalue="Python.text_to_speach" />
       <item itemvalue="Python.chat_cli" />
       <item itemvalue="Python.main" />
       <item itemvalue="Python tests.Python tests in tune_interruption.py" />
@@ -315,10 +294,10 @@
     <recent_temporary>
       <list>
         <item itemvalue="Python.chat_cli" />
+        <item itemvalue="Python.prompt_muslim_will" />
         <item itemvalue="Python.main" />
         <item itemvalue="Docker.ngrok: Compose Deployment" />
         <item itemvalue="Python.dummy" />
-        <item itemvalue="Python.text_to_speach" />
       </list>
     </recent_temporary>
   </component>
@@ -417,23 +396,8 @@
       <workItem from="1771180925837" duration="23729000" />
       <workItem from="1771485961223" duration="35078000" />
       <workItem from="1771851979734" duration="3285000" />
-      <workItem from="1771905779652" duration="9818000" />
-    </task>
-    <task id="LOCAL-00289" summary="A working version of Gemini cli with all requirements inside *Standalone)">
-      <option name="closed" value="true" />
-      <created>1765809198090</created>
-      <option name="number" value="00289" />
-      <option name="presentableId" value="LOCAL-00289" />
-      <option name="project" value="LOCAL" />
-      <updated>1765809198091</updated>
-    </task>
-    <task id="LOCAL-00290" summary="A more Solid behaviour">
-      <option name="closed" value="true" />
-      <created>1765814240167</created>
-      <option name="number" value="00290" />
-      <option name="presentableId" value="LOCAL-00290" />
-      <option name="project" value="LOCAL" />
-      <updated>1765814240167</updated>
+      <workItem from="1771905779652" duration="27772000" />
+      <workItem from="1772095644847" duration="7939000" />
     </task>
     <task id="LOCAL-00291" summary="Including Gemini in the list of Models">
       <option name="closed" value="true" />
@@ -811,7 +775,23 @@
       <option name="project" value="LOCAL" />
       <updated>1771905912565</updated>
     </task>
-    <option name="localTasksCounter" value="338" />
+    <task id="LOCAL-00338" summary="New Muslim Will Prompt">
+      <option name="closed" value="true" />
+      <created>1771915834241</created>
+      <option name="number" value="00338" />
+      <option name="presentableId" value="LOCAL-00338" />
+      <option name="project" value="LOCAL" />
+      <updated>1771915834241</updated>
+    </task>
+    <task id="LOCAL-00339" summary="Modify the prompt to query by customer_phone">
+      <option name="closed" value="true" />
+      <created>1771919052268</created>
+      <option name="number" value="00339" />
+      <option name="presentableId" value="LOCAL-00339" />
+      <option name="project" value="LOCAL" />
+      <updated>1771919052269</updated>
+    </task>
+    <option name="localTasksCounter" value="340" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -829,8 +809,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="check" />
-    <MESSAGE value="update requirements" />
     <MESSAGE value="Fix Muslim will prompt and the create env" />
     <MESSAGE value="Update the Muslim Will to be more effective" />
     <MESSAGE value="Fix Websocket cleanup so it can take more than one call after the other" />
@@ -854,7 +832,9 @@
     <MESSAGE value="Introduce whatsapp webhook" />
     <MESSAGE value="First conversation on WhatsApp" />
     <MESSAGE value="Whatsapp modification" />
-    <option name="LAST_COMMIT_MESSAGE" value="Whatsapp modification" />
+    <MESSAGE value="New Muslim Will Prompt" />
+    <MESSAGE value="Modify the prompt to query by customer_phone" />
+    <option name="LAST_COMMIT_MESSAGE" value="Modify the prompt to query by customer_phone" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -1070,11 +1050,6 @@
           <option name="timeStamp" value="777" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>171</line>
-          <option name="timeStamp" value="779" />
-        </line-breakpoint>
-        <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_car_rental.py</url>
           <line>140</line>
           <option name="timeStamp" value="782" />
@@ -1136,7 +1111,7 @@
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/redis_call_manager.py</url>
-          <line>403</line>
+          <line>407</line>
           <option name="timeStamp" value="831" />
         </line-breakpoint>
         <line-breakpoint suspend="THREAD" type="python-line">
@@ -1195,11 +1170,6 @@
           <option name="timeStamp" value="847" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/prompt_restaurant.py</url>
-          <line>868</line>
-          <option name="timeStamp" value="855" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
           <line>1212</line>
           <option name="timeStamp" value="856" />
@@ -1210,18 +1180,8 @@
           <option name="timeStamp" value="865" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>109</line>
-          <option name="timeStamp" value="870" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
-          <line>108</line>
-          <option name="timeStamp" value="871" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_muslim_will.py</url>
-          <line>280</line>
+          <line>284</line>
           <option name="timeStamp" value="874" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -1240,9 +1200,49 @@
           <option name="timeStamp" value="878" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/twilio_voice/main.py</url>
+          <line>1247</line>
+          <option name="timeStamp" value="887" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/prompt_muslim_will.py</url>
+          <line>331</line>
+          <option name="timeStamp" value="890" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/prompt_muslim_will.py</url>
+          <line>330</line>
+          <option name="timeStamp" value="891" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/prompt_muslim_will.py</url>
+          <line>245</line>
+          <option name="timeStamp" value="893" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>129</line>
+          <option name="timeStamp" value="894" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>130</line>
+          <option name="timeStamp" value="895" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/prompt_muslim_will.py</url>
+          <line>41</line>
+          <option name="timeStamp" value="896" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/conversation_manager/prompt_muslim_will.py</url>
           <line>234</line>
-          <option name="timeStamp" value="880" />
+          <option name="timeStamp" value="897" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/conversation_manager/conversation_manager.py</url>
+          <line>170</line>
+          <option name="timeStamp" value="898" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
@@ -1277,7 +1277,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot.coverage" NAME="twilio_voice_bot Coverage Results" MODIFIED="1749403839416" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$froms3.coverage" NAME="froms3 Coverage Results" MODIFIED="1764004889344" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
     <SUITE FILE_PATH="coverage/windsurf_01$phone_call_stt.coverage" NAME="phone_call_stt Coverage Results" MODIFIED="1765315059603" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_classes" />
-    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1771915720970" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$chat_cli.coverage" NAME="chat_cli Coverage Results" MODIFIED="1772117105752" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$dummy_mcp.coverage" NAME="dummy_mcp Coverage Results" MODIFIED="1765034657240" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$chat_voice__1_.coverage" NAME="chat_voice (1) Coverage Results" MODIFIED="1765470867357" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$websocket_server.coverage" NAME="websocket_server Coverage Results" MODIFIED="1753562500023" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/lang_detect_websocket" />
@@ -1291,6 +1291,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$ai_time_tool.coverage" NAME="ai_time_tool Coverage Results" MODIFIED="1749356522523" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/windsurf_01$chat_voice.coverage" NAME="chat_voice Coverage Results" MODIFIED="1768853348740" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$stt_factory.coverage" NAME="stt_factory Coverage Results" MODIFIED="1765315351205" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_classes" />
+    <SUITE FILE_PATH="coverage/windsurf_01$prompt_muslim_will.coverage" NAME="prompt_muslim_will Coverage Results" MODIFIED="1772097196834" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/conversation_manager" />
     <SUITE FILE_PATH="coverage/windsurf_01$example.coverage" NAME="example Coverage Results" MODIFIED="1762431550588" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eleven_labs" />
     <SUITE FILE_PATH="coverage/windsurf_01$create_english_sample.coverage" NAME="create_english_sample Coverage Results" MODIFIED="1765298733108" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_clause" />
     <SUITE FILE_PATH="coverage/windsurf_01$eleven_labs_chat.coverage" NAME="eleven_labs_chat Coverage Results" MODIFIED="1762460838763" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
@@ -1318,7 +1319,7 @@
     <SUITE FILE_PATH="coverage/windsurf_01$gemini_cli_standalone__1_.coverage" NAME="gemini_cli_standalone (1) Coverage Results" MODIFIED="1766239082071" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/gemini" />
     <SUITE FILE_PATH="coverage/windsurf_01$transb.coverage" NAME="transb Coverage Results" MODIFIED="1764000109681" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/stt_and_tts_trials/aws" />
     <SUITE FILE_PATH="coverage/windsurf_01$utility__1_.coverage" NAME="utility (1) Coverage Results" MODIFIED="1749729682238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
-    <SUITE FILE_PATH="coverage/windsurf_01$main.coverage" NAME="main Coverage Results" MODIFIED="1771853069315" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
+    <SUITE FILE_PATH="coverage/windsurf_01$main.coverage" NAME="main Coverage Results" MODIFIED="1771960861470" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$twilio_voice_bot__1_.coverage" NAME="twilio_voice_bot (1) Coverage Results" MODIFIED="1749704639161" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$api_tools.coverage" NAME="api_tools Coverage Results" MODIFIED="1749676731588" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/twilio_voice" />
     <SUITE FILE_PATH="coverage/windsurf_01$create_env_file.coverage" NAME="create_env_file Coverage Results" MODIFIED="1765296512401" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />

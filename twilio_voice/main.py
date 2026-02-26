@@ -1256,11 +1256,14 @@ async def whatsapp_webhook(request: Request):
     return PlainTextResponse(content="EVENT_RECEIVED", status_code=200)
         # IMPORTANT: Always ack fast
 
-async def send_whatsapp_message(phone_number_id: str, customer_phone: str, message: str) -> dict:
+async def send_whatsapp_message(business_info, customer_phone: str, message: str) -> dict:
+    phone_number_id = business_info['phone_number_id']
+    whatsapp_access_token = business_info['access_token']
+
     url = f"https://graph.facebook.com/v22.0/{phone_number_id}/messages"
 
     headers = {
-        "Authorization": f"Bearer {os.getenv('WHATSAPP_ACCESS_TOKEN','')}",
+        "Authorization": f"Bearer {whatsapp_access_token}",
         "Content-Type": "application/json"
     }
 

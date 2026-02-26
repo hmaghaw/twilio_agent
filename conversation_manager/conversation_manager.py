@@ -168,7 +168,7 @@ class ConversationManager():
         })
 
     def first_message(self):
-        first_name = self.call_meta['customer']['first_name']
+        first_name = self.prompt_class.call_meta['customer']['first_name']
         business_name = self.call_meta['business']['business_name']
         if first_name =="Guest":
             first_name = ""
