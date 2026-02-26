@@ -286,6 +286,10 @@ class RedisCallManager:
                 "business_address": business_data.get('address', ''),
                 "branch_phone_number": business_data.get('branch_phone_number', ''),
                 "timezone": business_data.get('timezone', ''),
+                "channel": business_data.get('channel', ''),
+                "phone_number_id": business_data.get('phone_number_id', ''),
+                "access_token": business_data.get('access_token', ''),
+                "waba_id": business_data.get('waba_id', '')
             },
             "services": services_data.get('services', []),
             "customer": {
