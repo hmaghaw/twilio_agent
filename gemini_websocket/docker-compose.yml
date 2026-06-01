@@ -1,0 +1,20 @@
+services:
+  gemini-websocket:
+    build: .
+    container_name: gemini-websocket
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - MCP_BASE_URL=${MCP_BASE_URL:-https://mcp.polydial.com}
+    env_file:
+      - .env
+    volumes:
+      - ./public:/app/public   # hot-reload widget HTML without rebuilding
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

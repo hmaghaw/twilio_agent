@@ -1,3 +1,4 @@
+
 # Appointment System API
 
 A RESTful API for managing businesses, services, customers, and appointments built with Flask and MySQL.

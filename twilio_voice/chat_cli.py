@@ -26,11 +26,12 @@ async def run():
         call_sid = f"hany_{random_string}"
         #call_sid = f"hany_123450001"
         #business_phone = "+13655999907" # Hany Car wash
-        business_phone = "+13434299992" # Muslim Will
-        #business_phone = "+17055355550" # Masrawy
+        #business_phone = "+13434299992" # Muslim Will
+        business_phone = "+17055355550" # Masrawy
         #business_phone = "+13433144448" # Gohar Car Rental
         #customer_phone = "+16476248506"
         customer_phone = "+1647872666"
+        customer_phone = "111"
         #customer_phone = "+16476248506"
 
     conversation = ConversationManager(call_sid, business_phone, customer_phone)

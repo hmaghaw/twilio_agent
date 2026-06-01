@@ -1209,11 +1209,14 @@ async def whatsapp_webhook(request: Request):
     Used during webhook setup with WhatsApp Business API
     """
     # Get verification parameters
+
     if request.method == 'GET':
         params = request.query_params
         hub_mode = params.get('hub.mode')
         hub_challenge = params.get('hub.challenge')
         hub_verify_token = params.get('hub.verify_token')
+
+
 
         # You should configure this token in your environment
         verify_token = os.getenv("WHATSAPP_VERIFY_TOKEN", "your_verify_token")
@@ -1229,6 +1232,9 @@ async def whatsapp_webhook(request: Request):
             )
 
     payload = await request.json()
+
+    logger.info(f"WhatsApp payload: {payload}")
+
     #message = payload['entry'][0]['changes'][0]['value']['messages'][0]['text']['body']
     business_phone = payload['entry'][0]['changes'][0]['value']['metadata']['display_phone_number']
     try:
@@ -1250,8 +1256,8 @@ async def whatsapp_webhook(request: Request):
         conversation = ConversationManager("whatsapp", business_phone, customer_phone)
         await conversation.initialize()
         ai_response = await conversation.handle_user_input(user_input)
-        phone_number_id = "1032272329966741"
-        await send_whatsapp_message(phone_number_id, customer_phone, ai_response)
+        #phone_number_id = "1032272329966741"
+        await send_whatsapp_message(conversation.call_meta['business'], customer_phone, ai_response)
     # IMPORTANT: Always ack fast
     return PlainTextResponse(content="EVENT_RECEIVED", status_code=200)
         # IMPORTANT: Always ack fast
