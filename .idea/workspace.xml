@@ -4,18 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Adjust it for Muslim Will">
-      <change afterPath="$PROJECT_DIR$/gemini_websocket/.dockerignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/gemini_websocket/Dockerfile" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/gemini_websocket/docker-compose.yml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/gemini_websocket/requirements.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/gemini_websocket/server.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/whatsapp.md" afterDir="false" />
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Add Gemini WebSocket">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ngrok/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/ngrok/docker-compose.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/chat_cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/chat_cli.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/twilio_voice/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/twilio_voice/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gemini_websocket/server.py" beforeDir="false" afterPath="$PROJECT_DIR$/gemini_websocket/server.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -420,15 +411,7 @@
       <workItem from="1778002445799" duration="941000" />
       <workItem from="1778245117664" duration="1060000" />
       <workItem from="1778271153178" duration="66000" />
-      <workItem from="1780059821647" duration="5077000" />
-    </task>
-    <task id="LOCAL-00292" summary="add the call_sid and business_phone and customer_phone in _execute_mcp_tool">
-      <option name="closed" value="true" />
-      <created>1765979938672</created>
-      <option name="number" value="00292" />
-      <option name="presentableId" value="LOCAL-00292" />
-      <option name="project" value="LOCAL" />
-      <updated>1765979938672</updated>
+      <workItem from="1780059821647" duration="10576000" />
     </task>
     <task id="LOCAL-00293" summary="move _execute_mcp_tool to multi_provider_ai_client.py to make it available easilt for the rest of the models">
       <option name="closed" value="true" />
@@ -814,7 +797,15 @@
       <option name="project" value="LOCAL" />
       <updated>1772117777672</updated>
     </task>
-    <option name="localTasksCounter" value="341" />
+    <task id="LOCAL-00341" summary="Add Gemini WebSocket">
+      <option name="closed" value="true" />
+      <created>1780304986200</created>
+      <option name="number" value="00341" />
+      <option name="presentableId" value="LOCAL-00341" />
+      <option name="project" value="LOCAL" />
+      <updated>1780304986201</updated>
+    </task>
+    <option name="localTasksCounter" value="342" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -832,7 +823,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Update the Muslim Will to be more effective" />
     <MESSAGE value="Fix Websocket cleanup so it can take more than one call after the other" />
     <MESSAGE value="eliminate of writing voice coming from twilio to file and save it in memory and work accordingly" />
     <MESSAGE value="For TTS from elevenlabs, get the correct format without conversion" />
@@ -857,7 +847,8 @@
     <MESSAGE value="New Muslim Will Prompt" />
     <MESSAGE value="Modify the prompt to query by customer_phone" />
     <MESSAGE value="Adjust it for Muslim Will" />
-    <option name="LAST_COMMIT_MESSAGE" value="Adjust it for Muslim Will" />
+    <MESSAGE value="Add Gemini WebSocket" />
+    <option name="LAST_COMMIT_MESSAGE" value="Add Gemini WebSocket" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

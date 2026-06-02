@@ -29,10 +29,11 @@ log = logging.getLogger(__name__)
 
 # ─── Config ───────────────────────────────────────────────────────────────────
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "YOUR_GEMINI_API_KEY")
-GEMINI_MODEL   = "models/gemini-2.0-flash-exp"
+log.warning(GEMINI_API_KEY)
+GEMINI_MODEL   = "models/gemini-3.1-flash-live-preview"
 GEMINI_WS_URL  = (
     "wss://generativelanguage.googleapis.com/ws/"
-    "google.ai.generativelanguage.v1alpha."
+    "google.ai.generativelanguage.v1beta."
     f"GenerativeService.BidiGenerateContent?key={GEMINI_API_KEY}"
 )
 
@@ -151,15 +152,17 @@ def build_gemini_setup() -> dict:
     setup: dict = {
         "setup": {
             "model": GEMINI_MODEL,
-            "generation_config": {
-                "response_modalities": ["AUDIO", "TEXT"],
-                "speech_config": {
-                    "voice_config": {
-                        "prebuilt_voice_config": {"voice_name": "Aoede"}
+            "generationConfig": {
+                # ❌ REMOVE THIS: "responseModalities": ["AUDIO", "TEXT"],
+                # ✅ CHANGE TO THIS:
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {
+                    "voiceConfig": {
+                        "prebuiltVoiceConfig": {"voiceName": "Aoede"}
                     }
                 },
             },
-            "system_instruction": {
+            "systemInstruction": {
                 "parts": [{"text": SYSTEM_PROMPT}]
             },
         }
@@ -306,8 +309,11 @@ async def websocket_proxy(client_ws: WebSocket):
 
                 elif t == "audio_chunk":
                     await send_to_gemini({
-                        "realtime_input": {
-                            "media_chunks": [{"mime_type": "audio/pcm;rate=16000", "data": msg["data"]}]
+                        "realtimeInput": {
+                            "audio": {
+                                "mimeType": "audio/pcm;rate=16000",
+                                "data": msg["data"]
+                            }
                         }
                     })
 
@@ -320,7 +326,7 @@ async def websocket_proxy(client_ws: WebSocket):
                     })
 
                 elif t == "end_of_speech":
-                    await send_to_gemini({"realtime_input": {"audio_stream_end": {}}})
+                    await send_to_gemini({"realtimeInput": {"audioStreamEnd": True}})
 
                 else:
                     log.warning(f"[{client_id}] Unknown message type: {t}")
