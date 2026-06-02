@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="Add Gemini WebSocket">
+    <list default="true" id="ef4fa04e-6e11-45ef-9b22-b17488002dbb" name="Changes" comment="It generally works with some voice glitches">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/gemini_websocket/server.py" beforeDir="false" afterPath="$PROJECT_DIR$/gemini_websocket/server.py" afterDir="false" />
     </list>
@@ -411,15 +411,7 @@
       <workItem from="1778002445799" duration="941000" />
       <workItem from="1778245117664" duration="1060000" />
       <workItem from="1778271153178" duration="66000" />
-      <workItem from="1780059821647" duration="10576000" />
-    </task>
-    <task id="LOCAL-00293" summary="move _execute_mcp_tool to multi_provider_ai_client.py to make it available easilt for the rest of the models">
-      <option name="closed" value="true" />
-      <created>1765980969571</created>
-      <option name="number" value="00293" />
-      <option name="presentableId" value="LOCAL-00293" />
-      <option name="project" value="LOCAL" />
-      <updated>1765980969571</updated>
+      <workItem from="1780059821647" duration="12272000" />
     </task>
     <task id="LOCAL-00294" summary="Make openAI and Gemini work on a common _execute_mcp_tool">
       <option name="closed" value="true" />
@@ -805,7 +797,15 @@
       <option name="project" value="LOCAL" />
       <updated>1780304986201</updated>
     </task>
-    <option name="localTasksCounter" value="342" />
+    <task id="LOCAL-00342" summary="It generally works with some voice glitches">
+      <option name="closed" value="true" />
+      <created>1780399598803</created>
+      <option name="number" value="00342" />
+      <option name="presentableId" value="LOCAL-00342" />
+      <option name="project" value="LOCAL" />
+      <updated>1780399598803</updated>
+    </task>
+    <option name="localTasksCounter" value="343" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -823,7 +823,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Fix Websocket cleanup so it can take more than one call after the other" />
     <MESSAGE value="eliminate of writing voice coming from twilio to file and save it in memory and work accordingly" />
     <MESSAGE value="For TTS from elevenlabs, get the correct format without conversion" />
     <MESSAGE value="Split the AI response into a statement that we use its time of speak to synthasize the rest" />
@@ -848,7 +847,8 @@
     <MESSAGE value="Modify the prompt to query by customer_phone" />
     <MESSAGE value="Adjust it for Muslim Will" />
     <MESSAGE value="Add Gemini WebSocket" />
-    <option name="LAST_COMMIT_MESSAGE" value="Add Gemini WebSocket" />
+    <MESSAGE value="It generally works with some voice glitches" />
+    <option name="LAST_COMMIT_MESSAGE" value="It generally works with some voice glitches" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

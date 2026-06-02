@@ -283,8 +283,8 @@ async def websocket_proxy(client_ws: WebSocket):
 
                     # Voice transcription
                     transcription = msg.get("serverContent", {}).get("inputTranscription")
-                    if transcription:
-                        await _safe_send(client_ws, {"type": "transcription", "text": transcription})
+                    if transcription and "text" in transcription:
+                        await _safe_send(client_ws, {"type": "transcription", "text": transcription["text"]})
 
         except websockets.exceptions.ConnectionClosed as e:
             log.warning(f"[{client_id}] Gemini WS closed: {e}")
