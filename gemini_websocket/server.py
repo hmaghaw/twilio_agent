@@ -18,6 +18,8 @@ import websockets
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from conversation_manager.conversation_manager import ConversationManager
+from conversation_manager.prompt_restaurant import RestaurantPrompt
 
 # ─── Logging ─────────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -27,8 +29,27 @@ logging.basicConfig(
 )
 log = logging.getLogger(__name__)
 
+
+
+# My PolyDial stuff
+def generate_call_sid(min_length=5, max_length=15):
+    length = random.randint(min_length, max_length)
+    characters = string.ascii_letters + string.digits
+    random_string =  ''.join(random.choices(characters, k=length))
+    return f"hany_{random_string}"
+
+# business_phone = "+17055355550"  # Masrawy
+# customer_phone = "+1647872666"
+
+business_phone = os.environ.get("BUSINESS_PHONE", "+17055355550")
+customer_phone_default = os.environ.get("CUSTOMER_PHONE", "+1647872666")
+
+# call_sid = generate_call_sid(min_length=10, max_length=10)
+# conversation = ConversationManager(call_sid, business_phone, customer_phone)
+# #conversation.initialize()
+
 # ─── Config ───────────────────────────────────────────────────────────────────
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "YOUR_GEMINI_API_KEY")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "AIzaSyBCOt-fKNs7YcCAKYB03JbeH40bxXiK8rE")
 log.warning(GEMINI_API_KEY)
 GEMINI_MODEL   = "models/gemini-3.1-flash-live-preview"
 GEMINI_WS_URL  = (
@@ -37,16 +58,17 @@ GEMINI_WS_URL  = (
     f"GenerativeService.BidiGenerateContent?key={GEMINI_API_KEY}"
 )
 
-MCP_BASE_URL = os.environ.get("MCP_BASE_URL", "https://mcp.polydial.com")
+MCP_BASE_URL = os.environ.get("MCP_BASE_URL", "https://mcp.polydial.com/mcp")
 
-SYSTEM_PROMPT = """You are a helpful, friendly customer service assistant for this business.
-You understand and speak Egyptian Arabic (عامية مصرية) fluently.
-When the user speaks or writes in Egyptian Arabic, always respond in Egyptian Arabic.
-When the user speaks or writes in English, respond in English.
-Keep responses concise, warm, and helpful.
-When you need real-time data (orders, products, bookings), use the available tools.
-After calling a tool, summarise the result naturally — do not read raw JSON aloud."""
+# SYSTEM_PROMPT = """You are a helpful, friendly customer service assistant for this business.
+# You understand and speak Egyptian Arabic (عامية مصرية) fluently.
+# When the user speaks or writes in Egyptian Arabic, always respond in Egyptian Arabic.
+# When the user speaks or writes in English, respond in English.
+# Keep responses concise, warm, and helpful.
+# When you need real-time data (orders, products, bookings), use the available tools.
+# After calling a tool, summarise the result naturally — do not read raw JSON aloud."""
 
+#SYSTEM_PROMPT = conversation.system_prompt
 
 # ═════════════════════════════════════════════════════════════════════════════
 # MCP CLIENT (inlined)
@@ -65,8 +87,8 @@ async def mcp_init():
     try:
         async with httpx.AsyncClient(timeout=10) as client:
             r = await client.post(
-                f"{MCP_BASE_URL}/tools/list",
-                json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+                MCP_BASE_URL,
+                json={"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
             )
             r.raise_for_status()
             tools = r.json().get("result", {}).get("tools", [])
@@ -146,7 +168,7 @@ def _convert_properties(props: dict) -> dict:
 # FASTAPI APP
 # ═════════════════════════════════════════════════════════════════════════════
 
-def build_gemini_setup() -> dict:
+def build_gemini_setup(system_prompt: str) -> dict:
     tool_schemas = mcp_get_tool_schemas()
 
     setup: dict = {
@@ -163,7 +185,7 @@ def build_gemini_setup() -> dict:
                 },
             },
             "systemInstruction": {
-                "parts": [{"text": SYSTEM_PROMPT}]
+                "parts": [{"text": system_prompt}]
             },
         }
     }
@@ -209,7 +231,13 @@ async def health():
 async def websocket_proxy(client_ws: WebSocket):
     await client_ws.accept()
     client_id = "".join(random.choices(string.ascii_lowercase + string.digits, k=6))
-    log.info(f"[{client_id}] Client connected")
+    # Each session gets its own conversation
+    call_sid = generate_call_sid(min_length=10, max_length=10)
+    conversation = ConversationManager(call_sid, business_phone, customer_phone_default)
+    await conversation.initialize()
+    system_prompt  = conversation.system_prompt
+    log.info(f"[{client_id}] Client connected | call_sid={call_sid}")
+
 
     gemini_ws    = None
     msg_queue    = []
@@ -233,7 +261,7 @@ async def websocket_proxy(client_ws: WebSocket):
             ) as ws:
                 gemini_ws = ws
 
-                await ws.send(json.dumps(build_gemini_setup()))
+                await ws.send(json.dumps(build_gemini_setup(system_prompt )))
                 log.info(f"[{client_id}] Gemini setup sent")
 
                 gemini_ready.set()

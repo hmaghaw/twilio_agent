@@ -18,7 +18,7 @@ load_dotenv(dotenv_path=env_path)
 DEFAULT_REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
 DEFAULT_REDIS_PORT = int(os.getenv('REDIS_PORT', '6379'))
 DEFAULT_REDIS_DB = int(os.getenv('REDIS_DB', '0'))
-API_BASE_URL = os.getenv('API_BASE_URL')
+API_BASE_URL = os.getenv('API_BASE_URL','https://api.polydial.com')
 
 logger = logging.getLogger(__name__)
 
